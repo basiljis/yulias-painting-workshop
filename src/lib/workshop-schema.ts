@@ -31,6 +31,11 @@ export const workshopParticipants = [
   "С друзьями",
 ] as const;
 
+export const workshopMaterials = [
+  "Масло", "Акрил", "Акварель", "Гуашь", "Пастель",
+  "Смешанные материалы", "Цифровые инструменты", "Нужен совет по материалам",
+] as const;
+
 const contactSchema = z
   .string()
   .trim()
@@ -54,6 +59,9 @@ export const workshopSubmissionSchema = z
     direction: z.enum(workshopDirections, "Выберите направление"),
     genre: z.enum(workshopGenres, "Выберите жанр"),
     participants: z.enum(workshopParticipants, "Выберите формат участия"),
+    participantCount: z.coerce.number().int().min(1).max(20).default(1),
+    materials: z.enum(workshopMaterials, "Выберите материалы").default("Нужен совет по материалам"),
+    interiorPhotoCount: z.number().int().min(0).max(3).default(0),
     referenceType: z.enum(["existing", "custom"]),
     artworkTitle: z.string().trim().max(160),
     comment: z.string().trim().max(2000, "Комментарий не должен быть длиннее 2000 символов"),
@@ -61,6 +69,14 @@ export const workshopSubmissionSchema = z
     trap: z.string().max(200).optional().default(""),
   })
   .superRefine((value, context) => {
+    if (value.goal === "Для интерьера" && value.interiorPhotoCount === 0) {
+      context.addIssue({ code: "custom", path: ["interiorPhotoCount"], message: "Приложите фото интерьера для подбора цвета" });
+    }
+    if ((value.participants === "Индивидуально" && value.participantCount !== 1) ||
+        (value.participants === "С партнёром" && value.participantCount !== 2) ||
+        (["С семьёй", "С друзьями"].includes(value.participants) && value.participantCount < 2)) {
+      context.addIssue({ code: "custom", path: ["participantCount"], message: "Укажите число участников, соответствующее формату" });
+    }
     if (value.referenceType === "existing" && !value.artworkTitle) {
       context.addIssue({
         code: "custom",

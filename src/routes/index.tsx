@@ -4,6 +4,8 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
 import autumnPark from "@/assets/autumn-park.webp";
 import flowerWorld from "@/assets/flower-world.webp";
+import eveningCalm from "@/assets/evening-calm.webp";
+import redSquare from "@/assets/red-square.webp";
 import reflection from "@/assets/reflection.jpg";
 import portrait from "@/assets/yulia-prosetskaya.jpg";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -56,6 +58,20 @@ const possibilities = [
     text: "Подарить не готовую вещь, а время в мастерской с профессиональным художником и картину, созданную своими руками.",
     note: "Мастер-класс как подарок",
   },
+  {
+    number: "04",
+    image: eveningCalm,
+    title: "Написать для себя",
+    text: "Посвятить время творчеству и выразить то, что важно именно вам. Выберите сюжет и создайте личную картину с поддержкой Юлии.",
+    note: "Ваше настроение · ваш сюжет",
+  },
+  {
+    number: "05",
+    image: redSquare,
+    title: "Подготовить для выставки",
+    text: "Развить авторский замысел и поработать над композицией, цветом и выразительностью картины для выставки вместе с профессиональным художником.",
+    note: "От идеи к авторской работе",
+  },
 ];
 
 const questions = [
@@ -77,7 +93,7 @@ const questions = [
   {
     question: "Как узнать стоимость и организационные детали?",
     answer:
-      "Они зависят от формата участия, выбранных материалов и сложности замысла. Оставьте заявку с пожеланиями — после обсуждения идеи можно будет определить программу и стоимость.",
+      "Мастер-класс — от 30 000 ₽. Итоговая стоимость зависит от числа участников, выбранных материалов и сложности замысла; её согласуем до встречи.",
   },
 ];
 
@@ -162,6 +178,7 @@ function Index() {
                     <span>{item.number}</span>
                   </div>
                   <p className="card-note">{item.note}</p>
+                  <p className="card-note">От 30 000 ₽</p>
                   <h3>{item.title}</h3>
                   <p className="card-description">{item.text}</p>
                   <span className="card-link">
@@ -195,7 +212,8 @@ function Index() {
             </div>
             <p>
               Три коротких шага. Можно выбрать работу Юлии, загрузить свои референсы или
-              просто описать идею словами.
+              просто описать идею словами. Для картины в интерьер приложите фото комнаты —
+              оно поможет подобрать цветовую палитру.
             </p>
           </div>
           <WorkshopForm />

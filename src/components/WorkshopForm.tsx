@@ -21,6 +21,7 @@ import {
   workshopGenres,
   workshopGoals,
   workshopParticipants,
+  workshopMaterials,
   workshopSubmissionSchema,
 } from "@/lib/workshop-schema";
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
@@ -67,6 +68,8 @@ type WorkshopFormState = {
   direction: string;
   genre: string;
   participants: string;
+  participantCount: number;
+  materials: string;
   referenceType: "existing" | "custom";
   artworkTitle: string;
   comment: string;
@@ -81,6 +84,8 @@ const initialState: WorkshopFormState = {
   direction: "",
   genre: "",
   participants: "",
+  participantCount: 1,
+  materials: "",
   referenceType: "existing",
   artworkTitle: "",
   comment: "",
@@ -92,6 +97,7 @@ export function WorkshopForm() {
   const [form, setForm] = useState<WorkshopFormState>(initialState);
   const [step, setStep] = useState(1);
   const [files, setFiles] = useState<File[]>([]);
+  const [interiorFiles, setInteriorFiles] = useState<File[]>([]);
   const [fileInputKey, setFileInputKey] = useState(0);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -115,10 +121,13 @@ export function WorkshopForm() {
     if (step === 1) {
       if (!form.goal) return "Выберите, для чего вы хотите создать картину";
       if (!form.participants) return "Выберите, кто будет участвовать";
+      if (!Number.isInteger(form.participantCount) || form.participantCount < 1 || form.participantCount > 20) return "Укажите от 1 до 20 участников";
     }
     if (step === 2) {
       if (!form.direction) return "Выберите направление или пункт «Нужен совет художника»";
       if (!form.genre) return "Выберите жанр или пункт «Пока не знаю»";
+      if (!form.materials) return "Выберите материалы или попросите совет художника";
+      if (form.goal === "Для интерьера" && !interiorFiles.length) return "Приложите фото интерьера для подбора цвета";
       if (form.referenceType === "existing" && !form.artworkTitle) {
         return "Выберите картину Юлии или перейдите к своим референсам";
       }
@@ -136,19 +145,19 @@ export function WorkshopForm() {
     setStep((current) => Math.min(3, current + 1));
   }
 
-  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
+  function handleFiles(event: ChangeEvent<HTMLInputElement>, interior = false) {
     const nextFiles = Array.from(event.target.files ?? []);
     const validTypes = ["image/jpeg", "image/png", "image/webp"];
     if (
       nextFiles.length > 3 ||
       nextFiles.some((file) => !validTypes.includes(file.type) || file.size > 8 * 1024 * 1024)
     ) {
-      setFiles([]);
+      if (interior) setInteriorFiles([]); else setFiles([]);
       setFileInputKey((current) => current + 1);
       setError("Добавьте до трёх изображений JPG, PNG или WEBP, каждое не больше 8 МБ.");
       return;
     }
-    setFiles(nextFiles);
+    if (interior) setInteriorFiles(nextFiles); else setFiles(nextFiles);
     setError("");
   }
 
@@ -156,7 +165,7 @@ export function WorkshopForm() {
     event.preventDefault();
     if (step !== 3 || submitting) return;
 
-    const parsed = workshopSubmissionSchema.safeParse(form);
+    const parsed = workshopSubmissionSchema.safeParse({ ...form, interiorPhotoCount: interiorFiles.length });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Проверьте поля заявки");
       return;
@@ -167,6 +176,7 @@ export function WorkshopForm() {
     const payload = new FormData();
     Object.entries(form).forEach(([key, value]) => payload.append(key, String(value)));
     files.forEach((file) => payload.append("references", file));
+    if (form.goal === "Для интерьера") interiorFiles.forEach((file) => payload.append("interior", file));
 
     try {
       const result = await runSubmission({ data: payload });
@@ -185,6 +195,7 @@ export function WorkshopForm() {
   function resetForm() {
     setForm(initialState);
     setFiles([]);
+    setInteriorFiles([]);
     setFileInputKey((current) => current + 1);
     setStep(1);
     setError("");
@@ -281,13 +292,22 @@ export function WorkshopForm() {
                       className="choice-chip"
                       data-selected={form.participants === participants}
                       aria-pressed={form.participants === participants}
-                      onClick={() => update("participants", participants)}
+                      onClick={() => {
+                        setForm((current) => ({ ...current, participants, participantCount: participants === "Индивидуально" ? 1 : 2 }));
+                        setError("");
+                      }}
                     >
                       {participants}
                     </button>
                   ))}
                 </div>
               </fieldset>
+              <label className="field-group form-section">
+                <span>Количество участников</span>
+                <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={20}
+                  value={form.participantCount} disabled={form.participants === "Индивидуально" || form.participants === "С партнёром"}
+                  onChange={(event) => update("participantCount", Number(event.target.value))} />
+              </label>
             </>
           ) : null}
 
@@ -334,6 +354,35 @@ export function WorkshopForm() {
                   ))}
                 </div>
               </fieldset>
+
+              <fieldset className="form-section reference-section">
+                <legend>Материалы для рисования</legend>
+                <div className="choice-grid genre-grid">
+                  {workshopMaterials.map((material) => (
+                    <button key={material} type="button" className="choice-chip"
+                      data-selected={form.materials === material} aria-pressed={form.materials === material}
+                      onClick={() => update("materials", material)}>{material}</button>
+                  ))}
+                </div>
+                <p className="upload-hint">В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы. Подходящую основу подберём под вашу технику.</p>
+              </fieldset>
+
+              {form.goal === "Для интерьера" ? (
+                <fieldset className="form-section">
+                  <legend>Фото вашего интерьера</legend>
+                  <p className="upload-hint">Обязательно приложите фото комнаты или стены, где будет картина. Юлия подберёт оттенки под интерьер.</p>
+                  <label className="upload-dropzone">
+                    <ImagePlus aria-hidden="true" />
+                    <strong>Добавить фото интерьера</strong>
+                    <span>До 3 файлов · JPG, PNG, WEBP · до 8 МБ каждый</span>
+                    <input key={`interior-${fileInputKey}`} type="file" accept="image/jpeg,image/png,image/webp" multiple
+                      className="sr-only" onChange={(event) => handleFiles(event, true)} />
+                  </label>
+                  {interiorFiles.length ? <ul className="file-list" aria-label="Фотографии интерьера">
+                    {interiorFiles.map((file) => <li key={`${file.name}-${file.lastModified}`}><Paperclip aria-hidden="true" /><span>{file.name}</span></li>)}
+                  </ul> : null}
+                </fieldset>
+              ) : null}
 
               <fieldset className="form-section reference-section">
                 <legend>Отправная точка</legend>
@@ -388,7 +437,7 @@ export function WorkshopForm() {
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         multiple
-                        onChange={handleFiles}
+                        onChange={(event) => handleFiles(event)}
                         className="sr-only"
                       />
                     </label>
@@ -527,7 +576,7 @@ export function WorkshopForm() {
           </div>
           <div>
             <dt>Участники</dt>
-            <dd>{form.participants || "Пока не выбрано"}</dd>
+            <dd>{form.participants ? `${form.participants} · ${form.participantCount} чел.` : "Пока не выбрано"}</dd>
           </div>
           <div>
             <dt>Направление</dt>
@@ -548,6 +597,11 @@ export function WorkshopForm() {
             </dd>
           </div>
         </dl>
+        <dl>
+          <div><dt>Материалы</dt><dd>{form.materials || "Пока не выбраны"}</dd></div>
+          {form.goal === "Для интерьера" ? <div><dt>Интерьер</dt><dd>{interiorFiles.length ? `Фото: ${interiorFiles.length}` : "Нужно приложить фото"}</dd></div> : null}
+        </dl>
+        <p className="summary-note">Мастер-класс — от 30 000 ₽. Стоимость зависит от выбранного варианта и числа участников; согласуем её до встречи.</p>
         <p className="summary-note">
           Это не шаблонное занятие: программа строится вокруг вашего замысла и опыта.
         </p>

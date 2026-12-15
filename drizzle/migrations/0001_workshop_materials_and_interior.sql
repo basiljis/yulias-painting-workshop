@@ -1,0 +1,1 @@
+ALTER TABLE public.workshop_requests ADD COLUMN materials text, ADD COLUMN participant_count integer CHECK (participant_count BETWEEN 1 AND 20), ADD COLUMN interior_paths text[] NOT NULL DEFAULT '{}';

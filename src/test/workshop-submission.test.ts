@@ -13,6 +13,9 @@ const validSubmission = {
   direction: "Масляная живопись",
   genre: "Пейзаж",
   participants: "Индивидуально",
+  participantCount: 1,
+  materials: "Масло",
+  interiorPhotoCount: 1,
   referenceType: "existing",
   artworkTitle: "В отражении",
   comment: "Хочу написать картину для гостиной",
@@ -27,7 +30,7 @@ describe("Заявка на мастер-класс", () => {
   });
 
   it.each(workshopParticipants)("принимает формат «%s»", (participants) => {
-    const result = workshopSubmissionSchema.safeParse({ ...validSubmission, participants });
+    const result = workshopSubmissionSchema.safeParse({ ...validSubmission, participants, participantCount: participants === "Индивидуально" ? 1 : 2 });
     expect(result.success).toBe(true);
   });
 
@@ -48,5 +51,18 @@ describe("Заявка на мастер-класс", () => {
   it("не отправляет заявку без согласия на обработку данных", () => {
     const result = workshopSubmissionSchema.safeParse({ ...validSubmission, consent: false });
     expect(result.success).toBe(false);
+  });
+
+  it("для интерьера требует фото комнаты", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, interiorPhotoCount: 0 }).success).toBe(false);
+  });
+  it("для других целей фото интерьера не обязательно", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, goal: "Для себя", interiorPhotoCount: 0 }).success).toBe(true);
+  });
+  it("проверяет соответствие числа людей формату", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, participantCount: 2 }).success).toBe(false);
+  });
+  it("отклоняет неизвестный материал", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, materials: "Неизвестный" }).success).toBe(false);
   });
 });

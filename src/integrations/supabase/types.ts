@@ -25,7 +25,10 @@ export type Database = {
           genre: string
           goal: string
           id: string
+          interior_paths: string[]
+          materials: string | null
           name: string
+          participant_count: number | null
           participants: string
           reference_paths: string[]
           reference_type: string
@@ -41,7 +44,10 @@ export type Database = {
           genre: string
           goal: string
           id?: string
+          interior_paths?: string[]
+          materials?: string | null
           name: string
+          participant_count?: number | null
           participants: string
           reference_paths?: string[]
           reference_type: string
@@ -56,7 +62,10 @@ export type Database = {
           genre?: string
           goal?: string
           id?: string
+          interior_paths?: string[]
+          materials?: string | null
           name?: string
+          participant_count?: number | null
           participants?: string
           reference_paths?: string[]
           reference_type?: string
