@@ -1,0 +1,557 @@
+import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ImagePlus,
+  Paperclip,
+  RotateCcw,
+  Send,
+} from "lucide-react";
+
+import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
+import autumnPark from "@/assets/autumn-park.webp";
+import eveningCalm from "@/assets/evening-calm.webp";
+import flowerWorld from "@/assets/flower-world.webp";
+import pinkRain from "@/assets/pink-rain.webp";
+import redSquare from "@/assets/red-square.webp";
+import {
+  workshopDirections,
+  workshopGenres,
+  workshopGoals,
+  workshopParticipants,
+  workshopSubmissionSchema,
+} from "@/lib/workshop-schema";
+import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
+
+const artworks = [
+  {
+    title: "Юбилейный букет",
+    image: anniversaryBouquet,
+    details: "Живопись · цветы",
+  },
+  {
+    title: "Осень в Воронцовском парке",
+    image: autumnPark,
+    details: "Холст, масло · 30 × 40 см",
+  },
+  {
+    title: "Красная площадь осенью",
+    image: redSquare,
+    details: "Холст, масло · 60 × 70 см",
+  },
+  {
+    title: "Розовый дождь",
+    image: pinkRain,
+    details: "Цифровое искусство",
+  },
+  {
+    title: "Цветочный мир",
+    image: flowerWorld,
+    details: "Цифровое искусство",
+  },
+  {
+    title: "Вечерний покой",
+    image: eveningCalm,
+    details: "Холст, масло · 50 × 60 см",
+  },
+];
+
+const steps = ["Замысел", "Образ", "Контакты"];
+
+type WorkshopFormState = {
+  name: string;
+  contact: string;
+  goal: string;
+  direction: string;
+  genre: string;
+  participants: string;
+  referenceType: "existing" | "custom";
+  artworkTitle: string;
+  comment: string;
+  consent: boolean;
+  trap: string;
+};
+
+const initialState: WorkshopFormState = {
+  name: "",
+  contact: "",
+  goal: "",
+  direction: "",
+  genre: "",
+  participants: "",
+  referenceType: "existing",
+  artworkTitle: "",
+  comment: "",
+  consent: false,
+  trap: "",
+};
+
+export function WorkshopForm() {
+  const [form, setForm] = useState<WorkshopFormState>(initialState);
+  const [step, setStep] = useState(1);
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileInputKey, setFileInputKey] = useState(0);
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const runSubmission = useServerFn(submitWorkshopRequest);
+
+  const selectedArtwork =
+    form.referenceType === "existing"
+      ? artworks.find((artwork) => artwork.title === form.artworkTitle)
+      : undefined;
+
+  function update<Field extends keyof WorkshopFormState>(
+    field: Field,
+    value: WorkshopFormState[Field],
+  ) {
+    setForm((current) => ({ ...current, [field]: value }));
+    setError("");
+  }
+
+  function validateCurrentStep() {
+    if (step === 1) {
+      if (!form.goal) return "Выберите, для чего вы хотите создать картину";
+      if (!form.participants) return "Выберите, кто будет участвовать";
+    }
+    if (step === 2) {
+      if (!form.direction) return "Выберите направление или пункт «Нужен совет художника»";
+      if (!form.genre) return "Выберите жанр или пункт «Пока не знаю»";
+      if (form.referenceType === "existing" && !form.artworkTitle) {
+        return "Выберите картину Юлии или перейдите к своим референсам";
+      }
+    }
+    return "";
+  }
+
+  function goNext() {
+    const validationError = validateCurrentStep();
+    if (validationError) {
+      setError(validationError);
+      return;
+    }
+    setError("");
+    setStep((current) => Math.min(3, current + 1));
+  }
+
+  function handleFiles(event: ChangeEvent<HTMLInputElement>) {
+    const nextFiles = Array.from(event.target.files ?? []);
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (
+      nextFiles.length > 3 ||
+      nextFiles.some((file) => !validTypes.includes(file.type) || file.size > 8 * 1024 * 1024)
+    ) {
+      setFiles([]);
+      setFileInputKey((current) => current + 1);
+      setError("Добавьте до трёх изображений JPG, PNG или WEBP, каждое не больше 8 МБ.");
+      return;
+    }
+    setFiles(nextFiles);
+    setError("");
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step !== 3 || submitting) return;
+
+    const parsed = workshopSubmissionSchema.safeParse(form);
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "Проверьте поля заявки");
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+    const payload = new FormData();
+    Object.entries(form).forEach(([key, value]) => payload.append(key, String(value)));
+    files.forEach((file) => payload.append("references", file));
+
+    try {
+      const result = await runSubmission({ data: payload });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      setSubmitted(true);
+    } catch {
+      setError("Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  function resetForm() {
+    setForm(initialState);
+    setFiles([]);
+    setFileInputKey((current) => current + 1);
+    setStep(1);
+    setError("");
+    setSubmitted(false);
+  }
+
+  if (submitted) {
+    return (
+      <div className="request-success" role="status">
+        <span className="success-mark">
+          <Check aria-hidden="true" />
+        </span>
+        <p className="section-kicker">Заявка сохранена</p>
+        <h3>Спасибо за вашу идею.</h3>
+        <p>
+          Мы получили пожелания к мастер-классу и свяжемся с вами по указанному контакту,
+          чтобы обсудить детали.
+        </p>
+        {selectedArtwork ? (
+          <div className="success-artwork">
+            <img src={selectedArtwork.image} alt={selectedArtwork.title} />
+            <span>
+              Вы выбрали
+              <strong>{selectedArtwork.title}</strong>
+            </span>
+          </div>
+        ) : null}
+        <button type="button" className="outline-action" onClick={resetForm}>
+          <RotateCcw aria-hidden="true" />
+          Создать ещё одну заявку
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="request-layout">
+      <form className="request-form" onSubmit={handleSubmit} noValidate>
+        <div className="step-navigation" aria-label="Этапы заявки">
+          {steps.map((label, index) => {
+            const number = index + 1;
+            return (
+              <button
+                key={label}
+                type="button"
+                className="step-tab"
+                data-active={step === number}
+                disabled={number > step}
+                onClick={() => {
+                  if (number < step) {
+                    setStep(number);
+                    setError("");
+                  }
+                }}
+                aria-current={step === number ? "step" : undefined}
+              >
+                <span>0{number}</span>
+                {label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="request-step" key={step}>
+          {step === 1 ? (
+            <>
+              <div className="step-heading">
+                <p className="section-kicker">Шаг 01 / 03</p>
+                <h3>Для чего будет ваша картина?</h3>
+                <p>Так художник поймёт настроение и задачу будущего занятия.</p>
+              </div>
+              <div className="choice-grid goal-grid">
+                {workshopGoals.map((goal) => (
+                  <button
+                    key={goal}
+                    type="button"
+                    className="choice-card"
+                    data-selected={form.goal === goal}
+                    aria-pressed={form.goal === goal}
+                    onClick={() => update("goal", goal)}
+                  >
+                    <span className="choice-indicator">{form.goal === goal ? <Check /> : null}</span>
+                    {goal}
+                  </button>
+                ))}
+              </div>
+              <fieldset className="form-section">
+                <legend>Кто будет рисовать?</legend>
+                <div className="choice-grid participant-grid">
+                  {workshopParticipants.map((participants) => (
+                    <button
+                      key={participants}
+                      type="button"
+                      className="choice-chip"
+                      data-selected={form.participants === participants}
+                      aria-pressed={form.participants === participants}
+                      onClick={() => update("participants", participants)}
+                    >
+                      {participants}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          ) : null}
+
+          {step === 2 ? (
+            <>
+              <div className="step-heading">
+                <p className="section-kicker">Шаг 02 / 03</p>
+                <h3>Какой образ хочется создать?</h3>
+                <p>Не обязательно знать точные термины — Юлия поможет с выбором.</p>
+              </div>
+
+              <fieldset className="form-section">
+                <legend>Направление</legend>
+                <div className="choice-grid direction-grid">
+                  {workshopDirections.map((direction) => (
+                    <button
+                      key={direction}
+                      type="button"
+                      className="choice-chip"
+                      data-selected={form.direction === direction}
+                      aria-pressed={form.direction === direction}
+                      onClick={() => update("direction", direction)}
+                    >
+                      {direction}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="form-section">
+                <legend>Жанр</legend>
+                <div className="choice-grid genre-grid">
+                  {workshopGenres.map((genre) => (
+                    <button
+                      key={genre}
+                      type="button"
+                      className="choice-chip"
+                      data-selected={form.genre === genre}
+                      aria-pressed={form.genre === genre}
+                      onClick={() => update("genre", genre)}
+                    >
+                      {genre}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+
+              <fieldset className="form-section reference-section">
+                <legend>Отправная точка</legend>
+                <div className="reference-tabs">
+                  <button
+                    type="button"
+                    data-active={form.referenceType === "existing"}
+                    onClick={() => update("referenceType", "existing")}
+                  >
+                    Картина Юлии
+                  </button>
+                  <button
+                    type="button"
+                    data-active={form.referenceType === "custom"}
+                    onClick={() => update("referenceType", "custom")}
+                  >
+                    Свои референсы
+                  </button>
+                </div>
+
+                {form.referenceType === "existing" ? (
+                  <div className="artwork-choice-grid">
+                    {artworks.map((artwork) => (
+                      <button
+                        key={artwork.title}
+                        type="button"
+                        className="artwork-choice"
+                        data-selected={form.artworkTitle === artwork.title}
+                        aria-pressed={form.artworkTitle === artwork.title}
+                        aria-label={`Выбрать картину «${artwork.title}»`}
+                        onClick={() => update("artworkTitle", artwork.title)}
+                      >
+                        <span className="artwork-image-wrap">
+                          <img src={artwork.image} alt="" loading="lazy" />
+                          <span className="artwork-check">
+                            <Check aria-hidden="true" />
+                          </span>
+                        </span>
+                        <strong>{artwork.title}</strong>
+                        <small>{artwork.details}</small>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="upload-area">
+                    <label className="upload-dropzone">
+                      <ImagePlus aria-hidden="true" />
+                      <strong>Добавить изображения</strong>
+                      <span>До 3 файлов · JPG, PNG, WEBP · не больше 8 МБ каждый</span>
+                      <input
+                        key={fileInputKey}
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        multiple
+                        onChange={handleFiles}
+                        className="sr-only"
+                      />
+                    </label>
+                    {files.length ? (
+                      <ul className="file-list" aria-label="Выбранные файлы">
+                        {files.map((file) => (
+                          <li key={`${file.name}-${file.lastModified}`}>
+                            <Paperclip aria-hidden="true" />
+                            <span>{file.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="upload-hint">
+                        Можно продолжить без файлов и описать идею в комментарии на следующем шаге.
+                      </p>
+                    )}
+                  </div>
+                )}
+              </fieldset>
+            </>
+          ) : null}
+
+          {step === 3 ? (
+            <>
+              <div className="step-heading">
+                <p className="section-kicker">Шаг 03 / 03</p>
+                <h3>Осталось познакомиться</h3>
+                <p>Оставьте контакт — мы обсудим идею, материалы и организацию встречи.</p>
+              </div>
+              <div className="contact-fields">
+                <label className="field-group">
+                  <span>Как к вам обращаться?</span>
+                  <input
+                    type="text"
+                    autoComplete="name"
+                    value={form.name}
+                    onChange={(event) => update("name", event.target.value)}
+                    placeholder="Ваше имя"
+                    maxLength={100}
+                    required
+                  />
+                </label>
+                <label className="field-group">
+                  <span>Телефон или email</span>
+                  <input
+                    type="text"
+                    autoComplete="email"
+                    value={form.contact}
+                    onChange={(event) => update("contact", event.target.value)}
+                    placeholder="Как с вами связаться"
+                    maxLength={160}
+                    required
+                  />
+                </label>
+                <label className="field-group">
+                  <span>Расскажите об идее <small>необязательно</small></span>
+                  <textarea
+                    value={form.comment}
+                    onChange={(event) => update("comment", event.target.value)}
+                    placeholder="Например: хочу написать спокойный пейзаж для гостиной в тёплых оттенках…"
+                    rows={5}
+                    maxLength={2000}
+                  />
+                </label>
+              </div>
+              <label className="consent-field">
+                <input
+                  type="checkbox"
+                  checked={form.consent}
+                  onChange={(event) => update("consent", event.target.checked)}
+                />
+                <span>Согласен(на) на обработку данных для связи по этой заявке</span>
+              </label>
+              <input
+                type="text"
+                className="form-trap"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={form.trap}
+                onChange={(event) => update("trap", event.target.value)}
+              />
+            </>
+          ) : null}
+        </div>
+
+        <div className="form-message" aria-live="polite">
+          {error ? <p role="alert">{error}</p> : null}
+        </div>
+
+        <div className="form-actions">
+          {step > 1 ? (
+            <button
+              type="button"
+              className="back-action"
+              onClick={() => {
+                setStep((current) => current - 1);
+                setError("");
+              }}
+            >
+              <ArrowLeft aria-hidden="true" />
+              Назад
+            </button>
+          ) : (
+            <span />
+          )}
+
+          {step < 3 ? (
+            <button type="button" className="primary-action" onClick={goNext}>
+              Продолжить
+              <ArrowRight aria-hidden="true" />
+            </button>
+          ) : (
+            <button type="submit" className="primary-action" disabled={submitting}>
+              {submitting ? "Отправляем…" : "Отправить заявку"}
+              {submitting ? null : <Send aria-hidden="true" />}
+            </button>
+          )}
+        </div>
+      </form>
+
+      <aside className="request-summary">
+        <p className="section-kicker">Ваш замысел</p>
+        <div className="summary-preview" data-empty={!selectedArtwork}>
+          {selectedArtwork ? (
+            <img src={selectedArtwork.image} alt={selectedArtwork.title} />
+          ) : (
+            <span>Здесь появится выбранная картина</span>
+          )}
+        </div>
+        <dl>
+          <div>
+            <dt>Повод</dt>
+            <dd>{form.goal || "Пока не выбран"}</dd>
+          </div>
+          <div>
+            <dt>Участники</dt>
+            <dd>{form.participants || "Пока не выбрано"}</dd>
+          </div>
+          <div>
+            <dt>Направление</dt>
+            <dd>{form.direction || "Пока не выбрано"}</dd>
+          </div>
+          <div>
+            <dt>Жанр</dt>
+            <dd>{form.genre || "Пока не выбран"}</dd>
+          </div>
+          <div>
+            <dt>Референс</dt>
+            <dd>
+              {form.referenceType === "custom"
+                ? files.length
+                  ? `Свои изображения: ${files.length}`
+                  : "Своя идея"
+                : form.artworkTitle || "Выберите картину"}
+            </dd>
+          </div>
+        </dl>
+        <p className="summary-note">
+          Это не шаблонное занятие: программа строится вокруг вашего замысла и опыта.
+        </p>
+      </aside>
+    </div>
+  );
+}

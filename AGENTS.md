@@ -28,3 +28,5 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Public masterclass enquiries are validated in a TanStack server function and written through the server-side privileged client; uploaded references stay in private storage because visitors must never read other people's submissions.

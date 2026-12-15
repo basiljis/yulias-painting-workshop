@@ -1,23 +1,311 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
+import autumnPark from "@/assets/autumn-park.webp";
+import flowerWorld from "@/assets/flower-world.webp";
+import reflection from "@/assets/reflection.jpg";
+import portrait from "@/assets/yulia-prosetskaya.jpg";
+import { SiteHeader } from "@/components/SiteHeader";
+import { WorkshopForm } from "@/components/WorkshopForm";
+
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Мастер-классы с Юлией Просецкой — ваша картина с художником" },
+      {
+        name: "description",
+        content:
+          "Создайте картину для себя, интерьера или в подарок на персональном мастер-классе с художником Юлией Просецкой. Выберите жанр, направление и референсы.",
+      },
+      {
+        property: "og:title",
+        content: "Мастер-классы с Юлией Просецкой — ваша картина с художником",
+      },
+      {
+        property: "og:description",
+        content:
+          "От первого эскиза до собственной картины — в творческой мастерской с профессиональным художником.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const possibilities = [
+  {
+    number: "01",
+    image: anniversaryBouquet,
+    title: "Начать рисовать",
+    text: "Разобраться в цвете, композиции и живописи на практике. Вы создадите собственную работу, а Юлия будет рядом на каждом этапе.",
+    note: "Опыт не нужен",
+  },
+  {
+    number: "02",
+    image: autumnPark,
+    title: "Создать для интерьера",
+    text: "Написать картину в нужных оттенках и настроении — для своего дома, вместе с партнёром или всей семьёй.",
+    note: "Ваша идея · ваш формат",
+  },
+  {
+    number: "03",
+    image: flowerWorld,
+    title: "Подарить впечатление",
+    text: "Подарить не готовую вещь, а время в мастерской с профессиональным художником и картину, созданную своими руками.",
+    note: "Мастер-класс как подарок",
+  },
+];
+
+const questions = [
+  {
+    question: "Нужно ли уметь рисовать?",
+    answer:
+      "Нет. Можно прийти без опыта или с уже сформированными навыками. Юлия адаптирует объяснения и степень поддержки под ваш уровень, а вы будете рисовать самостоятельно.",
+  },
+  {
+    question: "Можно прийти вдвоём или с семьёй?",
+    answer:
+      "Да. В заявке выберите подходящий формат — индивидуально, с партнёром, семьёй или друзьями. Общий замысел и детали участия можно обсудить до встречи.",
+  },
+  {
+    question: "Что делать, если пока нет идеи?",
+    answer:
+      "Выберите одну из работ Юлии как отправную точку или отметьте, что вам нужен совет. Художник поможет определиться с направлением, жанром и образом будущей картины.",
+  },
+  {
+    question: "Как узнать стоимость и организационные детали?",
+    answer:
+      "Они зависят от формата участия, выбранных материалов и сложности замысла. Оставьте заявку с пожеланиями — после обсуждения идеи можно будет определить программу и стоимость.",
+  },
+];
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div id="top" className="min-h-screen overflow-clip bg-background text-foreground">
+      <SiteHeader />
+
+      <main>
+        <section className="hero-section page-shell" aria-labelledby="hero-title">
+          <div className="hero-meta">
+            <span><i /> Мастер-классы с художником</span>
+            <span>01 / Ваша картина</span>
+          </div>
+
+          <div className="hero-grid">
+            <figure className="hero-art reveal-up">
+              <div className="hero-image-frame">
+                <img
+                  src={reflection}
+                  alt="Картина Юлии Просецкой «В отражении»"
+                  fetchPriority="high"
+                />
+              </div>
+              <figcaption>
+                <span>Юлия Просецкая</span>
+                <span>«В отражении» · 2020</span>
+              </figcaption>
+            </figure>
+
+            <div className="hero-copy reveal-up reveal-delay">
+              <p className="section-kicker">Живопись · Воображение · Ваш опыт</p>
+              <h1 id="hero-title">
+                Картина, которую вы создадите <em>сами.</em>
+              </h1>
+              <p className="hero-lead">
+                На персональном мастер-классе с Юлией Просецкой — от первого эскиза до
+                финального мазка. По вашему референсу или на основе картины художника.
+              </p>
+              <div className="hero-actions">
+                <a href="#request" className="primary-action">
+                  Придумать мастер-класс
+                  <ArrowRight aria-hidden="true" />
+                </a>
+                <a href="#artist" className="text-link">
+                  Познакомиться с Юлией
+                  <ArrowUpRight aria-hidden="true" />
+                </a>
+              </div>
+              <div className="hero-footnote">
+                <span>Без опыта</span>
+                <span>Индивидуально</span>
+                <span>Вдвоём или семьёй</span>
+              </div>
+            </div>
+          </div>
+
+          <a href="#possibilities" className="scroll-cue" aria-label="Перейти к возможностям">
+            <span>Выберите свой сценарий</span>
+            <ArrowDown aria-hidden="true" />
+          </a>
+        </section>
+
+        <section id="possibilities" className="possibilities-section page-shell">
+          <div className="section-heading-row">
+            <div>
+              <p className="section-kicker">02 / Возможности</p>
+              <h2>У каждой картины — своя причина.</h2>
+            </div>
+            <p>
+              Не обязательно становиться художником, чтобы пройти этот путь. Достаточно
+              желания попробовать, создать или подарить.
+            </p>
+          </div>
+
+          <div className="possibility-grid">
+            {possibilities.map((item) => (
+              <article key={item.number} className="possibility-card">
+                <a href="#request" aria-label={`${item.title} — перейти к заявке`}>
+                  <div className="possibility-image">
+                    <img src={item.image} alt="" loading="lazy" />
+                    <span>{item.number}</span>
+                  </div>
+                  <p className="card-note">{item.note}</p>
+                  <h3>{item.title}</h3>
+                  <p className="card-description">{item.text}</p>
+                  <span className="card-link">
+                    Выбрать этот сценарий
+                    <ArrowUpRight aria-hidden="true" />
+                  </span>
+                </a>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section className="manifesto-section">
+          <div className="page-shell manifesto-inner">
+            <p className="section-kicker">Принцип мастерской</p>
+            <blockquote>
+              «Не повторять картину, а найти <em>свой образ</em> — с поддержкой художника».
+            </blockquote>
+            <p>
+              Вы принимаете творческие решения и рисуете сами. Юлия направляет, объясняет
+              и помогает увидеть новые возможности в работе.
+            </p>
+          </div>
+        </section>
+
+        <section id="request" className="request-section page-shell" aria-labelledby="request-title">
+          <div className="section-heading-row request-heading">
+            <div>
+              <p className="section-kicker">03 / Ваш мастер-класс</p>
+              <h2 id="request-title">Начните с замысла.</h2>
+            </div>
+            <p>
+              Три коротких шага. Можно выбрать работу Юлии, загрузить свои референсы или
+              просто описать идею словами.
+            </p>
+          </div>
+          <WorkshopForm />
+        </section>
+
+        <section id="artist" className="artist-section page-shell" aria-labelledby="artist-title">
+          <div className="artist-grid">
+            <figure className="artist-portrait">
+              <img src={portrait} alt="Художница Юлия Просецкая" loading="lazy" />
+              <figcaption>Юлия Просецкая · художник</figcaption>
+            </figure>
+            <div className="artist-copy">
+              <p className="section-kicker">04 / Рядом с вами</p>
+              <h2 id="artist-title">Юлия Просецкая</h2>
+              <p className="artist-intro">
+                Профессиональный художник, для которой живопись — способ исследовать
+                природу, человека и пространство воображения.
+              </p>
+              <p>
+                Юлия родилась в Потсдаме в 1985 году, начала заниматься живописью с четырёх
+                лет. В 2009 году окончила факультет живописи МГАХИ имени В. И. Сурикова.
+              </p>
+              <p>
+                Член Союза художников России, Московского союза художников и Творческого
+                союза художников. Работы находятся в частных коллекциях России, США, Китая,
+                Сингапура, Германии и Франции.
+              </p>
+              <div className="artist-facts">
+                <div>
+                  <strong>2009</strong>
+                  <span>МГАХИ им. В. И. Сурикова<br />Факультет живописи</span>
+                </div>
+                <div>
+                  <strong>571</strong>
+                  <span>работа представлена<br />в галерее художника</span>
+                </div>
+              </div>
+              <a
+                href="https://prosetskaya.ru/"
+                target="_blank"
+                rel="noreferrer"
+                className="outline-action"
+              >
+                Посмотреть галерею Юлии
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <section id="questions" className="questions-section page-shell" aria-labelledby="questions-title">
+          <div className="questions-grid">
+            <div className="questions-intro">
+              <p className="section-kicker">05 / Перед началом</p>
+              <h2 id="questions-title">Можно спросить.</h2>
+              <p>А если вашего вопроса нет в списке, опишите его в комментарии к заявке.</p>
+              <a href="#request" className="text-link">
+                Задать свой вопрос
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </div>
+            <div className="faq-list">
+              {questions.map((item, index) => (
+                <details key={item.question} open={index === 0}>
+                  <summary>
+                    <span>0{index + 1}</span>
+                    <strong>{item.question}</strong>
+                    <Plus aria-hidden="true" />
+                  </summary>
+                  <p>{item.answer}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="closing-section">
+          <div className="page-shell closing-inner">
+            <p className="section-kicker">Ваша картина начинается здесь</p>
+            <h2>Давайте придумаем её вместе.</h2>
+            <a href="#request" className="light-action">
+              Оставить заявку
+              <ArrowRight aria-hidden="true" />
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="page-shell footer-grid">
+          <div>
+            <span className="footer-monogram">ЮП</span>
+            <p>Мастерская Юлии Просецкой</p>
+          </div>
+          <p>Мастер-классы с профессиональным художником.<br />Ваша идея. Ваши руки. Ваша картина.</p>
+          <nav aria-label="Навигация в подвале">
+            <a href="#possibilities">Возможности</a>
+            <a href="#request">Оставить заявку</a>
+            <a href="#artist">О художнице</a>
+          </nav>
+          <a href="#top" className="footer-top">
+            Наверх
+            <ArrowUpRight aria-hidden="true" />
+          </a>
+        </div>
+        <div className="page-shell footer-bottom">
+          <span>© 2026 Юлия Просецкая</span>
+          <span>Живопись · Воображение · Цвет</span>
+        </div>
+      </footer>
     </div>
   );
 }
