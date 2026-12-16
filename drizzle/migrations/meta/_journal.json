@@ -15,6 +15,13 @@
       "when": 1797327139362,
       "tag": "0001_workshop_materials_and_interior",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797437836399,
+      "tag": "0002_workshop_price_estimate",
+      "breakpoints": true
     }
   ]
 }

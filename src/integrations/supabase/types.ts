@@ -22,6 +22,7 @@ export type Database = {
           contact: string
           created_at: string
           direction: string
+          estimated_price_rub: number | null
           genre: string
           goal: string
           id: string
@@ -41,6 +42,7 @@ export type Database = {
           contact: string
           created_at?: string
           direction: string
+          estimated_price_rub?: number | null
           genre: string
           goal: string
           id?: string
@@ -59,6 +61,7 @@ export type Database = {
           contact?: string
           created_at?: string
           direction?: string
+          estimated_price_rub?: number | null
           genre?: string
           goal?: string
           id?: string

@@ -1,11 +1,12 @@
 import { z } from "zod";
 
 export const workshopGoals = [
-  "Чтобы научиться",
+  "Попробовать живопись в мастерской",
+  "В стиле великого мастера",
   "Для интерьера",
   "В подарок",
-  "Для себя",
-  "Для выставки",
+  "Для себя и вдохновения",
+  "Для выставки или проекта",
 ] as const;
 
 export const workshopDirections = [
@@ -33,7 +34,7 @@ export const workshopParticipants = [
 
 export const workshopMaterials = [
   "Масло", "Акрил", "Акварель", "Гуашь", "Пастель",
-  "Смешанные материалы", "Цифровые инструменты", "Нужен совет по материалам",
+  "Смешанные материалы", "Нужен совет по материалам",
 ] as const;
 
 const contactSchema = z
@@ -59,8 +60,8 @@ export const workshopSubmissionSchema = z
     direction: z.enum(workshopDirections, "Выберите направление"),
     genre: z.enum(workshopGenres, "Выберите жанр"),
     participants: z.enum(workshopParticipants, "Выберите формат участия"),
-    participantCount: z.coerce.number().int().min(1).max(20).default(1),
-    materials: z.enum(workshopMaterials, "Выберите материалы").default("Нужен совет по материалам"),
+    participantCount: z.coerce.number().int().min(1).max(5),
+    materials: z.enum(workshopMaterials, "Выберите материалы"),
     interiorPhotoCount: z.number().int().min(0).max(3).default(0),
     referenceType: z.enum(["existing", "custom"]),
     artworkTitle: z.string().trim().max(160),

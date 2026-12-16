@@ -1,0 +1,1 @@
+ALTER TABLE public.workshop_requests ADD COLUMN estimated_price_rub integer CHECK (estimated_price_rub >= 35000); ALTER TABLE public.workshop_requests ADD CONSTRAINT workshop_max_five_participants CHECK (participant_count IS NULL OR participant_count <= 5) NOT VALID;

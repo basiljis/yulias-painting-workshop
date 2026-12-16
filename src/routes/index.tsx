@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 
@@ -14,7 +16,7 @@ import { WorkshopForm } from "@/components/WorkshopForm";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Мастер-классы с Юлией Просецкой — ваша картина с художником" },
+      { title: "Мастерская Юлии Просецкой — ваша картина с художником" },
       {
         name: "description",
         content:
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/")({
       },
       {
         property: "og:title",
-        content: "Мастер-классы с Юлией Просецкой — ваша картина с художником",
+        content: "Мастерская Юлии Просецкой — ваша картина с художником",
       },
       {
         property: "og:description",
@@ -36,43 +38,10 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const possibilities = [
-  {
-    number: "01",
-    image: anniversaryBouquet,
-    title: "Начать рисовать",
-    text: "Разобраться в цвете, композиции и живописи на практике. Вы создадите собственную работу, а Юлия будет рядом на каждом этапе.",
-    note: "Опыт не нужен",
-  },
-  {
-    number: "02",
-    image: autumnPark,
-    title: "Создать для интерьера",
-    text: "Написать картину в нужных оттенках и настроении — для своего дома, вместе с партнёром или всей семьёй.",
-    note: "Ваша идея · ваш формат",
-  },
-  {
-    number: "03",
-    image: flowerWorld,
-    title: "Подарить впечатление",
-    text: "Подарить не готовую вещь, а время в мастерской с профессиональным художником и картину, созданную своими руками.",
-    note: "Мастер-класс как подарок",
-  },
-  {
-    number: "04",
-    image: eveningCalm,
-    title: "Написать для себя",
-    text: "Посвятить время творчеству и выразить то, что важно именно вам. Выберите сюжет и создайте личную картину с поддержкой Юлии.",
-    note: "Ваше настроение · ваш сюжет",
-  },
-  {
-    number: "05",
-    image: redSquare,
-    title: "Подготовить для выставки",
-    text: "Развить авторский замысел и поработать над композицией, цветом и выразительностью картины для выставки вместе с профессиональным художником.",
-    note: "От идеи к авторской работе",
-  },
-];
+const scenarioImages = [anniversaryBouquet, reflection, autumnPark, flowerWorld, eveningCalm, redSquare];
+const possibilities = workshopScenarios.map((scenario, index) => ({
+  ...scenario, number: String(index + 1).padStart(2, "0"), image: scenarioImages[index],
+}));
 
 const questions = [
   {
@@ -83,7 +52,7 @@ const questions = [
   {
     question: "Можно прийти вдвоём или с семьёй?",
     answer:
-      "Да. В заявке выберите подходящий формат — индивидуально, с партнёром, семьёй или друзьями. Общий замысел и детали участия можно обсудить до встречи.",
+      "Да, до пяти участников. В заявке выберите подходящий формат — индивидуально, с партнёром, семьёй или друзьями. Общий замысел и детали участия можно обсудить до встречи.",
   },
   {
     question: "Что делать, если пока нет идеи?",
@@ -98,6 +67,7 @@ const questions = [
 ];
 
 function Index() {
+  const [selection, setSelection] = useState<{ goal: WorkshopGoal; version: number }>();
   return (
     <div id="top" className="min-h-screen overflow-clip bg-background text-foreground">
       <SiteHeader />
@@ -172,13 +142,13 @@ function Index() {
           <div className="possibility-grid">
             {possibilities.map((item) => (
               <article key={item.number} className="possibility-card">
-                <a href="#request" aria-label={`${item.title} — перейти к заявке`}>
+                <a href="#request" aria-label={`${item.title} — перейти к заявке`}
+                    onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
                   <div className="possibility-image">
                     <img src={item.image} alt="" loading="lazy" />
                     <span>{item.number}</span>
                   </div>
                   <p className="card-note">{item.note}</p>
-                  <p className="card-note">От 30 000 ₽</p>
                   <h3>{item.title}</h3>
                   <p className="card-description">{item.text}</p>
                   <span className="card-link">
@@ -204,6 +174,19 @@ function Index() {
           </div>
         </section>
 
+        <section className="preparation-section page-shell" aria-labelledby="preparation-title">
+          <div className="section-heading-row">
+            <div><p className="section-kicker">От замысла к картине</p><h2 id="preparation-title">Я подготовлю всё заранее.</h2></div>
+            <p>Вы создаёте готовую картину с моей помощью за два сеанса по 2,5 часа. — Юлия Просецкая</p>
+          </div>
+          <div className="preparation-grid">
+            <article><p className="section-kicker">01 / Ваш запрос</p><h3>Эскиз по вашей идее</h3><p>По вашим задумкам, референсам, предпочтениям и выбранному формату я подготовлю готовый эскиз. Можно задумать и большой холст — 100 × 100 или 200 × 200 см.</p></article>
+            <article><p className="section-kicker">02 / Согласование</p><h3>Утверждаем вместе</h3><p>Мы обсуждаем эскиз и утверждаем его в двустороннем порядке. До начала сессии согласуем образ, палитру и размер будущей картины.</p></article>
+            <article><p className="section-kicker">03 / Подготовка</p><h3>Всё готово к сессии</h3><p>Заранее подготовлю утверждённый эскиз и грунтованный холст с рисунком по нему, этюдник, палитру, кисти и разбавители.</p></article>
+            <article><p className="section-kicker">04 / Два сеанса</p><h3>Ваша готовая картина</h3><p>За два сеанса по 2,5 часа мы создаём готовую картину с моей помощью. В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы.</p></article>
+          </div>
+        </section>
+
         <section id="request" className="request-section page-shell" aria-labelledby="request-title">
           <div className="section-heading-row request-heading">
             <div>
@@ -216,7 +199,7 @@ function Index() {
               оно поможет подобрать цветовую палитру.
             </p>
           </div>
-          <WorkshopForm />
+          <WorkshopForm selection={selection} />
         </section>
 
         <section id="artist" className="artist-section page-shell" aria-labelledby="artist-title">

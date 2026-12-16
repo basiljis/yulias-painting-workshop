@@ -1,4 +1,5 @@
-import { useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useMutation } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
@@ -25,6 +26,8 @@ import {
   workshopSubmissionSchema,
 } from "@/lib/workshop-schema";
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
+import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
+import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
 
 const artworks = [
   {
@@ -93,7 +96,7 @@ const initialState: WorkshopFormState = {
   trap: "",
 };
 
-export function WorkshopForm() {
+export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; version: number } | undefined }) {
   const [form, setForm] = useState<WorkshopFormState>(initialState);
   const [step, setStep] = useState(1);
   const [files, setFiles] = useState<File[]>([]);
@@ -103,6 +106,32 @@ export function WorkshopForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const runSubmission = useServerFn(submitWorkshopRequest);
+  const submissionMutation = useMutation({ mutationFn: runSubmission });
+  const formRef = useRef<HTMLFormElement>(null);
+  const shouldScroll = useRef(false);
+
+  function scrollTo(selector: string) {
+    const target = formRef.current?.querySelector(selector);
+    target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" });
+  }
+
+  useEffect(() => {
+    if (!selection) return;
+    setForm((current) => ({ ...current, goal: selection.goal }));
+    setSubmitted(false);
+    setStep(1);
+    setError("");
+    shouldScroll.current = true;
+  }, [selection]);
+
+  useEffect(() => {
+    if (shouldScroll.current) {
+      shouldScroll.current = false;
+      scrollTo('[data-field="participants"]');
+    }
+  }, [form.goal, step, submitted, selection]);
+
+  useEffect(() => { if (step > 1) scrollTo(".request-step"); }, [step]);
 
   const selectedArtwork =
     form.referenceType === "existing"
@@ -115,13 +144,20 @@ export function WorkshopForm() {
   ) {
     setForm((current) => ({ ...current, [field]: value }));
     setError("");
+    const nextField: Partial<Record<keyof WorkshopFormState, string>> = {
+      goal: '[data-field="participants"]', direction: '[data-field="genre"]',
+      genre: '[data-field="materials"]', materials: form.goal === "Для интерьера" ? '[data-field="interior"]' : '[data-field="reference"]',
+      artworkTitle: ".form-actions",
+    };
+    const selector = nextField[field];
+    if (selector) scrollTo(selector);
   }
 
   function validateCurrentStep() {
     if (step === 1) {
       if (!form.goal) return "Выберите, для чего вы хотите создать картину";
       if (!form.participants) return "Выберите, кто будет участвовать";
-      if (!Number.isInteger(form.participantCount) || form.participantCount < 1 || form.participantCount > 20) return "Укажите от 1 до 20 участников";
+      if (!Number.isInteger(form.participantCount) || form.participantCount < 1 || form.participantCount > 5) return "Укажите от 1 до 5 участников";
     }
     if (step === 2) {
       if (!form.direction) return "Выберите направление или пункт «Нужен совет художника»";
@@ -179,7 +215,7 @@ export function WorkshopForm() {
     if (form.goal === "Для интерьера") interiorFiles.forEach((file) => payload.append("interior", file));
 
     try {
-      const result = await runSubmission({ data: payload });
+      const result = await submissionMutation.mutateAsync({ data: payload });
       if (!result.ok) {
         setError(result.message);
         return;
@@ -233,7 +269,7 @@ export function WorkshopForm() {
 
   return (
     <div className="request-layout">
-      <form className="request-form" onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} className="request-form" onSubmit={handleSubmit} noValidate>
         <div className="step-navigation" aria-label="Этапы заявки">
           {steps.map((label, index) => {
             const number = index + 1;
@@ -282,7 +318,8 @@ export function WorkshopForm() {
                   </button>
                 ))}
               </div>
-              <fieldset className="form-section">
+              {form.goal ? <p className="upload-hint">{workshopScenarios.find((scenario) => scenario.title === form.goal)?.hint}</p> : null}
+              <fieldset className="form-section" data-field="participants">
                 <legend>Кто будет рисовать?</legend>
                 <div className="choice-grid participant-grid">
                   {workshopParticipants.map((participants) => (
@@ -295,6 +332,7 @@ export function WorkshopForm() {
                       onClick={() => {
                         setForm((current) => ({ ...current, participants, participantCount: participants === "Индивидуально" ? 1 : 2 }));
                         setError("");
+                        scrollTo('[data-field="count"]');
                       }}
                     >
                       {participants}
@@ -302,11 +340,12 @@ export function WorkshopForm() {
                   ))}
                 </div>
               </fieldset>
-              <label className="field-group form-section">
+              <label className="field-group form-section" data-field="count">
                 <span>Количество участников</span>
-                <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={20}
+                <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={5}
                   value={form.participantCount} disabled={form.participants === "Индивидуально" || form.participants === "С партнёром"}
                   onChange={(event) => update("participantCount", Number(event.target.value))} />
+                <small>Не больше 5 человек. Каждый следующий участник — +10 000 ₽.</small>
               </label>
             </>
           ) : null}
@@ -355,7 +394,7 @@ export function WorkshopForm() {
                 </div>
               </fieldset>
 
-              <fieldset className="form-section reference-section">
+              <fieldset className="form-section reference-section" data-field="materials">
                 <legend>Материалы для рисования</legend>
                 <div className="choice-grid genre-grid">
                   {workshopMaterials.map((material) => (
@@ -368,7 +407,7 @@ export function WorkshopForm() {
               </fieldset>
 
               {form.goal === "Для интерьера" ? (
-                <fieldset className="form-section">
+                <fieldset className="form-section" data-field="interior">
                   <legend>Фото вашего интерьера</legend>
                   <p className="upload-hint">Обязательно приложите фото комнаты или стены, где будет картина. Юлия подберёт оттенки под интерьер.</p>
                   <label className="upload-dropzone">
@@ -384,7 +423,7 @@ export function WorkshopForm() {
                 </fieldset>
               ) : null}
 
-              <fieldset className="form-section reference-section">
+              <fieldset className="form-section reference-section" data-field="reference">
                 <legend>Отправная точка</legend>
                 <div className="reference-tabs">
                   <button
@@ -601,7 +640,9 @@ export function WorkshopForm() {
           <div><dt>Материалы</dt><dd>{form.materials || "Пока не выбраны"}</dd></div>
           {form.goal === "Для интерьера" ? <div><dt>Интерьер</dt><dd>{interiorFiles.length ? `Фото: ${interiorFiles.length}` : "Нужно приложить фото"}</dd></div> : null}
         </dl>
-        <p className="summary-note">Мастер-класс — от 30 000 ₽. Стоимость зависит от выбранного варианта и числа участников; согласуем её до встречи.</p>
+        <p className="summary-price" role="status">{form.goal && Number.isInteger(form.participantCount) && form.participantCount >= 1 && form.participantCount <= 5
+          ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount))}` : "От 35 000 ₽"}</p>
+        <p className="summary-note">За двa сеанса по 2,5 часа. Материалы включены. Итоговую стоимость и размер холста согласуем до встречи.</p>
         <p className="summary-note">
           Это не шаблонное занятие: программа строится вокруг вашего замысла и опыта.
         </p>

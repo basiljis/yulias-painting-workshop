@@ -323,7 +323,7 @@
 
   .hero-section {
     padding-top: 2rem;
-    padding-bottom: 4rem;
+    padding-bottom: 1rem;
   }
 
   .hero-meta {
@@ -1932,3 +1932,13 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Compact transition and workshop preparation. */
+.possibilities-section { padding-top: 2rem; }
+.preparation-section { padding-block: 3rem; }
+.preparation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 2rem; }
+.preparation-grid h3 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-block: 0.6rem; }
+.preparation-grid article > p:last-child { color: var(--color-muted-foreground); line-height: 1.8; }
+.field-group.form-section { display: flex; }
+.form-section, .form-actions, .request-step { scroll-margin-top: 8rem; }
+@media (max-width: 800px) { .preparation-grid { grid-template-columns: 1fr; } }
