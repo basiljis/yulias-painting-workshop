@@ -62,6 +62,7 @@ export const workshopSubmissionSchema = z
     participants: z.enum(workshopParticipants, "Выберите формат участия"),
     participantCount: z.coerce.number().int().min(1).max(5),
     materials: z.enum(workshopMaterials, "Выберите материалы"),
+    bookingDate: z.string().regex(/^(?:\d{4}-\d{2}-\d{2})?$/, "Выберите дату в календаре").default(""),
     interiorPhotoCount: z.number().int().min(0).max(3).default(0),
     referenceType: z.enum(["existing", "custom"]),
     artworkTitle: z.string().trim().max(160),

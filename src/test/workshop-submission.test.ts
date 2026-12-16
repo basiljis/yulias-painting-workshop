@@ -57,12 +57,18 @@ describe("Заявка на мастер-класс", () => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, interiorPhotoCount: 0 }).success).toBe(false);
   });
   it("для других целей фото интерьера не обязательно", () => {
-    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, goal: "Для себя", interiorPhotoCount: 0 }).success).toBe(true);
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, goal: "Для себя и вдохновения", interiorPhotoCount: 0 }).success).toBe(true);
   });
   it("проверяет соответствие числа людей формату", () => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, participantCount: 2 }).success).toBe(false);
   });
   it("отклоняет неизвестный материал", () => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, materials: "Неизвестный" }).success).toBe(false);
+  });
+  it("не допускает больше пяти участников", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, participants: "С друзьями", participantCount: 6 }).success).toBe(false);
+  });
+  it("не допускает цифровые инструменты", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, materials: "Цифровые инструменты" }).success).toBe(false);
   });
 });

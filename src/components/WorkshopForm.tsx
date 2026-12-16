@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
+import { WorkshopDatePicker } from "@/components/WorkshopDatePicker";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
@@ -73,6 +74,7 @@ type WorkshopFormState = {
   participants: string;
   participantCount: number;
   materials: string;
+  bookingDate: string;
   referenceType: "existing" | "custom";
   artworkTitle: string;
   comment: string;
@@ -89,6 +91,7 @@ const initialState: WorkshopFormState = {
   participants: "",
   participantCount: 1,
   materials: "",
+  bookingDate: "",
   referenceType: "existing",
   artworkTitle: "",
   comment: "",
@@ -221,8 +224,8 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
         return;
       }
       setSubmitted(true);
-    } catch {
-      setError("Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.");
     } finally {
       setSubmitting(false);
     }
@@ -345,7 +348,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
                 <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={5}
                   value={form.participantCount} disabled={form.participants === "Индивидуально" || form.participants === "С партнёром"}
                   onChange={(event) => update("participantCount", Number(event.target.value))} />
-                <small>Не больше 5 человек. Каждый следующий участник — +10 000 ₽.</small>
+                <small>Не больше 5 человек. Стоимость за каждого участника — от 35 000 ₽.</small>
               </label>
             </>
           ) : null}
@@ -376,7 +379,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
                 </div>
               </fieldset>
 
-              <fieldset className="form-section">
+              <fieldset className="form-section" data-field="genre">
                 <legend>Жанр</legend>
                 <div className="choice-grid genre-grid">
                   {workshopGenres.map((genre) => (
@@ -508,6 +511,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
                 <p>Оставьте контакт — мы обсудим идею, материалы и организацию встречи.</p>
               </div>
               <div className="contact-fields">
+                <WorkshopDatePicker value={form.bookingDate} onChange={(date) => update("bookingDate", date)} />
                 <label className="field-group">
                   <span>Как к вам обращаться?</span>
                   <input
@@ -642,7 +646,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
         </dl>
         <p className="summary-price" role="status">{form.goal && Number.isInteger(form.participantCount) && form.participantCount >= 1 && form.participantCount <= 5
           ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount))}` : "От 35 000 ₽"}</p>
-        <p className="summary-note">За двa сеанса по 2,5 часа. Материалы включены. Итоговую стоимость и размер холста согласуем до встречи.</p>
+        <p className="summary-note">За два сеанса по 2,5 часа. Материалы включены. Итоговую стоимость и размер холста согласуем до встречи.</p>
         <p className="summary-note">
           Это не шаблонное занятие: программа строится вокруг вашего замысла и опыта.
         </p>

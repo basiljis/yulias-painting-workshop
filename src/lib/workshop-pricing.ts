@@ -5,7 +5,7 @@ const priceInput = z.object({ goal: z.enum(workshopGoals), participantCount: z.n
 
 export function estimateWorkshopPrice(goal: string, participantCount: number) {
   const input = priceInput.parse({ goal, participantCount });
-  return 35000 + (input.participantCount - 1) * 10000;
+  return 35000 * input.participantCount;
 }
 
 export function formatWorkshopPrice(amount: number) {

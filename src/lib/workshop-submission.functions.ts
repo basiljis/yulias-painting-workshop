@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { workshopSubmissionSchema } from "@/lib/workshop-schema";
+import { estimateWorkshopPrice } from "@/lib/workshop-pricing";
 
 const MAX_FILES = 3;
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
@@ -18,9 +19,12 @@ function textValue(data: FormData, key: string) {
 export const submitWorkshopRequest = createServerFn({ method: "POST" })
   .inputValidator((data: FormData) => {
     if (!(data instanceof FormData)) throw new Error("Expected form data");
-    return data;
-  })
-  .handler(async ({ data }) => {
+    const references = data.getAll("references");
+    const interior = data.getAll("interior");
+    if (references.length > MAX_FILES || interior.length > MAX_FILES ||
+        [...references, ...interior].some((file) => !(file instanceof File) || file.size === 0 || file.size > MAX_FILE_SIZE || !Object.hasOwn(allowedTypes, file.type))) {
+      throw new Error("Добавьте до трёх изображений каждого типа, до 8 МБ каждое.");
+    }
     const parsed = workshopSubmissionSchema.safeParse({
       name: textValue(data, "name"),
       contact: textValue(data, "contact"),
@@ -28,6 +32,10 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       direction: textValue(data, "direction"),
       genre: textValue(data, "genre"),
       participants: textValue(data, "participants"),
+      participantCount: textValue(data, "participantCount"),
+      materials: textValue(data, "materials"),
+      bookingDate: textValue(data, "bookingDate"),
+      interiorPhotoCount: interior.length,
       referenceType: textValue(data, "referenceType"),
       artworkTitle: textValue(data, "artworkTitle"),
       comment: textValue(data, "comment"),
@@ -35,32 +43,18 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       trap: textValue(data, "trap"),
     });
 
-    if (!parsed.success) {
-      return { ok: false as const, message: "Проверьте поля заявки и попробуйте ещё раз." };
-    }
-
-    const files = data
-      .getAll("references")
-      .filter((value): value is File => typeof File !== "undefined" && value instanceof File);
-
-    if (
-      files.length > MAX_FILES ||
-      files.some(
-        (file) => file.size > MAX_FILE_SIZE || !Object.hasOwn(allowedTypes, file.type),
-      )
-    ) {
-      return {
-        ok: false as const,
-        message: "Добавьте до трёх изображений JPG, PNG или WEBP, каждое не больше 8 МБ.",
-      };
-    }
-
-    const submission = parsed.data;
+    if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Проверьте поля заявки");
+    return { submission: parsed.data, files: references as File[], interiorFiles: interior as File[] };
+  })
+  .handler(async ({ data }) => {
+    const { submission, files, interiorFiles } = data;
+    const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount);
     const id = crypto.randomUUID();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const uploadedPaths: string[] = [];
+    const interiorPaths: string[] = [];
 
-    for (const file of files) {
+    for (const file of [...files, ...interiorFiles]) {
       const extension = allowedTypes[file.type];
       if (!extension) continue;
       const path = `${id}/${crypto.randomUUID()}.${extension}`;
@@ -78,6 +72,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
         };
       }
       uploadedPaths.push(path);
+      if (interiorFiles.includes(file)) interiorPaths.push(path);
     }
 
     const { error } = await supabaseAdmin.from("workshop_requests").insert({
@@ -88,10 +83,15 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       direction: submission.direction,
       genre: submission.genre,
       participants: submission.participants,
+      participant_count: submission.participantCount,
+      materials: submission.materials,
+      booking_date: submission.bookingDate || null,
+      estimated_price_rub: estimatedPrice,
+      interior_paths: interiorPaths,
       reference_type: submission.referenceType,
       artwork_title: submission.referenceType === "existing" ? submission.artworkTitle : null,
       comment: submission.comment,
-      reference_paths: uploadedPaths,
+      reference_paths: uploadedPaths.filter((path) => !interiorPaths.includes(path)),
       consent: submission.consent,
     });
 
@@ -101,7 +101,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       }
       return {
         ok: false as const,
-        message: "Не удалось сохранить заявку. Пожалуйста, попробуйте ещё раз.",
+        message: submission.bookingDate ? "Эта дата уже занята или закрыта. Выберите другую дату в календаре и отправьте заявку снова." : "Не удалось сохранить заявку. Пожалуйста, попробуйте ещё раз.",
       };
     }
 
@@ -120,6 +120,11 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
             `Контакт: ${submission.contact}`,
             `Цель: ${submission.goal}`,
             `Формат: ${submission.participants}`,
+            `Количество участников: ${submission.participantCount}`,
+            `Материалы: ${submission.materials}`,
+            `Первый сеанс: ${submission.bookingDate || "Согласовать с Юлией"}`,
+            `Предварительная стоимость: ${estimatedPrice} ₽`,
+            `Фото интерьера: ${interiorPaths.length}`,
             `Направление: ${submission.direction}`,
             `Жанр: ${submission.genre}`,
             referenceText,

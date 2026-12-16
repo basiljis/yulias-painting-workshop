@@ -14,9 +14,26 @@ export type Database = {
   }
   public: {
     Tables: {
+      workshop_dates: {
+        Row: {
+          date: string
+          is_available: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          date: string
+          is_available?: boolean
+        }
+        Update: {
+          date?: string
+          is_available?: boolean
+        }
+        Relationships: []
+      }
       workshop_requests: {
         Row: {
           artwork_title: string | null
+          booking_date: string | null
           comment: string
           consent: boolean
           contact: string
@@ -37,6 +54,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           artwork_title?: string | null
+          booking_date?: string | null
           comment?: string
           consent?: boolean
           contact: string
@@ -56,6 +74,7 @@ export type Database = {
         }
         Update: {
           artwork_title?: string | null
+          booking_date?: string | null
           comment?: string
           consent?: boolean
           contact?: string
