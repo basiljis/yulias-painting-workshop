@@ -113,7 +113,7 @@ function Index() {
                 <Dialog>
                   <DialogTrigger asChild>
                     <button type="button" className="outline-action">
-                      Как это будет
+                      Подробнее о мастер-классе
                       <ArrowUpRight aria-hidden="true" />
                     </button>
                   </DialogTrigger>
@@ -123,17 +123,39 @@ function Index() {
                       <DialogClose className="preparation-dialog-close" aria-label="Закрыть окно">
                         <X aria-hidden="true" />
                       </DialogClose>
-                      <p className="section-kicker">От замысла к картине</p>
-                      <DialogTitle className="preparation-dialog-title">Как это будет</DialogTitle>
+                      <DialogTitle className="preparation-dialog-title">Подробнее о мастер-классе</DialogTitle>
                       <DialogDescription className="preparation-dialog-description">
                         Вы создаёте готовую картину с моей помощью за два сеанса по 2,5 часа. — Юлия Просецкая
                       </DialogDescription>
+                      <section className="workshop-details-section" aria-labelledby="details-scenarios-title">
+                        <p className="section-kicker">Возможности</p>
+                        <h2 id="details-scenarios-title">У каждой картины — своя причина.</h2>
+                        <div className="preparation-grid">
+                          {workshopScenarios.map((scenario) => (
+                            <article key={scenario.title}>
+                              <p className="section-kicker">{scenario.note}</p>
+                              <h3>{scenario.title}</h3>
+                              <p className="workshop-details-text">{scenario.text}</p>
+                              <DialogClose asChild>
+                                <a href="#request" className="text-link" aria-label={`${scenario.title} — перейти к заявке`}
+                                  onClick={() => setSelection((current) => ({ goal: scenario.title, version: (current?.version ?? 0) + 1 }))}>
+                                  Выбрать этот сценарий <ArrowUpRight aria-hidden="true" />
+                                </a>
+                              </DialogClose>
+                            </article>
+                          ))}
+                        </div>
+                      </section>
+                      <section className="workshop-details-section" aria-labelledby="details-preparation-title">
+                        <p className="section-kicker">От замысла к картине</p>
+                        <h2 id="details-preparation-title">Я подготовлю всё заранее.</h2>
                       <div className="preparation-grid">
                         <article><p className="section-kicker">01 / Ваш запрос</p><h3>Эскиз по вашей идее</h3><p>По вашим задумкам, референсам, предпочтениям и выбранному формату я подготовлю готовый эскиз. Можно задумать и большой холст — 100 × 100 или 200 × 200 см.</p></article>
                         <article><p className="section-kicker">02 / Согласование</p><h3>Утверждаем вместе</h3><p>Мы обсуждаем эскиз и утверждаем его в двустороннем порядке. До начала сессии согласуем образ, палитру и размер будущей картины.</p></article>
                         <article><p className="section-kicker">03 / Подготовка</p><h3>Всё готово к сессии</h3><p>Заранее подготовлю утверждённый эскиз и грунтованный холст с рисунком по нему, этюдник, палитру, кисти и разбавители.</p></article>
                         <article><p className="section-kicker">04 / Два сеанса</p><h3>Ваша готовая картина</h3><p>За два сеанса по 2,5 часа мы создаём готовую картину с моей помощью. В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы.</p></article>
                       </div>
+                      </section>
                     </DialogPrimitive.Content>
                   </DialogPortal>
                 </Dialog>
