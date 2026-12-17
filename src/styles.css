@@ -708,8 +708,9 @@
 
   .step-navigation {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     border-bottom: 1px solid var(--color-border);
+    scroll-margin-top: 7rem;
   }
 
   .step-tab {
@@ -748,6 +749,9 @@
   .step-tab:disabled {
     opacity: 0.6;
   }
+
+  .step-tab[data-completed="true"] { color: var(--color-primary); }
+  .step-tab svg { width: 0.9rem; height: 0.9rem; }
 
   .request-step {
     padding-block: 2.5rem 0;
@@ -1942,3 +1946,14 @@
 .field-group.form-section { display: flex; }
 .form-section, .form-actions, .request-step { scroll-margin-top: 8rem; }
 @media (max-width: 800px) { .preparation-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) {
+  .step-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .step-tab { padding: 0.8rem 0.35rem; gap: 0.35rem; font-size: 0.56rem; }
+}
+.workshop-calendar-popover {
+  background: var(--color-popover);
+  color: var(--color-popover-foreground);
+  border: 1px solid var(--color-border);
+  opacity: 1;
+  animation: none;
+}

@@ -13,6 +13,7 @@ export function WorkshopDatePicker({ value, onChange }: { value: string; onChang
   const dates = useQuery({ queryKey: ["workshop-dates"], queryFn: () => getDates(), staleTime: 0 });
   const selected = value ? new Date(`${value}T12:00:00`) : undefined;
   const first = dates.data?.[0];
+  const initialMonth = selected ?? (first ? new Date(`${first}T12:00:00`) : undefined);
   return <fieldset className="form-section">
     <legend>Дата первого сеанса</legend>
     <p className="upload-hint">Вторую встречу согласуем с Юлией. Доступны только даты, открытые мастерской; занятые дни выбрать нельзя.</p>
@@ -20,8 +21,8 @@ export function WorkshopDatePicker({ value, onChange }: { value: string; onChang
       <PopoverTrigger asChild><button type="button" className="outline-action" disabled={dates.isPending || dates.isError || !dates.data?.length}>
         {selected ? format(selected, "d MMMM yyyy", { locale: ru }) : "Выбрать свободную дату"}
       </button></PopoverTrigger>
-      <PopoverContent className="w-auto p-0 pointer-events-auto" align="start">
-        <Calendar mode="single" locale={ru} selected={selected} defaultMonth={selected ?? (first ? new Date(`${first}T12:00:00`) : undefined)}
+      <PopoverContent className="workshop-calendar-popover w-auto p-0 pointer-events-auto" align="start">
+        <Calendar mode="single" locale={ru} selected={selected} {...(initialMonth ? { defaultMonth: initialMonth } : {})}
           disabled={(date) => !dates.data?.includes(format(date, "yyyy-MM-dd"))}
           onSelect={(date) => { if (date) { onChange(format(date, "yyyy-MM-dd")); setOpen(false); } }}
           className="pointer-events-auto" />

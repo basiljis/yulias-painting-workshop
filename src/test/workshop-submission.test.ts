@@ -71,4 +71,7 @@ describe("Заявка на мастер-класс", () => {
   it("не допускает цифровые инструменты", () => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, materials: "Цифровые инструменты" }).success).toBe(false);
   });
+  it("отклоняет несуществующую дату записи", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, bookingDate: "2026-02-30" }).success).toBe(false);
+  });
 });
