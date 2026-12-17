@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus, X } from "lucide-react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { Dialog, DialogClose, DialogDescription, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
 import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
 import autumnPark from "@/assets/autumn-park.webp";
@@ -108,6 +110,35 @@ function Index() {
                   Придумать мастер-класс
                   <ArrowRight aria-hidden="true" />
                 </a>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <button type="button" className="outline-action">
+                      Как это будет
+                      <ArrowUpRight aria-hidden="true" />
+                    </button>
+                  </DialogTrigger>
+                  <DialogPortal>
+                    <DialogOverlay />
+                    <DialogPrimitive.Content className="preparation-dialog">
+                      <DialogClose className="preparation-dialog-close" aria-label="Закрыть окно">
+                        <X aria-hidden="true" />
+                      </DialogClose>
+                      <p className="section-kicker">От замысла к картине</p>
+                      <DialogTitle className="preparation-dialog-title">Как это будет</DialogTitle>
+                      <DialogDescription className="preparation-dialog-description">
+                        Вы создаёте готовую картину с моей помощью за два сеанса по 2,5 часа. — Юлия Просецкая
+                      </DialogDescription>
+                      <div className="preparation-grid">
+                        <article><p className="section-kicker">01 / Ваш запрос</p><h3>Эскиз по вашей идее</h3><p>По вашим задумкам, референсам, предпочтениям и выбранному формату я подготовлю готовый эскиз. Можно задумать и большой холст — 100 × 100 или 200 × 200 см.</p></article>
+                        <article><p className="section-kicker">02 / Согласование</p><h3>Утверждаем вместе</h3><p>Мы обсуждаем эскиз и утверждаем его в двустороннем порядке. До начала сессии согласуем образ, палитру и размер будущей картины.</p></article>
+                        <article><p className="section-kicker">03 / Подготовка</p><h3>Всё готово к сессии</h3><p>Заранее подготовлю утверждённый эскиз и грунтованный холст с рисунком по нему, этюдник, палитру, кисти и разбавители.</p></article>
+                        <article><p className="section-kicker">04 / Два сеанса</p><h3>Ваша готовая картина</h3><p>За два сеанса по 2,5 часа мы создаём готовую картину с моей помощью. В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы.</p></article>
+                      </div>
+                    </DialogPrimitive.Content>
+                  </DialogPortal>
+                </Dialog>
+              </div>
+              <div className="hero-artist-link">
                 <a href="#artist" className="text-link">
                   Познакомиться с Юлией
                   <ArrowUpRight aria-hidden="true" />
@@ -172,19 +203,6 @@ function Index() {
               Вы принимаете творческие решения и рисуете сами. Юлия направляет, объясняет
               и помогает увидеть новые возможности в работе.
             </p>
-          </div>
-        </section>
-
-        <section className="preparation-section page-shell" aria-labelledby="preparation-title">
-          <div className="section-heading-row">
-            <div><p className="section-kicker">От замысла к картине</p><h2 id="preparation-title">Я подготовлю всё заранее.</h2></div>
-            <p>Вы создаёте готовую картину с моей помощью за два сеанса по 2,5 часа. — Юлия Просецкая</p>
-          </div>
-          <div className="preparation-grid">
-            <article><p className="section-kicker">01 / Ваш запрос</p><h3>Эскиз по вашей идее</h3><p>По вашим задумкам, референсам, предпочтениям и выбранному формату я подготовлю готовый эскиз. Можно задумать и большой холст — 100 × 100 или 200 × 200 см.</p></article>
-            <article><p className="section-kicker">02 / Согласование</p><h3>Утверждаем вместе</h3><p>Мы обсуждаем эскиз и утверждаем его в двустороннем порядке. До начала сессии согласуем образ, палитру и размер будущей картины.</p></article>
-            <article><p className="section-kicker">03 / Подготовка</p><h3>Всё готово к сессии</h3><p>Заранее подготовлю утверждённый эскиз и грунтованный холст с рисунком по нему, этюдник, палитру, кисти и разбавители.</p></article>
-            <article><p className="section-kicker">04 / Два сеанса</p><h3>Ваша готовая картина</h3><p>За два сеанса по 2,5 часа мы создаём готовую картину с моей помощью. В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы.</p></article>
           </div>
         </section>
 
