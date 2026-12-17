@@ -1941,14 +1941,14 @@
 .possibilities-section { padding-top: 2rem; }
 .hero-actions { flex-wrap: wrap; gap: 0.75rem; }
 .hero-artist-link { margin-top: 1.25rem; }
-.preparation-dialog { position: fixed; left: 50%; top: 50%; z-index: 50; transform: translate(-50%, -50%); width: min(52rem, calc(100% - 2rem)); max-height: calc(100dvh - 2rem); overflow-y: auto; padding: 2.5rem; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-foreground); box-shadow: 0 1rem 4rem color-mix(in oklab, var(--color-foreground) 20%, transparent); }
-.preparation-dialog-title { margin-block: 0.75rem 1rem; font-family: var(--font-display); font-size: 3rem; font-weight: 400; line-height: 1.1; }
-.preparation-dialog-description { color: var(--color-muted-foreground); line-height: 1.8; }
-.workshop-details-section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--color-border); }
-.workshop-details-section > h2 { margin-top: 0.75rem; font-family: var(--font-display); font-size: 2.5rem; font-weight: 400; line-height: 1.15; }
-.workshop-details-text { margin-bottom: 1rem; color: var(--color-muted-foreground); line-height: 1.8; }
-.preparation-dialog-close { position: absolute; top: 0.75rem; right: 0.75rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; cursor: pointer; }
-.preparation-dialog-close:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.workshop-page { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+.workshop-details-intro { padding-block: 3rem 1.5rem; scroll-margin-top: 7rem; }
+.workshop-details-intro h2 { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 400; line-height: 1.1; }
+.workshop-details-intro > p { max-width: 48rem; margin-top: 1.5rem; color: var(--color-muted-foreground); font-size: 1.15rem; line-height: 1.8; }
+.workshop-preparation-section { padding-block: 3rem 5rem; border-top: 1px solid var(--color-border); }
+.workshop-preparation-section > h2 { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 400; line-height: 1.15; }
+.floating-workshop-booking { position: fixed; right: 2rem; bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 0.5rem 2rem color-mix(in oklab, var(--color-foreground) 20%, transparent); }
+.floating-workshop-booking:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
 .preparation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 2rem; }
 .preparation-grid h3 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-block: 0.6rem; }
 .preparation-grid article > p:last-child { color: var(--color-muted-foreground); line-height: 1.8; }
@@ -1956,8 +1956,7 @@
 .form-section, .form-actions, .request-step { scroll-margin-top: 8rem; }
 @media (max-width: 800px) { .preparation-grid { grid-template-columns: 1fr; } }
 @media (max-width: 600px) {
-  .preparation-dialog { padding: 2.5rem 1.25rem 1.5rem; }
-  .preparation-dialog-title { font-size: 2.5rem; }
+  .floating-workshop-booking { left: 1rem; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom)); justify-content: center; font-size: 0.7rem; }
   .hero-actions .outline-action { width: 100%; }
   .step-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .step-tab { padding: 0.8rem 0.35rem; gap: 0.35rem; font-size: 0.56rem; }

@@ -1,9 +1,7 @@
 import { useState } from "react";
 import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus, X } from "lucide-react";
-import * as DialogPrimitive from "@radix-ui/react-dialog";
-import { Dialog, DialogClose, DialogDescription, DialogOverlay, DialogPortal, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 
 import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
 import autumnPark from "@/assets/autumn-park.webp";
@@ -71,7 +69,7 @@ const questions = [
 function Index() {
   const [selection, setSelection] = useState<{ goal: WorkshopGoal; version: number }>();
   return (
-    <div id="top" className="min-h-screen overflow-clip bg-background text-foreground">
+    <div id="top" className="workshop-page min-h-screen overflow-clip bg-background text-foreground">
       <SiteHeader />
 
       <main>
@@ -110,55 +108,10 @@ function Index() {
                   Придумать мастер-класс
                   <ArrowRight aria-hidden="true" />
                 </a>
-                <Dialog>
-                  <DialogTrigger asChild>
-                    <button type="button" className="outline-action">
-                      Подробнее о мастер-классе
-                      <ArrowUpRight aria-hidden="true" />
-                    </button>
-                  </DialogTrigger>
-                  <DialogPortal>
-                    <DialogOverlay />
-                    <DialogPrimitive.Content className="preparation-dialog">
-                      <DialogClose className="preparation-dialog-close" aria-label="Закрыть окно">
-                        <X aria-hidden="true" />
-                      </DialogClose>
-                      <DialogTitle className="preparation-dialog-title">Подробнее о мастер-классе</DialogTitle>
-                      <DialogDescription className="preparation-dialog-description">
-                        Вы создаёте готовую картину с моей помощью за два сеанса по 2,5 часа. — Юлия Просецкая
-                      </DialogDescription>
-                      <section className="workshop-details-section" aria-labelledby="details-scenarios-title">
-                        <p className="section-kicker">Возможности</p>
-                        <h2 id="details-scenarios-title">У каждой картины — своя причина.</h2>
-                        <div className="preparation-grid">
-                          {workshopScenarios.map((scenario) => (
-                            <article key={scenario.title}>
-                              <p className="section-kicker">{scenario.note}</p>
-                              <h3>{scenario.title}</h3>
-                              <p className="workshop-details-text">{scenario.text}</p>
-                              <DialogClose asChild>
-                                <a href="#request" className="text-link" aria-label={`${scenario.title} — перейти к заявке`}
-                                  onClick={() => setSelection((current) => ({ goal: scenario.title, version: (current?.version ?? 0) + 1 }))}>
-                                  Выбрать этот сценарий <ArrowUpRight aria-hidden="true" />
-                                </a>
-                              </DialogClose>
-                            </article>
-                          ))}
-                        </div>
-                      </section>
-                      <section className="workshop-details-section" aria-labelledby="details-preparation-title">
-                        <p className="section-kicker">От замысла к картине</p>
-                        <h2 id="details-preparation-title">Я подготовлю всё заранее.</h2>
-                      <div className="preparation-grid">
-                        <article><p className="section-kicker">01 / Ваш запрос</p><h3>Эскиз по вашей идее</h3><p>По вашим задумкам, референсам, предпочтениям и выбранному формату я подготовлю готовый эскиз. Можно задумать и большой холст — 100 × 100 или 200 × 200 см.</p></article>
-                        <article><p className="section-kicker">02 / Согласование</p><h3>Утверждаем вместе</h3><p>Мы обсуждаем эскиз и утверждаем его в двустороннем порядке. До начала сессии согласуем образ, палитру и размер будущей картины.</p></article>
-                        <article><p className="section-kicker">03 / Подготовка</p><h3>Всё готово к сессии</h3><p>Заранее подготовлю утверждённый эскиз и грунтованный холст с рисунком по нему, этюдник, палитру, кисти и разбавители.</p></article>
-                        <article><p className="section-kicker">04 / Два сеанса</p><h3>Ваша готовая картина</h3><p>За два сеанса по 2,5 часа мы создаём готовую картину с моей помощью. В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы.</p></article>
-                      </div>
-                      </section>
-                    </DialogPrimitive.Content>
-                  </DialogPortal>
-                </Dialog>
+                <a href="#workshop-details" className="outline-action">
+                  Подробнее о мастер-классе
+                  <ArrowDown aria-hidden="true" />
+                </a>
               </div>
               <div className="hero-artist-link">
                 <a href="#artist" className="text-link">
@@ -178,6 +131,11 @@ function Index() {
             <span>Выберите свой сценарий</span>
             <ArrowDown aria-hidden="true" />
           </a>
+        </section>
+
+        <section id="workshop-details" className="workshop-details-intro page-shell" aria-labelledby="workshop-details-title">
+          <h2 id="workshop-details-title">Подробнее о мастер-классе</h2>
+          <p>Вы создаёте готовую картину с моей помощью за два сеанса по 2,5 часа. — Юлия Просецкая</p>
         </section>
 
         <section id="possibilities" className="possibilities-section page-shell">
@@ -213,6 +171,17 @@ function Index() {
               </article>
             ))}
           </div>
+        </section>
+
+        <section className="workshop-preparation-section page-shell" aria-labelledby="details-preparation-title">
+          <p className="section-kicker">От замысла к картине</p>
+          <h2 id="details-preparation-title">Я подготовлю всё заранее.</h2>
+                      <div className="preparation-grid">
+                        <article><p className="section-kicker">01 / Ваш запрос</p><h3>Эскиз по вашей идее</h3><p>По вашим задумкам, референсам, предпочтениям и выбранному формату я подготовлю готовый эскиз. Можно задумать и большой холст — 100 × 100 или 200 × 200 см.</p></article>
+                        <article><p className="section-kicker">02 / Согласование</p><h3>Утверждаем вместе</h3><p>Мы обсуждаем эскиз и утверждаем его в двустороннем порядке. До начала сессии согласуем образ, палитру и размер будущей картины.</p></article>
+                        <article><p className="section-kicker">03 / Подготовка</p><h3>Всё готово к сессии</h3><p>Заранее подготовлю утверждённый эскиз и грунтованный холст с рисунком по нему, этюдник, палитру, кисти и разбавители.</p></article>
+                        <article><p className="section-kicker">04 / Два сеанса</p><h3>Ваша готовая картина</h3><p>За два сеанса по 2,5 часа мы создаём готовую картину с моей помощью. В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы.</p></article>
+                      </div>
         </section>
 
         <section className="manifesto-section">
@@ -325,6 +294,11 @@ function Index() {
           </div>
         </section>
       </main>
+
+      <a href="#request" className="primary-action floating-workshop-booking">
+        Записаться на мастер класс
+        <ArrowRight aria-hidden="true" />
+      </a>
 
       <footer className="site-footer">
         <div className="page-shell footer-grid">
