@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 const navigation = [
-  { label: "Возможности", href: "#possibilities" },
+  { label: "О мастер-классе", href: "#workshop-details" },
   { label: "Ваша картина", href: "#request" },
   { label: "О художнице", href: "#artist" },
   { label: "Вопросы", href: "#questions" },

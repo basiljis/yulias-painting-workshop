@@ -133,9 +133,14 @@ function Index() {
           </a>
         </section>
 
-        <section id="workshop-details" className="workshop-details-intro page-shell" aria-labelledby="workshop-details-title">
-          <h2 id="workshop-details-title">Подробнее о мастер-классе</h2>
-          <p>Вы создаёте готовую картину с моей помощью за два сеанса по 2,5 часа. — Юлия Просецкая</p>
+        <section id="workshop-details" className="workshop-details-intro manifesto-section" aria-labelledby="workshop-details-title">
+          <div className="page-shell workshop-details-inner">
+            <h2 id="workshop-details-title" className="section-kicker">Подробнее о мастер-классе</h2>
+            <div>
+              <blockquote>Вы создаёте готовую картину с моей помощью за <em>два сеанса по 2,5 часа.</em></blockquote>
+              <p className="workshop-details-author">— Юлия Просецкая</p>
+            </div>
+          </div>
         </section>
 
         <section id="possibilities" className="possibilities-section page-shell">

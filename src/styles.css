@@ -1942,9 +1942,12 @@
 .hero-actions { flex-wrap: wrap; gap: 0.75rem; }
 .hero-artist-link { margin-top: 1.25rem; }
 .workshop-page { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
-.workshop-details-intro { padding-block: 3rem 1.5rem; scroll-margin-top: 7rem; }
-.workshop-details-intro h2 { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 400; line-height: 1.1; }
-.workshop-details-intro > p { max-width: 48rem; margin-top: 1.5rem; color: var(--color-muted-foreground); font-size: 1.15rem; line-height: 1.8; }
+.workshop-details-intro { scroll-margin-top: 7rem; }
+.workshop-details-inner { display: grid; grid-template-columns: 0.45fr 1.95fr; align-items: start; gap: 3rem; padding-block: clamp(4rem, 7vw, 7rem); }
+.workshop-details-inner blockquote { max-width: 58rem; margin: 0; font-family: var(--font-display); font-size: clamp(2.8rem, 4.2vw, 4.6rem); letter-spacing: -0.035em; line-height: 0.98; }
+.workshop-details-inner blockquote em { color: var(--color-primary); }
+.workshop-details-author { margin-top: 1.5rem; color: var(--color-muted-foreground); font-size: 0.8rem; line-height: 1.8; }
+@media (max-width: 800px) { .workshop-details-inner { grid-template-columns: 1fr; gap: 1.5rem; } }
 .workshop-preparation-section { padding-block: 3rem 5rem; border-top: 1px solid var(--color-border); }
 .workshop-preparation-section > h2 { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 400; line-height: 1.15; }
 .floating-workshop-booking { position: fixed; right: 2rem; bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 0.5rem 2rem color-mix(in oklab, var(--color-foreground) 20%, transparent); }
