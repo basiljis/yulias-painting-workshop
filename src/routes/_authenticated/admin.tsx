@@ -1,12 +1,17 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { Link, createFileRoute, redirect } from "@tanstack/react-router";
+import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, Palette, Share2, Users } from "lucide-react";
 
 import { AdminDates, AdminGroups, AdminPrice, AdminRequests, AdminSocialLinks } from "@/components/AdminPanels";
 import { AdminMessages } from "@/components/AdminMessages";
 import { CabinetShell } from "@/components/CabinetShell";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { AdminPayments } from "@/components/AdminPayments";
+import { AdminStats } from "@/components/AdminStats";
+import { AdminTypes } from "@/components/AdminTypes";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  validateSearch: (search: Record<string, unknown>): { section?: string } =>
+    typeof search["section"] === "string" ? { section: search["section"] } : {},
   // Shows the page only to admins; the database rules enforce every read and change again.
   beforeLoad: async ({ context }) => {
     const { data, error } = await supabase.rpc("has_role", { _user_id: context.user.id, _role: "admin" });
@@ -15,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Администрирование — Мастерская Юлии Просецкой" },
-      { name: "description", content: "Заявки, сообщения, группы, свободные даты и цены мастер-классов." },
+      { name: "description", content: "Заявки, сообщения, статистика посещений, типы мастер-классов, группы, даты и цены." },
       { property: "og:title", content: "Администрирование — Мастерская Юлии Просецкой" },
       { property: "og:description", content: "Управление мастер-классами." },
       { property: "og:type", content: "website" },
@@ -26,26 +31,48 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
+const sections = [
+  { id: "requests", label: "Заявки", icon: Inbox },
+  { id: "messages", label: "Сообщения", icon: MessageSquare },
+  { id: "stats", label: "Статистика", icon: ChartNoAxesColumn },
+  { id: "types", label: "Мастер-классы", icon: Palette },
+  { id: "groups", label: "Группы", icon: Users },
+  { id: "dates", label: "Свободные даты", icon: CalendarDays },
+  { id: "price", label: "Цена", icon: Banknote },
+  { id: "payments", label: "ЮKassa", icon: CreditCard },
+  { id: "socials", label: "Соцсети", icon: Share2 },
+];
+
 function AdminPage() {
   const { user } = Route.useRouteContext();
+  const { section } = Route.useSearch();
+  const active = sections.some((item) => item.id === section) ? section : "requests";
   return (
     <CabinetShell kicker="Кабинет администратора" title="Управление мастерской" email={user.email} isAdmin>
-      <Tabs defaultValue="requests">
-        <TabsList className="h-auto flex-wrap justify-start">
-          <TabsTrigger value="requests">Заявки</TabsTrigger>
-          <TabsTrigger value="messages">Сообщения</TabsTrigger>
-          <TabsTrigger value="groups">Группы</TabsTrigger>
-          <TabsTrigger value="dates">Свободные даты</TabsTrigger>
-          <TabsTrigger value="price">Цена</TabsTrigger>
-          <TabsTrigger value="socials">Соцсети</TabsTrigger>
-        </TabsList>
-        <TabsContent value="requests" className="mt-8"><AdminRequests /></TabsContent>
-        <TabsContent value="messages" className="mt-8"><AdminMessages /></TabsContent>
-        <TabsContent value="groups" className="mt-8"><AdminGroups /></TabsContent>
-        <TabsContent value="dates" className="mt-8"><AdminDates /></TabsContent>
-        <TabsContent value="price" className="mt-8"><AdminPrice /></TabsContent>
-        <TabsContent value="socials" className="mt-8"><AdminSocialLinks /></TabsContent>
-      </Tabs>
+      <div className="account-layout">
+        <aside className="account-sidebar">
+          <nav aria-label="Разделы администрирования" className="account-navigation admin-navigation">
+            {sections.map(({ id, label, icon: Icon }) => (
+              <Link key={id} to="/admin" search={{ section: id }} resetScroll={false}
+                className="account-navigation-link" data-selected={active === id ? "" : undefined}
+                aria-current={active === id ? "page" : undefined}>
+                <Icon aria-hidden="true" /><span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+        </aside>
+        <div className="account-content" key={active}>
+          {active === "requests" ? <AdminRequests /> : null}
+          {active === "messages" ? <AdminMessages /> : null}
+          {active === "stats" ? <AdminStats /> : null}
+          {active === "types" ? <AdminTypes /> : null}
+          {active === "groups" ? <AdminGroups /> : null}
+          {active === "dates" ? <AdminDates /> : null}
+          {active === "price" ? <AdminPrice /> : null}
+          {active === "payments" ? <AdminPayments /> : null}
+          {active === "socials" ? <AdminSocialLinks /> : null}
+        </div>
+      </div>
     </CabinetShell>
   );
 }

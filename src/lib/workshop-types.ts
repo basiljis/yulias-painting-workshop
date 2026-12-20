@@ -1,0 +1,72 @@
+import { workshopCardCapacity } from "@/lib/workshop-pricing";
+import { groupGoal, workshopGoals } from "@/lib/workshop-schema";
+import { workshopScenarios } from "@/lib/workshop-scenarios";
+
+/** Фильтры блока «Возможности»: внутри группы — «или», между группами — «и». */
+export const workshopFilterGroups = [
+  { label: "Формат", tags: ["Индивидуальный", "Для семьи", "Групповой"] },
+  { label: "Уровень", tags: ["Для новичков", "Продвинутый"] },
+  { label: "Задача", tags: ["По своему референсу", "Для интерьера", "В подарок"] },
+];
+
+export type WorkshopTypeRow = {
+  goal: string; note: string; description: string; details: string; steps: string; sort_order: number;
+  capacity_text: string; price_rub: number | null; image_path: string | null; tags: string[];
+};
+
+export type WorkshopType = {
+  goal: string; note: string; description: string; details: string; steps: string[];
+  capacityText: string; price: number; image: string | null; tags: string[];
+};
+
+const personalSteps = [
+  "По вашим задумкам и референсам я готовлю эскиз, и мы вместе его утверждаем.",
+  "К сессии готовы эскиз, грунтованный холст с рисунком, этюдник, палитра, кисти и разбавители.",
+  "За два сеанса по 2,5 часа вы создаёте готовую картину с моей помощью.",
+  "Возможен и большой холст — 100 × 100 или 200 × 200 см.",
+];
+const groupSteps = [
+  "Группа из пяти человек пишет картину на заданную тему в назначенный день.",
+  "Тему, описание и пример картины видно заранее при выборе даты.",
+  "Можно занять одно или несколько мест, пока они свободны.",
+];
+const includedStep = "В стоимость входят холст или бумага, краски, кисти, палитра и расходные материалы.";
+
+/** Каждая непустая строка текста администратора — отдельный пункт «Как это проходит». */
+export function parseSteps(text: string) {
+  return text.split("\n").map((line) => line.trim()).filter(Boolean);
+}
+
+/** Цена типа, а если администратор её не задал — общая цена за участника. */
+export function typePrice(price: number | null | undefined, basePrice: number) {
+  return price ?? basePrice;
+}
+
+/** Встроенные типы нельзя удалить: на их названия опираются запись в группу и фото интерьера. */
+export function isBuiltInType(goal: string) {
+  return (workshopGoals as readonly string[]).includes(goal);
+}
+
+/** Тип подходит, если в каждой группе фильтров с выбором у него есть хотя бы одна выбранная отметка. */
+export function matchesFilters(tags: string[], selected: string[]) {
+  return workshopFilterGroups.every((group) => {
+    const chosen = group.tags.filter((tag) => selected.includes(tag));
+    return chosen.length === 0 || chosen.some((tag) => tags.includes(tag));
+  });
+}
+
+/** Собирает типы для сайта в порядке администратора; без данных из базы — тексты по умолчанию. */
+export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, images: Map<string, string>): WorkshopType[] {
+  if (rows.length === 0) {
+    return workshopScenarios.map((scenario) => ({
+      goal: scenario.title, note: scenario.note, description: scenario.hint, details: scenario.text,
+      steps: [...(scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
+      capacityText: workshopCardCapacity(scenario.title), price: basePrice, image: null, tags: [],
+    }));
+  }
+  return [...rows].sort((a, b) => a.sort_order - b.sort_order || a.goal.localeCompare(b.goal)).map((row) => ({
+    goal: row.goal, note: row.note, description: row.description, details: row.details, steps: parseSteps(row.steps),
+    capacityText: row.capacity_text, price: typePrice(row.price_rub, basePrice),
+    image: (row.image_path ? images.get(row.image_path) : undefined) ?? null, tags: row.tags,
+  }));
+}

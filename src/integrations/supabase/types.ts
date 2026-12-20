@@ -98,6 +98,53 @@ export type Database = {
         }
         Relationships: []
       }
+      page_views: {
+        Row: {
+          created_at: string
+          device: string
+          id: number
+          path: string
+          referrer_host: string
+          visit_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          device: string
+          id?: never
+          path: string
+          referrer_host?: string
+          visit_id: string
+        }
+        Update: {
+          created_at?: string
+          device?: string
+          id?: never
+          path?: string
+          referrer_host?: string
+          visit_id?: string
+        }
+        Relationships: []
+      }
+      payment_settings: {
+        Row: {
+          id: boolean
+          yookassa_enabled: boolean
+          yookassa_shop_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          yookassa_enabled?: boolean
+          yookassa_shop_id?: string
+        }
+        Update: {
+          id?: boolean
+          yookassa_enabled?: boolean
+          yookassa_shop_id?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           contact: string
@@ -267,11 +314,55 @@ export type Database = {
         }
         Relationships: []
       }
+      workshop_types: {
+        Row: {
+          capacity_text: string
+          description: string
+          details: string
+          goal: string
+          image_path: string | null
+          is_published: boolean
+          note: string
+          price_rub: number | null
+          sort_order: number
+          steps: string
+          tags: string[]
+        }
+        ComputedFields: never
+        Insert: {
+          capacity_text: string
+          description: string
+          details: string
+          goal: string
+          image_path?: string | null
+          is_published?: boolean
+          note?: string
+          price_rub?: number | null
+          sort_order: number
+          steps?: string
+          tags?: string[]
+        }
+        Update: {
+          capacity_text?: string
+          description?: string
+          details?: string
+          goal?: string
+          image_path?: string | null
+          is_published?: boolean
+          note?: string
+          price_rub?: number | null
+          sort_order?: number
+          steps?: string
+          tags?: string[]
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      admin_site_stats: { Args: { _days?: number }; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

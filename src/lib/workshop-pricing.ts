@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { groupGoal, workshopGoals } from "@/lib/workshop-schema";
+import { groupGoal } from "@/lib/workshop-schema";
 
 /** Цена за участника, пока администратор не задал другую. */
 export const defaultPricePerPerson = 35000;
 
 const priceInput = z.object({
-  goal: z.enum(workshopGoals),
+  goal: z.string().min(1),
   participantCount: z.number().int().min(1).max(5),
   pricePerPerson: z.number().int().min(1),
 });

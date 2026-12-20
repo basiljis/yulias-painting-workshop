@@ -62,7 +62,8 @@ export const workshopSubmissionSchema = z
       .min(2, "Расскажите, как к вам обращаться")
       .max(100, "Имя не должно быть длиннее 100 символов"),
     contact: contactSchema,
-    goal: z.enum(workshopGoals, "Выберите цель мастер-класса"),
+    // Список типов ведёт администратор; сервер сверяет название с опубликованными типами.
+    goal: z.string().trim().min(2, "Выберите цель мастер-класса").max(120, "Выберите цель мастер-класса"),
     direction: z.enum([...workshopDirections, groupThemeValue], "Выберите направление"),
     genre: z.enum([...workshopGenres, groupThemeValue], "Выберите жанр"),
     participants: z.enum([...workshopParticipants, groupParticipants], "Выберите формат участия"),

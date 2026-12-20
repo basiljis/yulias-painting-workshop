@@ -36,3 +36,9 @@ use the editor.
 - Roles live in `user_roles` and are checked with `has_role()` inside RLS; signed-in pages under `src/routes/_authenticated/` read and write through the browser client so the database, not the UI, enforces who may do what.
 
 - Consent state is read and written only through `src/lib/consent.ts`; its defaults script must stay the first `head()` script in `__root.tsx` so no tag runs before the visitor's choice.
+
+- Workshop types live in `workshop_types` and are assembled for the site by `buildWorkshopTypes`; the type name is the request's `goal`, so it is immutable after creation and the server re-checks it against published types.
+
+- Visit statistics are first-party: `PageViewTracker` posts cookieless page views to `page_views` through a server function, and admins read them only via the `admin_site_stats` RPC, so no visitor identifier is ever stored.
+
+- Payment provider secrets stay in project secrets, never in tables; `payment_settings` holds only non-secret options the admin edits.

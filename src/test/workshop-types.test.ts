@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { buildWorkshopTypes, isBuiltInType, matchesFilters, parseSteps, typePrice } from "@/lib/workshop-types";
+
+describe("Типы мастер-классов", () => {
+  it("цена типа важнее общей, пустая цена — общая", () => {
+    expect(typePrice(42000, 35000)).toBe(42000);
+    expect(typePrice(null, 35000)).toBe(35000);
+  });
+  it("каждая непустая строка — отдельный пункт «Как это проходит»", () => {
+    expect(parseSteps("Первый\n\n  Второй  \n")).toEqual(["Первый", "Второй"]);
+  });
+  it("показывает типы администратора в его порядке, а без данных — семь типов по умолчанию", () => {
+    const row = { note: "", description: "Описание", details: "Текст", steps: "Шаг 1\nШаг 2", capacity_text: "Только для одного",
+      price_rub: null, image_path: null, tags: ["Для новичков"] };
+    const types = buildWorkshopTypes([
+      { ...row, goal: "Новый", sort_order: 2 },
+      { ...row, goal: "Для интерьера", sort_order: 1, price_rub: 50000, image_path: "types/a.webp" },
+    ], 35000, new Map([["types/a.webp", "https://example.com/a.webp"]]));
+    expect(types.map((type) => type.goal)).toEqual(["Для интерьера", "Новый"]);
+    expect(types[0]).toMatchObject({ steps: ["Шаг 1", "Шаг 2"], capacityText: "Только для одного", price: 50000, image: "https://example.com/a.webp" });
+    expect(types[1]).toMatchObject({ price: 35000, image: null });
+    expect(buildWorkshopTypes([], 35000, new Map())).toHaveLength(7);
+  });
+  it("фильтры: внутри группы — любой из выбранных, между группами — все", () => {
+    const tags = ["Индивидуальный", "Для новичков"];
+    expect(matchesFilters(tags, [])).toBe(true);
+    expect(matchesFilters(tags, ["Индивидуальный", "Групповой"])).toBe(true);
+    expect(matchesFilters(tags, ["Групповой"])).toBe(false);
+    expect(matchesFilters(tags, ["Индивидуальный", "Продвинутый"])).toBe(false);
+    expect(matchesFilters(tags, ["Индивидуальный", "Для новичков"])).toBe(true);
+  });
+  it("встроенные типы нельзя удалить, добавленные — можно", () => {
+    expect(isBuiltInType("Записаться в группу")).toBe(true);
+    expect(isBuiltInType("Новый мастер-класс")).toBe(false);
+  });
+});

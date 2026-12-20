@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
+import { matchesFilters, workshopFilterGroups } from "@/lib/workshop-types";
+import { getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { formatWorkshopPrice, workshopCardCapacity, workshopCardPrice } from "@/lib/workshop-pricing";
+import { formatWorkshopPrice, workshopCardPrice } from "@/lib/workshop-pricing";
 import { createFileRoute, useLoaderData } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 
@@ -17,6 +18,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { WorkshopForm } from "@/components/WorkshopForm";
 
 export const Route = createFileRoute("/")({
+  loader: () => getWorkshopTypes(),
   head: () => ({
     meta: [
       { title: "Мастерская Юлии Просецкой — ваша картина с художником" },
@@ -42,10 +44,6 @@ export const Route = createFileRoute("/")({
 });
 
 const scenarioImages = [anniversaryBouquet, reflection, autumnPark, flowerWorld, eveningCalm, redSquare, anniversaryBouquet];
-const possibilities = workshopScenarios.map((scenario, index) => ({
-  ...scenario, number: String(index + 1).padStart(2, "0"), image: scenarioImages[index],
-}));
-
 const questions = [
   {
     question: "Нужно ли уметь рисовать?",
@@ -71,9 +69,15 @@ const questions = [
 
 function Index() {
   const { pricePerPerson } = useLoaderData({ from: "__root__" });
+  const types = Route.useLoaderData();
+  const possibilities = types.map((type, index) => ({
+    ...type, title: type.goal, number: String(index + 1).padStart(2, "0"), image: type.image ?? scenarioImages[index % scenarioImages.length],
+  }));
   const [detail, setDetail] = useState<(typeof possibilities)[number] | null>(null);
+  const [filters, setFilters] = useState<string[]>([]);
+  const shown = possibilities.filter((item) => matchesFilters(item.tags, filters));
   const choosing = useRef(false);
-  const [selection, setSelection] = useState<{ goal: WorkshopGoal; version: number }>();
+  const [selection, setSelection] = useState<{ goal: string; version: number }>();
   const bookingRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -186,8 +190,29 @@ function Index() {
             </p>
           </div>
 
+          <div className="possibility-filters" role="group" aria-label="Подобрать мастер-класс">
+            {workshopFilterGroups.map((group) => (
+              <div key={group.label} className="possibility-filter-group" role="group" aria-label={group.label}>
+                <span>{group.label}</span>
+                {group.tags.map((tag) => (
+                  <button key={tag} type="button" className="possibility-filter" aria-pressed={filters.includes(tag)}
+                    onClick={() => setFilters((current) => current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag])}>
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            ))}
+            {filters.length ? (
+              <button type="button" className="possibility-filter-reset" onClick={() => setFilters([])}>Сбросить фильтры</button>
+            ) : null}
+          </div>
+          <p className="sr-only" role="status">Показано мастер-классов: {shown.length}</p>
+          {shown.length === 0 ? (
+            <p className="possibility-empty">Под такой набор фильтров мастер-класса пока нет. Снимите один из фильтров или опишите свою идею в заявке — Юлия подберёт формат.</p>
+          ) : null}
+
           <div className="possibility-grid">
-            {possibilities.map((item) => (
+            {shown.map((item) => (
               <article key={item.number} className="possibility-card" aria-labelledby={`scenario-${item.number}`}>
                 <a href="#request" aria-label={`${item.title} — перейти к заявке`}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
@@ -198,10 +223,10 @@ function Index() {
                 </a>
                 <p className="card-note">{item.note}</p>
                 <h3 id={`scenario-${item.number}`}>{item.title}</h3>
-                <p className="card-description">{item.hint}</p>
+                <p className="card-description">{item.description}</p>
                 <div className="card-pricing">
-                  <p>{workshopCardPrice(pricePerPerson)}</p>
-                  <span>{workshopCardCapacity(item.title)}</span>
+                  <p>{workshopCardPrice(item.price)}</p>
+                  <span>{item.capacityText}</span>
                 </div>
                 <button type="button" className="scenario-details-trigger" aria-haspopup="dialog"
                     aria-label={`${item.title} — подробнее`} onClick={() => setDetail(item)}>
@@ -224,30 +249,18 @@ function Index() {
                 <div className="scenario-dialog-body">
                   <p className="card-note">{detail.note}</p>
                   <DialogTitle className="scenario-dialog-title">{detail.title}</DialogTitle>
-                  <DialogDescription className="scenario-dialog-text">{detail.text}</DialogDescription>
-                  <p className="scenario-dialog-text">{detail.hint}</p>
+                  <DialogDescription className="scenario-dialog-text">{detail.details}</DialogDescription>
+                  <p className="scenario-dialog-text">{detail.description}</p>
                   <div className="card-pricing">
-                    <p>{workshopCardPrice(pricePerPerson)}</p>
-                    <span>{workshopCardCapacity(detail.title)}</span>
+                    <p>{workshopCardPrice(detail.price)}</p>
+                    <span>{detail.capacityText}</span>
                   </div>
-                  <h4>Как это проходит</h4>
-                  <ul>
-                    {detail.title === "Записаться в группу" ? (
-                      <>
-                        <li>Группа из пяти человек пишет картину на заданную тему в назначенный день.</li>
-                        <li>Тему, описание и пример картины видно заранее при выборе даты.</li>
-                        <li>Можно занять одно или несколько мест, пока они свободны.</li>
-                      </>
-                    ) : (
-                      <>
-                        <li>По вашим задумкам и референсам я готовлю эскиз, и мы вместе его утверждаем.</li>
-                        <li>К сессии готовы эскиз, грунтованный холст с рисунком, этюдник, палитра, кисти и разбавители.</li>
-                        <li>За два сеанса по 2,5 часа вы создаёте готовую картину с моей помощью.</li>
-                        <li>Возможен и большой холст — 100 × 100 или 200 × 200 см.</li>
-                      </>
-                    )}
-                    <li>В стоимость входят холст или бумага, краски, кисти, палитра и расходные материалы.</li>
-                  </ul>
+                  {detail.steps.length ? (
+                    <>
+                      <h4>Как это проходит</h4>
+                      <ul>{detail.steps.map((step) => <li key={step}>{step}</li>)}</ul>
+                    </>
+                  ) : null}
                   <a href="#request" className="primary-action"
                       onClick={() => {
                         choosing.current = true;
@@ -299,7 +312,7 @@ function Index() {
               оно поможет подобрать цветовую палитру.
             </p>
           </div>
-          <WorkshopForm selection={selection} basePrice={pricePerPerson} />
+          <WorkshopForm selection={selection} basePrice={pricePerPerson} types={types} />
         </section>
 
         <section id="artist" className="artist-section page-shell" aria-labelledby="artist-title">

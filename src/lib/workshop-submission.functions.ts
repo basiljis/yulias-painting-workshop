@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
 import { defaultPricePerPerson, estimateWorkshopPrice } from "@/lib/workshop-pricing";
+import { typePrice } from "@/lib/workshop-types";
 import { getCallerId } from "@/lib/workshop-caller.server";
 
 const MAX_FILES = 3;
@@ -66,6 +67,10 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       const { data: settings } = await supabaseAdmin.from("workshop_settings")
         .select("price_per_person_rub").maybeSingle();
       if (settings) pricePerPerson = settings.price_per_person_rub;
+      const { data: type } = await supabaseAdmin.from("workshop_types")
+        .select("price_rub, is_published").eq("goal", submission.goal).maybeSingle();
+      if (!type?.is_published) return { ok: false as const, message: "Этот мастер-класс больше недоступен. Выберите другой вариант." };
+      pricePerPerson = typePrice(type.price_rub, pricePerPerson);
     }
     const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount, pricePerPerson);
     const uploadedPaths: string[] = [];

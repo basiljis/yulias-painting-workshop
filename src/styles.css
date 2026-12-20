@@ -1991,6 +1991,19 @@
 
 /* Compact transition and workshop preparation. */
 .possibilities-section { padding-top: 2rem; }
+.possibilities-section .section-heading-row h2 { max-width: none; white-space: nowrap; }
+@media (max-width: 600px) {
+  .possibilities-section .section-heading-row h2 { font-size: clamp(1.9rem, 9.2vw, 3.4rem); }
+}
+.possibility-filters { display: grid; gap: 0.9rem; padding-block: 1.75rem; border-bottom: 1px solid var(--color-border); }
+.possibility-filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.possibility-filter-group > span { min-width: 5rem; color: var(--color-muted-foreground); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.possibility-filter { padding: 0.5rem 0.95rem; border: 1px solid var(--color-border); background: transparent; color: var(--color-foreground); font-size: 0.75rem; cursor: pointer; transition: background 180ms ease, color 180ms ease, border-color 180ms ease; }
+.possibility-filter:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.possibility-filter[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-foreground); }
+.possibility-filter:focus-visible, .possibility-filter-reset:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.possibility-filter-reset { justify-self: start; padding: 0; border: 0; background: transparent; color: var(--color-primary); font-size: 0.75rem; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.possibility-empty { max-width: 38rem; padding-block: 2.5rem; color: var(--color-muted-foreground); font-size: 0.9rem; line-height: 1.7; }
 .hero-actions { flex-wrap: wrap; gap: 0.75rem; }
 .hero-artist-link { margin-top: 1.25rem; }
 .workshop-page { padding-bottom: env(safe-area-inset-bottom); }
@@ -2378,12 +2391,20 @@
 .account-empty-state > svg { width: 2rem; height: 2rem; margin: 0 auto 1.2rem; color: var(--color-primary); }
 .account-empty-state h3 { margin-bottom: 0.8rem; }
 .account-empty-state p { max-width: 28rem; margin-inline: auto; line-height: 1.7; }
+.stats-period { padding: 0.5rem 1rem; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-muted-foreground); font-size: 0.75rem; cursor: pointer; }
+.stats-period[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+.stats-period:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.stats-days { display: flex; align-items: flex-end; gap: 2px; height: 9rem; margin-top: 1.25rem; border-bottom: 1px solid var(--color-border); }
+.stats-days li { display: flex; flex: 1 1 0; align-items: flex-end; max-width: 2.5rem; height: 100%; }
+.stats-days i { display: block; width: 100%; background: var(--color-primary); }
 @media (max-width: 800px) {
   .account-layout { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
   .account-navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.25rem; }
   .account-navigation-link { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; justify-items: center; padding: 0.8rem 0.3rem; font-size: 0.68rem; text-align: center; }
   .account-sidebar-note { display: none; }
   .account-panel, .account-empty-state { padding: 1.5rem; }
+  .admin-navigation { display: flex; overflow-x: auto; padding-bottom: 0.5rem; }
+  .admin-navigation .account-navigation-link { flex: 0 0 auto; min-width: 5.5rem; padding-inline: 0.75rem; white-space: nowrap; }
 }
 
 @media (max-width: 800px) {

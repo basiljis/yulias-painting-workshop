@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { defaultPricePerPerson } from "@/lib/workshop-pricing";
+import { buildWorkshopTypes } from "@/lib/workshop-types";
 import type { Database } from "@/integrations/supabase/types";
 
 function publicClient() {
@@ -73,6 +74,26 @@ export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(asy
       whatsapp: data?.whatsapp_url ?? defaultSocialLinks.whatsapp,
     },
   };
+});
+
+/** Типы мастер-классов для главной страницы; при сбое чтения показываются тексты по умолчанию. */
+export const getWorkshopTypes = createServerFn({ method: "GET" }).handler(async () => {
+  const client = publicClient();
+  const [types, settings] = await Promise.all([
+    client.from("workshop_types").select("goal, note, description, details, steps, capacity_text, price_rub, image_path, tags, sort_order").limit(100),
+    client.from("workshop_settings").select("price_per_person_rub").maybeSingle(),
+  ]);
+  if (types.error) console.error("workshop_types read failed", types.error.message);
+  const rows = types.data ?? [];
+  const paths = rows.flatMap((row) => (row.image_path ? [row.image_path] : []));
+  const images = new Map<string, string>();
+  if (paths.length) {
+    // Картинки закрыты от прямого чтения; ссылки выдаются только для картин типов, показанных на сайте.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.storage.from("workshop-themes").createSignedUrls(paths, 60 * 60 * 12);
+    for (const item of result.data ?? []) if (item.path && item.signedUrl) images.set(item.path, item.signedUrl);
+  }
+  return buildWorkshopTypes(rows, settings.data?.price_per_person_rub ?? defaultPricePerPerson, images);
 });
 
 export type GroupSession = Awaited<ReturnType<typeof getGroupSessions>>[number];

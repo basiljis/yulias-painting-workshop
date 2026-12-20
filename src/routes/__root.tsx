@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { CookieBanner } from "@/components/CookieConsent";
+import { PageViewTracker } from "@/components/PageViewTracker";
 import { consentDefaultsScript } from "@/lib/consent-defaults-script";
 import { getWorkshopSettings } from "@/lib/workshop-dates.functions";
 
@@ -165,6 +166,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <CookieBanner />
+      <PageViewTracker />
     </QueryClientProvider>
   );
 }

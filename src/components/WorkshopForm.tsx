@@ -24,13 +24,12 @@ import {
   groupGoal, groupParticipants, groupThemeValue,
   workshopDirections,
   workshopGenres,
-  workshopGoals,
   workshopParticipants,
   workshopMaterials,
   workshopSubmissionSchema,
 } from "@/lib/workshop-schema";
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
-import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
+import type { WorkshopType } from "@/lib/workshop-types";
 import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { showGroupFields, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
 
@@ -103,8 +102,14 @@ const initialState: WorkshopFormState = {
   trap: "",
 };
 
-export function WorkshopForm({ selection, basePrice }: { selection: { goal: WorkshopGoal; version: number } | undefined; basePrice: number }) {
+export function WorkshopForm({ selection, basePrice: generalPrice, types }: {
+  selection: { goal: string; version: number } | undefined;
+  basePrice: number;
+  types: Pick<WorkshopType, "goal" | "description" | "price">[];
+}) {
   const [form, setForm] = useState<WorkshopFormState>(initialState);
+  const selectedType = types.find((type) => type.goal === form.goal);
+  const basePrice = selectedType?.price ?? generalPrice;
   const [step, setStep] = useState(1);
   const [completed, setCompleted] = useState<number[]>([]);
   const [selectedGroup, setSelectedGroup] = useState<GroupSession | null>(null);
@@ -353,7 +358,7 @@ export function WorkshopForm({ selection, basePrice }: { selection: { goal: Work
                 <p>Так художник поймёт настроение и задачу будущего занятия.</p>
               </div>
               <div className="choice-grid goal-grid">
-                {workshopGoals.map((goal) => (
+                {types.map(({ goal }) => (
                   <button
                     key={goal}
                     type="button"
@@ -367,7 +372,7 @@ export function WorkshopForm({ selection, basePrice }: { selection: { goal: Work
                   </button>
                 ))}
               </div>
-              {form.goal ? <p className="upload-hint">{workshopScenarios.find((scenario) => scenario.title === form.goal)?.hint}</p> : null}
+              {form.goal ? <p className="upload-hint">{selectedType?.description}</p> : null}
             </>
           ) : null}
 

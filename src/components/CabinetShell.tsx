@@ -36,6 +36,7 @@ export function CabinetShell({ kicker, title, email, isAdmin, children }: {
             </span>
           </Link>
           <nav className="flex flex-wrap items-center gap-6" aria-label="Кабинет">
+            <Link to="/" className="nav-link">На сайт</Link>
             <Link to="/account" className="nav-link">Мой кабинет</Link>
             {isAdmin ? <Link to="/admin" className="nav-link">Администрирование</Link> : null}
             <Button variant="outline" size="sm" onClick={() => void signOut()}>Выйти</Button>
