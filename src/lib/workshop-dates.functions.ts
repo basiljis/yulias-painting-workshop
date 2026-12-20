@@ -93,7 +93,7 @@ export const getWorkshopTypes = createServerFn({ method: "GET" }).handler(async 
     const result = await supabaseAdmin.storage.from("workshop-themes").createSignedUrls(paths, 60 * 60 * 12);
     for (const item of result.data ?? []) if (item.path && item.signedUrl) images.set(item.path, item.signedUrl);
   }
-  return buildWorkshopTypes(rows, settings.data?.price_per_person_rub ?? defaultPricePerPerson, images);
+  return buildWorkshopTypes(rows, settings.data?.price_per_person_rub ?? defaultPricePerPerson, images, Boolean(types.error));
 });
 
 export type GroupSession = Awaited<ReturnType<typeof getGroupSessions>>[number];

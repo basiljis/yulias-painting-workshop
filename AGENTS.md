@@ -39,6 +39,6 @@ use the editor.
 
 - Workshop types live in `workshop_types` and are assembled for the site by `buildWorkshopTypes`; the type name is the request's `goal`, so it is immutable after creation and the server re-checks it against published types.
 
-- Visit statistics are first-party: `PageViewTracker` posts cookieless page views to `page_views` through a server function, and admins read them only via the `admin_site_stats` RPC, so no visitor identifier is ever stored.
+- Visit statistics are first-party: `PageViewTracker` posts cookieless page views to `page_views` through a server function, and admins read them only via the `admin_site_stats` RPC, so no person can be identified; the random visit ID lives only in the tab, not device storage.
 
 - Payment provider secrets stay in project secrets, never in tables; `payment_settings` holds only non-secret options the admin edits.

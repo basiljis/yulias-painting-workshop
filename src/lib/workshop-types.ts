@@ -56,8 +56,8 @@ export function matchesFilters(tags: string[], selected: string[]) {
 }
 
 /** Собирает типы для сайта в порядке администратора; без данных из базы — тексты по умолчанию. */
-export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, images: Map<string, string>): WorkshopType[] {
-  if (rows.length === 0) {
+export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, images: Map<string, string>, useDefaults = false): WorkshopType[] {
+  if (useDefaults) {
     return workshopScenarios.map((scenario) => ({
       goal: scenario.title, note: scenario.note, description: scenario.hint, details: scenario.text,
       steps: [...(scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
