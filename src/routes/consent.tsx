@@ -32,7 +32,7 @@ function ConsentPage() {
       <h2>Срок и отзыв</h2>
       <p>
         Согласие действует до достижения целей обработки или до его отзыва. Отозвать согласие можно, написав на
-        почту <a href="mailto:prosetskaya.juliya@gmail.com">prosetskaya.juliya@gmail.com</a>. Подробности —
+        почту <a href="mailto:info@prosetskaya.ru">info@prosetskaya.ru</a>. Подробности —
         в <Link to="/privacy">политике конфиденциальности</Link>.
       </p>
     </LegalPage>

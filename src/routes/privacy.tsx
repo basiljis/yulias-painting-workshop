@@ -12,7 +12,7 @@ function PrivacyPage() {
     <LegalPage kicker="Документы" title="Политика конфиденциальности">
       <p>
         Оператор данных — ИП Просецкая Юлия Викторовна (ИНН 400489570194, ОГРНИП 314774610501033). По вопросам о данных
-        пишите на <a href="mailto:prosetskaya.juliya@gmail.com">prosetskaya.juliya@gmail.com</a>.
+        пишите на <a href="mailto:info@prosetskaya.ru">info@prosetskaya.ru</a>.
       </p>
       <h2>Какие данные мы получаем от вас</h2>
       <ul>
