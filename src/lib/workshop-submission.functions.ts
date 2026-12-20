@@ -132,7 +132,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     }
 
     if (!submission.trap) {
-      const { notifyOwner } = await import("@lovable.dev/email-js");
+      const { sendTimewebNotification } = await import("@/lib/timeweb-mail.server");
       let groupText = "";
       if (isGroup) {
         const { data: session } = await supabaseAdmin.from("group_sessions")
@@ -144,10 +144,9 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
           ? `Картина Юлии: ${submission.artworkTitle}`
           : `Свои референсы: ${uploadedPaths.length} файл(ов)`;
       const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submission.contact);
-      await notifyOwner(
-        {
-          subject: "Новая заявка на мастер-класс",
-          text: (isGroup ? [
+      await sendTimewebNotification({
+        subject: "Новая заявка на мастер-класс",
+        text: (isGroup ? [
             `Имя: ${submission.name}`,
             `Контакт: ${submission.contact}`,
             `Цель: ${submission.goal}`,
@@ -172,13 +171,9 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
             `Комментарий: ${submission.comment || "—"}`,
             `ID заявки: ${id}`,
           ]).join("\n"),
-          ...(isEmail ? { replyTo: submission.contact } : {}),
-        },
-        {
-          apiKey: process.env["LOVABLE_API_KEY"],
-          idempotencyKey: `workshop-request-${id}`,
-        },
-      );
+        notificationId: `workshop-request-${id}`,
+        ...(isEmail ? { replyTo: submission.contact } : {}),
+      });
     }
 
     return { ok: true as const, id };

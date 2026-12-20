@@ -22,16 +22,14 @@ export const submitContactMessage = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, message: "Не удалось сохранить сообщение. Пожалуйста, попробуйте ещё раз." };
     if (data.trap) return { ok: true as const, id };
 
-    const { notifyOwner } = await import("@lovable.dev/email-js");
+    const { sendTimewebNotification } = await import("@/lib/timeweb-mail.server");
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact);
-    await notifyOwner(
-      {
-        subject: "Новое сообщение для Юлии",
-        text: [`Имя: ${data.name}`, `Контакт: ${data.contact}`, "", data.message, "", `ID сообщения: ${id}`].join("\n"),
-        ...(isEmail ? { replyTo: data.contact } : {}),
-      },
-      { apiKey: process.env["LOVABLE_API_KEY"], idempotencyKey: `contact-message-${id}` },
-    );
+    await sendTimewebNotification({
+      subject: "Новое сообщение для Юлии",
+      text: [`Имя: ${data.name}`, `Контакт: ${data.contact}`, "", data.message, "", `ID сообщения: ${id}`].join("\n"),
+      notificationId: `contact-message-${id}`,
+      ...(isEmail ? { replyTo: data.contact } : {}),
+    });
 
     return { ok: true as const, id };
   });

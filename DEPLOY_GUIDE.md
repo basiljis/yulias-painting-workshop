@@ -50,7 +50,7 @@ Timeweb (SSL) ──► edge (nginx, порт 8082→8080, всегда онла
 | `SUPABASE_SERVICE_ROLE_KEY` | секретный ключ Supabase (Dashboard → Project Settings → API Keys) | да |
 | `SUPABASE_PUBLISHABLE_KEY` | публичный ключ; уже есть в `.env` репозитория, задавать не нужно | нет |
 | `YOOKASSA_SECRET_KEY` | секретный ключ ЮKassa | для онлайн-оплаты |
-| `LOVABLE_API_KEY` | ключ для писем владельцу о заявках и сообщениях | нет |
+| `TIMEWEB_SMTP_PASSWORD` | пароль от ящика `info@prosetskaya.ru` для уведомлений о заявках и сообщениях | для писем |
 | `PUBLIC_SUPABASE_URL` | по умолчанию `https://api.prosetskaya.pro` | нет |
 
 Секретные ключи в репозиторий не добавлять.
@@ -119,7 +119,7 @@ curl -sI -X OPTIONS https://api.prosetskaya.pro/auth/v1/token \
 - сборку образов на Timeweb;
 - вход, регистрацию и загрузку файлов из браузера через `api.prosetskaya.pro`;
 - ссылки в письмах Supabase (подтверждение почты, сброс пароля): они могут вести на адрес `*.supabase.co`, который у части посетителей не открывается;
-- письма владельцу о заявках (`LOVABLE_API_KEY`) с сервера Timeweb;
+- письма владельцу о заявках и сообщениях через `smtp.timeweb.ru` (`TIMEWEB_SMTP_PASSWORD`) с сервера Timeweb;
 - обращение контейнера `app` к `https://api.prosetskaya.pro` (сервер ходит в базу через тот же адрес, чтобы ссылки на картинки открывались у посетителей).
 
 ## 10. Типичные проблемы
