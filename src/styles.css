@@ -340,6 +340,7 @@
     transition: transform 240ms ease;
   }
 
+  .mobile-nav > a:not(.primary-action):hover::after,
   .mobile-nav > a:not(.primary-action):active::after,
   .mobile-nav > a:not(.primary-action):focus-visible::after,
   .mobile-nav > a.nav-link-active:not(.primary-action)::after {
