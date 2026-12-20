@@ -2187,6 +2187,7 @@
 
 .scenario-dialog-body h4 {
   margin: 1.6rem 0 0.7rem;
+  color: var(--color-muted-foreground);
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -2196,6 +2197,7 @@
 .scenario-dialog-body ul {
   margin: 0 0 1.8rem;
   padding-left: 1.1rem;
+  color: var(--color-muted-foreground);
   list-style: disc;
   font-size: 0.85rem;
   line-height: 1.6;
