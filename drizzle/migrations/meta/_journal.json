@@ -43,6 +43,13 @@
       "when": 1797783605550,
       "tag": "0005_restrict_theme_image_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797783902486,
+      "tag": "0006_has_role_own_account_only",
+      "breakpoints": true
     }
   ]
 }

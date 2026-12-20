@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { formatGroupDate } from "@/components/GroupSessionPicker";
 import {
@@ -85,13 +85,20 @@ export function AdminRequests() {
     onSuccess: refresh,
   });
 
+  const objectUrls = useRef<string[]>([]);
+  useEffect(() => () => { for (const url of objectUrls.current) URL.revokeObjectURL(url); }, []);
+
   async function openFiles(id: string, paths: string[]) {
-    const { data, error } = await supabase.storage.from("workshop-references").createSignedUrls(paths, 600);
-    if (error) {
+    // Файлы скачиваются от имени администратора при каждом открытии: ссылок, действующих без проверки прав, не создаётся.
+    const bucket = supabase.storage.from("workshop-references");
+    const results = await Promise.all(paths.map((path) => bucket.download(path)));
+    const urls = results.flatMap((result) => (result.data ? [URL.createObjectURL(result.data)] : []));
+    objectUrls.current.push(...urls);
+    if (urls.length === 0) {
       setProblem("Не удалось открыть файлы заявки.");
       return;
     }
-    setFiles((current) => ({ ...current, [id]: data.flatMap((item) => (item.signedUrl ? [item.signedUrl] : [])) }));
+    setFiles((current) => ({ ...current, [id]: urls }));
   }
 
   return (
