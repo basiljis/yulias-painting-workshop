@@ -27,6 +27,34 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          consent: boolean
+          contact: string
+          created_at: string
+          id: string
+          message: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          consent?: boolean
+          contact: string
+          created_at?: string
+          id?: string
+          message: string
+          name: string
+        }
+        Update: {
+          consent?: boolean
+          contact?: string
+          created_at?: string
+          id?: string
+          message?: string
+          name?: string
+        }
+        Relationships: []
+      }
       group_sessions: {
         Row: {
           capacity: number

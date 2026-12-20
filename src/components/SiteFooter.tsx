@@ -2,6 +2,7 @@ import { Link, useLoaderData } from "@tanstack/react-router";
 import { Instagram, MessageCircle, Send } from "lucide-react";
 
 import logo from "@/assets/prosetskaya-logo.png";
+import { ContactMessageDialog } from "@/components/ContactMessageDialog";
 
 const socialNetworks = [
   { key: "telegram", label: "Telegram", icon: Send },
@@ -27,7 +28,10 @@ export function SiteFooter() {
             })}
           </nav>
         </div>
-        <p>Мастер-классы с профессиональным художником.<br />Ваша идея. Ваши руки. Ваша картина.</p>
+        <div className="footer-contact">
+          <p>Мастер-классы с профессиональным художником.<br />Ваша идея. Ваши руки. Ваша картина.</p>
+          <ContactMessageDialog />
+        </div>
         <nav aria-label="Навигация в подвале">
           <Link to="/" hash="workshop-details">О мастер-классе</Link>
           <Link to="/" hash="request">Оставить заявку</Link>
