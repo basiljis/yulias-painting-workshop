@@ -1,48 +1,5 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1797325479883,
-      "tag": "0000_create_workshop_requests",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "7",
-      "when": 1797327139362,
-      "tag": "0001_workshop_materials_and_interior",
-      "breakpoints": true
-    },
-    {
-      "idx": 2,
-      "version": "7",
-      "when": 1797437836399,
-      "tag": "0002_workshop_price_estimate",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1797438080961,
-      "tag": "0003_workshop_available_dates",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1797771298343,
-      "tag": "0004_create_group_sessions",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1797771319145,
-      "tag": "0005_group_session_images",
-      "breakpoints": true
-    }
-  ]
+  "entries": []
 }
