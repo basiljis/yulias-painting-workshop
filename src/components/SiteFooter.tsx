@@ -15,17 +15,17 @@ export function SiteFooter() {
     <footer className="site-footer">
       <div className="page-shell footer-grid">
         <div>
-          <img src={logo} alt="" className="brand-logo" loading="lazy" />
-          <div className="footer-brand-copy">
+          <div className="footer-brand">
+            <img src={logo} alt="" className="brand-logo" loading="lazy" />
             <p>Мастерская Юлии Просецкой</p>
-            <nav className="footer-socials" aria-label="Социальные сети">
-              {socialNetworks.map(({ key, label, icon: Icon }) => {
-                const href = socialLinks[key];
-                if (!href) return null;
-                return <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}><Icon aria-hidden="true" /></a>;
-              })}
-            </nav>
           </div>
+          <nav className="footer-socials" aria-label="Социальные сети">
+            {socialNetworks.map(({ key, label, icon: Icon }) => {
+              const href = socialLinks[key];
+              if (!href) return null;
+              return <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}><Icon aria-hidden="true" /></a>;
+            })}
+          </nav>
         </div>
         <p>Мастер-классы с профессиональным художником.<br />Ваша идея. Ваши руки. Ваша картина.</p>
         <nav aria-label="Навигация в подвале">

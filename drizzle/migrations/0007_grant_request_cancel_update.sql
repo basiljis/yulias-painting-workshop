@@ -1,0 +1,1 @@
+grant update on public.workshop_requests to authenticated;

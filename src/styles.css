@@ -1541,6 +1541,11 @@
   }
 
   .footer-grid > div:first-child {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .footer-brand {
     display: flex;
     align-items: center;
     gap: 1rem;
@@ -1982,7 +1987,7 @@
 .possibilities-section { padding-top: 2rem; }
 .hero-actions { flex-wrap: wrap; gap: 0.75rem; }
 .hero-artist-link { margin-top: 1.25rem; }
-.workshop-page { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
+.workshop-page { padding-bottom: env(safe-area-inset-bottom); }
 .workshop-details-intro { scroll-margin-top: 0; }
 .workshop-details-inner { display: grid; grid-template-columns: 0.45fr 1.95fr; align-items: start; gap: 3rem; padding-block: clamp(4rem, 7vw, 7rem); }
 .workshop-details-inner blockquote { max-width: 58rem; margin: 0; font-family: var(--font-display); font-size: clamp(2.8rem, 4.2vw, 4.6rem); letter-spacing: -0.035em; line-height: 0.98; }
@@ -1991,7 +1996,8 @@
 @media (max-width: 800px) { .workshop-details-inner { grid-template-columns: 1fr; gap: 1.5rem; } }
 .workshop-preparation-section { padding-block: 3rem 5rem; border-top: 1px solid var(--color-border); }
 .workshop-preparation-section > h2 { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 4rem); font-weight: 400; line-height: 1.15; }
-.floating-workshop-booking { position: fixed; right: 2rem; bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 0.5rem 2rem color-mix(in oklab, var(--color-foreground) 20%, transparent); }
+.floating-workshop-booking { position: fixed; right: 2rem; bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: 40; box-shadow: 0 0.5rem 2rem color-mix(in oklab, var(--color-foreground) 20%, transparent); transition: opacity 200ms ease, transform 200ms ease; }
+.floating-workshop-booking[data-hidden] { opacity: 0; pointer-events: none; transform: translateY(0.75rem); }
 .floating-workshop-booking:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
 .preparation-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 2rem; }
 .preparation-grid h3 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-block: 0.6rem; }
@@ -2053,28 +2059,26 @@
   grid-template-columns: 1fr 1.1fr 0.8fr 1fr;
 }
 
-.footer-brand-copy {
+.footer-brand {
   min-width: 0;
 }
 
 .footer-socials {
   display: flex;
-  gap: 0.55rem;
-  margin-top: 0.85rem;
+  gap: 1.1rem;
+  margin-top: 0.2rem;
 }
 
 .footer-socials a {
   display: grid;
   place-items: center;
-  width: 1.9rem;
-  height: 1.9rem;
-  border: 1px solid var(--color-border);
+  width: 1.6rem;
+  height: 1.6rem;
   color: var(--color-muted-foreground);
-  transition: color 180ms ease, border-color 180ms ease;
+  transition: color 180ms ease;
 }
 
 .footer-socials a:hover {
-  border-color: var(--color-primary);
   color: var(--color-primary);
 }
 

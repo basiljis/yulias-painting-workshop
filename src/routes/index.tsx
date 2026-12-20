@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatWorkshopPrice, workshopCardCapacity, workshopCardPrice } from "@/lib/workshop-pricing";
@@ -74,6 +74,20 @@ function Index() {
   const [detail, setDetail] = useState<(typeof possibilities)[number] | null>(null);
   const choosing = useRef(false);
   const [selection, setSelection] = useState<{ goal: WorkshopGoal; version: number }>();
+  const bookingRef = useRef<HTMLAnchorElement>(null);
+
+  useEffect(() => {
+    const footer = document.querySelector(".site-footer");
+    const button = bookingRef.current;
+    if (!footer || !button) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => button.toggleAttribute("data-hidden", Boolean(entry?.isIntersecting)),
+      { threshold: 0 },
+    );
+    observer.observe(footer);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div id="top" className="workshop-page min-h-screen overflow-clip bg-background text-foreground">
       <SiteHeader />
@@ -360,7 +374,7 @@ function Index() {
         </section>
       </main>
 
-      <a href="#request" className="primary-action floating-workshop-booking">
+      <a ref={bookingRef} href="#request" className="primary-action floating-workshop-booking">
         Записаться на мастер класс
         <ArrowRight aria-hidden="true" />
       </a>
