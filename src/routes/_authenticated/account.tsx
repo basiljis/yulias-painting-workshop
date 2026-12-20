@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
+import { CalendarDays, UserRound, Settings2, ArrowUpRight, Paintbrush } from "lucide-react";
 
 import { CabinetShell } from "@/components/CabinetShell";
 import { CookieSettingsForm } from "@/components/CookieConsent";
@@ -19,6 +20,8 @@ import { canCancelRequest, requestStatusLabel } from "@/lib/request-status";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
 export const Route = createFileRoute("/_authenticated/account")({
+  validateSearch: (search: Record<string, unknown>): { section?: string } =>
+    typeof search["section"] === "string" ? { section: search["section"] } : {},
   head: () => ({
     meta: [
       { title: "Личный кабинет — Мастерская Юлии Просецкой" },
@@ -35,17 +38,46 @@ export const Route = createFileRoute("/_authenticated/account")({
 
 function AccountPage() {
   const { user } = Route.useRouteContext();
+  const { section } = Route.useSearch();
   const isAdmin = useIsAdmin(user.id);
+  const active = section === "profile" || section === "settings" ? section : "requests";
+  const sections = [
+    { id: "requests", label: "Мои мастер-классы", icon: CalendarDays },
+    { id: "profile", label: "Мой профиль", icon: UserRound },
+    { id: "settings", label: "Настройки", icon: Settings2 },
+  ];
   return (
-    <CabinetShell kicker="Личный кабинет" title="Мои мастер-классы" email={user.email} isAdmin={isAdmin}>
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <MyRequests userId={user.id} />
-        <ProfileForm userId={user.id} />
+    <CabinetShell kicker="Ваше творческое пространство" title="Личный кабинет" email={user.email} isAdmin={isAdmin}>
+      <div className="account-layout">
+        <aside className="account-sidebar">
+          <nav aria-label="Разделы личного кабинета" className="account-navigation">
+            {sections.map(({ id, label, icon: Icon }) => (
+              <Link key={id} to="/account" search={{ section: id }} resetScroll={false}
+                className="account-navigation-link" data-selected={active === id ? "" : undefined}
+                aria-current={active === id ? "page" : undefined}>
+                <Icon aria-hidden="true" /><span>{label}</span>
+              </Link>
+            ))}
+          </nav>
+          <div className="account-sidebar-note">
+            <Paintbrush aria-hidden="true" />
+            <p>От замысла — к вашей картине.</p>
+            <Link to="/" hash="request">Новый мастер-класс <ArrowUpRight aria-hidden="true" /></Link>
+          </div>
+        </aside>
+        <div className="account-content" key={active}>
+          {active === "requests" ? <MyRequests userId={user.id} /> : null}
+          {active === "profile" ? <ProfileForm userId={user.id} /> : null}
+          {active === "settings" ? (
+            <section aria-labelledby="account-cookies-title">
+              <p className="account-section-kicker">Ваши предпочтения</p>
+              <h2 id="account-cookies-title" className="font-display text-3xl">Настройки cookies</h2>
+              <p className="account-section-description">Управляйте использованием cookies на сайте. Выбор можно изменить в любое время.</p>
+              <div className="account-panel"><CookieSettingsForm /></div>
+            </section>
+          ) : null}
+        </div>
       </div>
-      <section aria-labelledby="account-cookies-title" className="mt-14 max-w-2xl">
-        <h2 id="account-cookies-title" className="font-display text-3xl">Настройки cookies</h2>
-        <div className="mt-6 border border-border bg-card p-6"><CookieSettingsForm /></div>
-      </section>
     </CabinetShell>
   );
 }
@@ -76,12 +108,16 @@ function MyRequests({ userId }: { userId: string }) {
 
   return (
     <section aria-labelledby="my-requests-title">
+      <p className="account-section-kicker">Ваш путь к картине</p>
       <h2 id="my-requests-title" className="font-display text-3xl">Заявки и записи</h2>
+      <p className="account-section-description">Даты встреч, выбранные темы и статус каждой записи — всё в одном месте.</p>
       {requests.isPending ? <p role="status" className="mt-6 text-sm text-muted-foreground">Загружаем заявки…</p> : null}
       {requests.isError ? <p role="alert" className="mt-6 text-sm text-destructive">Не удалось загрузить заявки. Обновите страницу.</p> : null}
       {cancel.isError ? <p role="alert" className="mt-6 text-sm text-destructive">Не удалось отменить запись. Попробуйте ещё раз.</p> : null}
       {requests.data?.length === 0 ? (
-        <div className="mt-6 border border-border bg-card p-6 text-sm text-muted-foreground">
+        <div className="account-empty-state text-sm text-muted-foreground">
+          <CalendarDays aria-hidden="true" />
+          <h3 className="font-display text-2xl text-foreground">Ваша первая картина ещё впереди</h3>
           <p>Здесь появятся заявки, которые вы отправите после входа в кабинет.</p>
           <Button asChild className="mt-5"><Link to="/" hash="request">Записаться на мастер-класс</Link></Button>
         </div>
@@ -163,8 +199,10 @@ function ProfileForm({ userId }: { userId: string }) {
 
   return (
     <section aria-labelledby="profile-title">
-      <h2 id="profile-title" className="font-display text-3xl">Имя и контакт</h2>
-      <form className="mt-6 grid gap-5 border border-border bg-card p-6" onSubmit={submit}>
+      <p className="account-section-kicker">Давайте познакомимся</p>
+      <h2 id="profile-title" className="font-display text-3xl">Мой профиль</h2>
+      <p className="account-section-description">Укажите имя и удобный способ связи для обсуждения вашего мастер-класса.</p>
+      <form className="account-panel grid gap-5" onSubmit={submit}>
         <div className="grid gap-2">
           <Label htmlFor="profile-name">Имя</Label>
           <Input id="profile-name" value={name} maxLength={120} onChange={(event) => setName(event.target.value)} />

@@ -14,11 +14,22 @@ const navigation = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [scrollTarget, setScrollTarget] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState("");
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const locationHash = useRouterState({ select: (state) => state.location.hash });
   const user = useAuthUser();
   const account = user ? { to: "/account" as const, label: "Кабинет" } : { to: "/auth" as const, label: "Войти" };
   const accountActive = pathname === account.to;
+
+  useEffect(() => {
+    if (open || pathname !== "/" || !scrollTarget || locationHash !== scrollTarget) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(scrollTarget)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      setScrollTarget(null);
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [open, pathname, locationHash, scrollTarget]);
 
   useEffect(() => {
     if (open) return;
@@ -90,7 +101,7 @@ export function SiteHeader() {
       {open ? (
         <nav className="mobile-nav page-shell lg:hidden" aria-label="Мобильная навигация">
           {navigation.map((item, index) => (
-            <Link key={item.hash} to="/" hash={item.hash} onClick={() => setOpen(false)}
+            <Link key={item.hash} to="/" hash={item.hash} onClick={() => { setScrollTarget(item.hash); setOpen(false); }}
               className={activeSection === item.hash ? "nav-link-active" : undefined}
               aria-current={activeSection === item.hash ? "location" : undefined}>
               <span>0{index + 1}</span>
@@ -102,7 +113,7 @@ export function SiteHeader() {
             <span>05</span>
             {account.label}
           </Link>
-          <Link to="/" hash="request" onClick={() => setOpen(false)} className="primary-action">
+          <Link to="/" hash="request" onClick={() => { setScrollTarget("request"); setOpen(false); }} className="primary-action">
             Оставить заявку
             <ArrowUpRight aria-hidden="true" />
           </Link>

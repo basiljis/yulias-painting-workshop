@@ -78,13 +78,24 @@ function Index() {
 
   useEffect(() => {
     const footer = document.querySelector(".site-footer");
+    const request = document.getElementById("request");
     const button = bookingRef.current;
-    if (!footer || !button) return;
+    if (!footer || !request || !button) return;
+    const visibleSections = new Set<Element>();
     const observer = new IntersectionObserver(
-      ([entry]) => button.toggleAttribute("data-hidden", Boolean(entry?.isIntersecting)),
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) visibleSections.add(entry.target);
+          else visibleSections.delete(entry.target);
+        }
+        const hidden = visibleSections.size > 0;
+        button.toggleAttribute("data-hidden", hidden);
+        button.toggleAttribute("inert", hidden);
+      },
       { threshold: 0 },
     );
     observer.observe(footer);
+    observer.observe(request);
     return () => observer.disconnect();
   }, []);
 
