@@ -34,7 +34,7 @@ export function CookieSettingsForm({ onSaved }: { onSaved?: () => void }) {
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
         <div className="min-w-0">
-          <p className="font-medium" id="cookie-analytics-label">Аналитика, предоставляется Lovable</p>
+          <p className="font-medium" id="cookie-analytics-label">Аналитика, предоставляется сайтом</p>
           <p className="mt-1 text-muted-foreground">{countingText} Если включить, мы также измеряем клики.</p>
         </div>
         <Switch className="shrink-0" aria-labelledby="cookie-analytics-label" checked={analytics && !privacySignal}
@@ -108,7 +108,7 @@ export function CookieBanner() {
   if (onPolicy) {
     return (
       <div ref={panel} role="region" aria-label="Выбор cookies"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card p-6 shadow-gallery">
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card p-6 shadow-gallery sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-full sm:max-w-lg sm:border">
         <div className="mx-auto max-w-lg">
           <h2 className="font-display text-2xl">Cookies и аналитика</h2>
           <div className="mt-3">{body}</div>
@@ -122,7 +122,7 @@ export function CookieBanner() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/45" />
         <Dialog.Content
-          className="fixed left-1/2 top-1/2 z-50 max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-y-auto border border-border bg-card p-7 text-foreground shadow-gallery"
+          className="fixed bottom-4 right-4 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto border border-border bg-card p-6 text-foreground shadow-gallery sm:bottom-6 sm:right-6 sm:p-7"
           aria-describedby={undefined}
           onEscapeKeyDown={(event) => event.preventDefault()}
           onPointerDownOutside={(event) => event.preventDefault()}
