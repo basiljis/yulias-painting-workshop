@@ -182,7 +182,7 @@ function Index() {
                     aria-label={`${item.title} — подробнее`} onClick={() => setDetail(item)}>
                   Подробнее <Plus aria-hidden="true" />
                 </button>
-                <a href="#request" className="card-link" aria-label={`${item.title} — выбрать этот сценарий`}
+                <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
                   {item.title === "Записаться в группу" ? "Записаться в группу" : "Выбрать этот сценарий"}
                   <ArrowUpRight aria-hidden="true" />
