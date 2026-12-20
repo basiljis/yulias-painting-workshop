@@ -76,11 +76,6 @@ export function SiteHeader() {
             aria-current={accountActive ? "page" : undefined}>{account.label}</Link>
         </nav>
 
-        <Link to="/" hash="request" className="header-cta hidden sm:inline-flex">
-          Оставить заявку
-          <ArrowUpRight aria-hidden="true" />
-        </Link>
-
         <button
           type="button"
           className="menu-button lg:hidden"

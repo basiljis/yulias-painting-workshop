@@ -36,6 +36,13 @@
       "when": 1797780730000,
       "tag": "0004_lock_reserve_workshop_date",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797783605550,
+      "tag": "0005_restrict_theme_image_reads",
+      "breakpoints": true
     }
   ]
 }

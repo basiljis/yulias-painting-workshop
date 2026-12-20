@@ -38,7 +38,9 @@ export const getGroupSessions = createServerFn({ method: "GET" }).handler(async 
   const paths = rows.flatMap((row) => (row.image_path ? [row.image_path] : []));
   const signed = new Map<string, string>();
   if (paths.length) {
-    const result = await client.storage.from("workshop-themes").createSignedUrls(paths, 60 * 60 * 12);
+    // Картинки закрыты от прямого чтения; ссылки выдаются только для опубликованных групп, найденных выше.
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const result = await supabaseAdmin.storage.from("workshop-themes").createSignedUrls(paths, 60 * 60 * 12);
     for (const item of result.data ?? []) if (item.path && item.signedUrl) signed.set(item.path, item.signedUrl);
   }
   return rows.map((row) => ({
