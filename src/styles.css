@@ -1990,6 +1990,7 @@
 }
 
 /* Compact transition and workshop preparation. */
+.request-heading h2 { max-width: none; white-space: nowrap; font-size: clamp(1.5rem, 4.5vw, 4.5rem); }
 .possibilities-section { padding-top: 2rem; }
 .possibilities-section .section-heading-row h2 { max-width: none; white-space: nowrap; }
 @media (max-width: 600px) {

@@ -202,12 +202,6 @@ function Index() {
           </div>
 
           <div className="possibility-filters" role="search" aria-label="Подобрать мастер-класс">
-            <label className="possibility-search">
-              <Search aria-hidden="true" />
-              <span className="sr-only">Поиск мастер-класса</span>
-              <input type="search" value={search} placeholder="Поиск: подарок, интерьер, группа…" maxLength={80}
-                onChange={(event) => setSearch(event.target.value)} />
-            </label>
             {workshopFilterGroups.map((group) => {
               const GroupIcon = filterGroupIcons[group.label] ?? SlidersHorizontal;
               const chosen = group.tags.filter((tag) => filters.includes(tag)).length;
@@ -234,6 +228,12 @@ function Index() {
                 </DropdownMenu>
               );
             })}
+            <label className="possibility-search">
+              <Search aria-hidden="true" />
+              <span className="sr-only">Поиск мастер-класса</span>
+              <input type="search" value={search} placeholder="Поиск: подарок, интерьер, группа…" maxLength={80}
+                onChange={(event) => setSearch(event.target.value)} />
+            </label>
             {filters.length || search.trim() ? (
               <button type="button" className="possibility-filter-reset" onClick={() => { setFilters([]); setSearch(""); }}>Сбросить</button>
             ) : null}

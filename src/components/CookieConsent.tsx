@@ -11,7 +11,7 @@ const policyPath = "/privacy";
 const countingText = "Мы считаем посещения, не идентифицируя вас.";
 
 /** One switch per purpose; used in the banner, on the cookies page and in the account. */
-export function CookieSettingsForm({ onSaved }: { onSaved?: () => void }) {
+export function CookieSettingsForm({ onSaved, compact = false }: { onSaved?: () => void; compact?: boolean }) {
   const [analytics, setAnalytics] = useState(false);
   const [privacySignal, setPrivacySignal] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -24,7 +24,7 @@ export function CookieSettingsForm({ onSaved }: { onSaved?: () => void }) {
   }, []);
 
   return (
-    <div className="grid gap-5 text-sm">
+    <div className={`grid ${compact ? "gap-3 text-xs" : "gap-5 text-sm"}`}>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
         <div className="min-w-0">
           <p className="font-medium">Необходимые</p>
@@ -56,18 +56,18 @@ export function CookieSettingsForm({ onSaved }: { onSaved?: () => void }) {
 }
 
 function BannerBody({ settings, onSettings, onDone }: { settings: boolean; onSettings: () => void; onDone: () => void }) {
-  if (settings) return <CookieSettingsForm onSaved={onDone} />;
+  if (settings) return <CookieSettingsForm compact onSaved={onDone} />;
   return (
     <>
-      <p className="text-sm text-muted-foreground">
+      <p className="text-xs text-muted-foreground">
         {countingText} Если вы согласитесь, мы также измеряем клики. Это помогает нам улучшать сайт. Подробнее —
         в <Link to={policyPath} className="text-primary underline underline-offset-4">политике конфиденциальности</Link>.
       </p>
-      <div className="mt-6 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-2 gap-2">
         <Button variant="outline" onClick={() => { saveChoices({ analytics: "denied" }); onDone(); }}>Отклонить все</Button>
         <Button variant="outline" onClick={() => { saveChoices({ analytics: "granted" }); onDone(); }}>Принять все</Button>
       </div>
-      <Button variant="link" className="mt-3 h-auto p-0 text-muted-foreground" onClick={onSettings}>Настройки cookies</Button>
+      <Button variant="link" className="mt-2 h-auto p-0 text-xs text-muted-foreground" onClick={onSettings}>Настройки cookies</Button>
     </>
   );
 }
@@ -108,8 +108,8 @@ export function CookieBanner() {
   if (onPolicy) {
     return (
       <div ref={panel} role="region" aria-label="Выбор cookies"
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card p-6 shadow-gallery sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-full sm:max-w-lg sm:border">
-        <div className="mx-auto max-w-lg">
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-card p-4 shadow-gallery sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-full sm:max-w-sm sm:border">
+        <div className="mx-auto max-w-sm">
           <h2 className="font-display text-2xl">Cookies и аналитика</h2>
           <div className="mt-3">{body}</div>
         </div>
@@ -122,14 +122,14 @@ export function CookieBanner() {
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/45" />
         <Dialog.Content
-          className="fixed bottom-4 right-4 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto border border-border bg-card p-6 text-foreground shadow-gallery sm:bottom-6 sm:right-6 sm:p-7"
+          className="fixed bottom-4 right-4 z-50 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto border border-border bg-card p-4 text-foreground shadow-gallery sm:bottom-6 sm:right-6 sm:p-5"
           aria-describedby={undefined}
           onEscapeKeyDown={(event) => event.preventDefault()}
           onPointerDownOutside={(event) => event.preventDefault()}
           onInteractOutside={(event) => event.preventDefault()}
         >
-          <Dialog.Title className="font-display text-3xl">Cookies и аналитика</Dialog.Title>
-          <div className="mt-4">{body}</div>
+          <Dialog.Title className="font-display text-2xl">Cookies и аналитика</Dialog.Title>
+          <div className="mt-3">{body}</div>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
