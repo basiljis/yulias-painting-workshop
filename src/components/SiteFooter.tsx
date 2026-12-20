@@ -1,14 +1,31 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLoaderData } from "@tanstack/react-router";
+import { Instagram, MessageCircle, Send } from "lucide-react";
 
 import logo from "@/assets/prosetskaya-logo.png";
 
+const socialNetworks = [
+  { key: "telegram", label: "Telegram", icon: Send },
+  { key: "instagram", label: "Instagram", icon: Instagram },
+  { key: "whatsapp", label: "WhatsApp", icon: MessageCircle },
+] as const;
+
 export function SiteFooter() {
+  const { socialLinks } = useLoaderData({ from: "__root__" });
   return (
     <footer className="site-footer">
       <div className="page-shell footer-grid">
         <div>
           <img src={logo} alt="" className="brand-logo" loading="lazy" />
-          <p>Мастерская Юлии Просецкой</p>
+          <div className="footer-brand-copy">
+            <p>Мастерская Юлии Просецкой</p>
+            <nav className="footer-socials" aria-label="Социальные сети">
+              {socialNetworks.map(({ key, label, icon: Icon }) => {
+                const href = socialLinks[key];
+                if (!href) return null;
+                return <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}><Icon aria-hidden="true" /></a>;
+              })}
+            </nav>
+          </div>
         </div>
         <p>Мастер-классы с профессиональным художником.<br />Ваша идея. Ваши руки. Ваша картина.</p>
         <nav aria-label="Навигация в подвале">

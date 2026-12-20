@@ -2,8 +2,7 @@ import { useRef, useState } from "react";
 import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatWorkshopPrice, workshopCardCapacity, workshopCardPrice } from "@/lib/workshop-pricing";
-import { createFileRoute } from "@tanstack/react-router";
-import { getWorkshopSettings } from "@/lib/workshop-dates.functions";
+import { createFileRoute, useLoaderData } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 
 import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
@@ -18,7 +17,6 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { WorkshopForm } from "@/components/WorkshopForm";
 
 export const Route = createFileRoute("/")({
-  loader: () => getWorkshopSettings(),
   head: () => ({
     meta: [
       { title: "Мастерская Юлии Просецкой — ваша картина с художником" },
@@ -72,7 +70,7 @@ const questions = [
 ];
 
 function Index() {
-  const { pricePerPerson } = Route.useLoaderData();
+  const { pricePerPerson } = useLoaderData({ from: "__root__" });
   const [detail, setDetail] = useState<(typeof possibilities)[number] | null>(null);
   const choosing = useRef(false);
   const [selection, setSelection] = useState<{ goal: WorkshopGoal; version: number }>();

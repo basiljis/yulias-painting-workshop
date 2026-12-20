@@ -15,6 +15,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { CookieBanner } from "@/components/CookieConsent";
 import { consentDefaultsScript } from "@/lib/consent-defaults-script";
+import { getWorkshopSettings } from "@/lib/workshop-dates.functions";
 
 function NotFoundComponent() {
   return (
@@ -83,6 +84,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: () => getWorkshopSettings(),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or

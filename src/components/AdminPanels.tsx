@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
 import { formatGroupDate } from "@/components/GroupSessionPicker";
@@ -15,6 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { requestStatusLabel, requestStatuses } from "@/lib/request-status";
+import { isOptionalHttpsUrl } from "@/lib/social-links";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
 const imageExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
@@ -456,6 +458,85 @@ export function AdminPrice() {
         {problem ? <p role="alert" className="text-sm text-destructive">{problem}</p> : null}
         {save.isSuccess ? <p role="status" className="text-sm">Цена сохранена.</p> : null}
         <Button type="submit" disabled={save.isPending || current.isPending}>{save.isPending ? "Сохраняем…" : "Сохранить цену"}</Button>
+      </form>
+    </section>
+  );
+}
+
+/* ---------- Социальные сети ---------- */
+
+export function AdminSocialLinks() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [links, setLinks] = useState({ telegram: "", instagram: "", whatsapp: "" });
+  const [problem, setProblem] = useState("");
+  const current = useQuery({
+    queryKey: ["admin-social-links"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("workshop_settings")
+        .select("telegram_url, instagram_url, whatsapp_url").maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  useEffect(() => {
+    if (current.data) setLinks({
+      telegram: current.data.telegram_url,
+      instagram: current.data.instagram_url,
+      whatsapp: current.data.whatsapp_url,
+    });
+  }, [current.data]);
+  const save = useMutation({
+    mutationFn: async () => {
+      const row = {
+        telegram_url: links.telegram.trim(),
+        instagram_url: links.instagram.trim(),
+        whatsapp_url: links.whatsapp.trim(),
+      };
+      if (!Object.values(row).every(isOptionalHttpsUrl)) {
+        throw new Error("Каждая ссылка должна начинаться с https:// или поле должно быть пустым.");
+      }
+      const { error } = await supabase.from("workshop_settings").update(row).eq("id", true);
+      if (error) throw new Error("Не удалось сохранить ссылки.");
+    },
+    onMutate: () => setProblem(""),
+    onError: (error) => setProblem(error.message),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin-social-links"] });
+      await router.invalidate({ sync: true });
+    },
+  });
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    save.mutate();
+  }
+
+  return (
+    <section aria-label="Социальные сети" className="max-w-xl">
+      <p className="text-sm text-muted-foreground">
+        Эти ссылки открываются по иконкам под названием мастерской в подвале. Оставьте поле пустым, чтобы скрыть иконку.
+      </p>
+      <form className="mt-6 grid gap-5 border border-border bg-card p-6" onSubmit={submit}>
+        <div className="grid gap-2">
+          <Label htmlFor="social-telegram">Telegram</Label>
+          <Input id="social-telegram" type="url" maxLength={500} value={links.telegram}
+            onChange={(event) => setLinks({ ...links, telegram: event.target.value })} />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="social-instagram">Instagram</Label>
+          <Input id="social-instagram" type="url" maxLength={500} value={links.instagram}
+            onChange={(event) => setLinks({ ...links, instagram: event.target.value })} />
+        </div>
+        <div className="grid gap-2">
+          <Label htmlFor="social-whatsapp">WhatsApp</Label>
+          <Input id="social-whatsapp" type="url" maxLength={500} value={links.whatsapp}
+            onChange={(event) => setLinks({ ...links, whatsapp: event.target.value })} />
+        </div>
+        {current.isError ? <p role="alert" className="text-sm text-destructive">Не удалось загрузить ссылки.</p> : null}
+        {problem ? <p role="alert" className="text-sm text-destructive">{problem}</p> : null}
+        {save.isSuccess ? <p role="status" className="text-sm">Ссылки сохранены.</p> : null}
+        <Button type="submit" disabled={save.isPending || current.isPending}>{save.isPending ? "Сохраняем…" : "Сохранить ссылки"}</Button>
       </form>
     </section>
   );

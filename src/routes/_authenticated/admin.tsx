@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { AdminDates, AdminGroups, AdminPrice, AdminRequests } from "@/components/AdminPanels";
+import { AdminDates, AdminGroups, AdminPrice, AdminRequests, AdminSocialLinks } from "@/components/AdminPanels";
 import { CabinetShell } from "@/components/CabinetShell";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
@@ -35,11 +35,13 @@ function AdminPage() {
           <TabsTrigger value="groups">Группы</TabsTrigger>
           <TabsTrigger value="dates">Свободные даты</TabsTrigger>
           <TabsTrigger value="price">Цена</TabsTrigger>
+          <TabsTrigger value="socials">Соцсети</TabsTrigger>
         </TabsList>
         <TabsContent value="requests" className="mt-8"><AdminRequests /></TabsContent>
         <TabsContent value="groups" className="mt-8"><AdminGroups /></TabsContent>
         <TabsContent value="dates" className="mt-8"><AdminDates /></TabsContent>
         <TabsContent value="price" className="mt-8"><AdminPrice /></TabsContent>
+        <TabsContent value="socials" className="mt-8"><AdminSocialLinks /></TabsContent>
       </Tabs>
     </CabinetShell>
   );

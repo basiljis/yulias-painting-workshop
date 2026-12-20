@@ -217,16 +217,25 @@ export type Database = {
       workshop_settings: {
         Row: {
           id: boolean
+          instagram_url: string
           price_per_person_rub: number
+          telegram_url: string
+          whatsapp_url: string
         }
         ComputedFields: never
         Insert: {
           id?: boolean
+          instagram_url?: string
           price_per_person_rub?: number
+          telegram_url?: string
+          whatsapp_url?: string
         }
         Update: {
           id?: boolean
+          instagram_url?: string
           price_per_person_rub?: number
+          telegram_url?: string
+          whatsapp_url?: string
         }
         Relationships: []
       }

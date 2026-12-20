@@ -53,10 +53,24 @@ export const getGroupSessions = createServerFn({ method: "GET" }).handler(async 
   }));
 });
 
+const defaultSocialLinks = {
+  telegram: "https://t.me/Pro_yuliaaa",
+  instagram: "https://www.instagram.com/yulia_prosetskaya/",
+  whatsapp: "https://wa.me/79091565640",
+};
+
 export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(async () => {
-  const { data, error } = await publicClient().from("workshop_settings").select("price_per_person_rub").maybeSingle();
+  const { data, error } = await publicClient().from("workshop_settings")
+    .select("price_per_person_rub, telegram_url, instagram_url, whatsapp_url").maybeSingle();
   if (error) console.error("workshop_settings read failed", error.message);
-  return { pricePerPerson: data?.price_per_person_rub ?? defaultPricePerPerson };
+  return {
+    pricePerPerson: data?.price_per_person_rub ?? defaultPricePerPerson,
+    socialLinks: {
+      telegram: data?.telegram_url ?? defaultSocialLinks.telegram,
+      instagram: data?.instagram_url ?? defaultSocialLinks.instagram,
+      whatsapp: data?.whatsapp_url ?? defaultSocialLinks.whatsapp,
+    },
+  };
 });
 
 export type GroupSession = Awaited<ReturnType<typeof getGroupSessions>>[number];
