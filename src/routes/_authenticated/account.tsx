@@ -82,13 +82,24 @@ function AccountPage() {
   );
 }
 
+function paidTotal(payments: { amount_rub: number; status: string }[]) {
+  return payments.filter((payment) => payment.status === "succeeded").reduce((sum, payment) => sum + payment.amount_rub, 0);
+}
+
+function paidLine(total: number | null, payments: { amount_rub: number; status: string }[]) {
+  const paid = paidTotal(payments);
+  if (!total) return formatWorkshopPrice(paid);
+  if (paid >= total) return "Полностью";
+  return `${formatWorkshopPrice(paid)} из ${formatWorkshopPrice(total)} · осталось ${formatWorkshopPrice(total - paid)}`;
+}
+
 function MyRequests({ userId }: { userId: string }) {
   const queryClient = useQueryClient();
   const requests = useQuery({
     queryKey: ["my-requests", userId],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_requests")
-        .select("id, created_at, goal, participant_count, booking_date, status, estimated_price_rub, group_sessions(session_date, theme)")
+        .select("id, created_at, goal, participant_count, booking_date, status, estimated_price_rub, group_sessions(session_date, theme), workshop_payments(amount_rub, status)")
         .eq("user_id", userId).order("created_at", { ascending: false }).order("id").limit(100);
       if (error) throw error;
       return data;
@@ -134,10 +145,16 @@ function MyRequests({ userId }: { userId: string }) {
                 request.group_sessions ? formatGroupDate(request.group_sessions.session_date)
                   : request.booking_date ? formatGroupDate(request.booking_date) : "Согласуем с Юлией"}</dd></div>
               <div><dt className="text-muted-foreground">Участников</dt><dd>{request.participant_count ?? 1}</dd></div>
-              <div><dt className="text-muted-foreground">Предварительная стоимость</dt><dd>{
-                request.estimated_price_rub ? `от ${formatWorkshopPrice(request.estimated_price_rub)}` : "Согласуем"}</dd></div>
+              <div><dt className="text-muted-foreground">Стоимость</dt><dd>{
+                request.estimated_price_rub ? formatWorkshopPrice(request.estimated_price_rub) : "Согласуем"}</dd></div>
+              <div><dt className="text-muted-foreground">Оплачено</dt><dd data-testid="my-request-paid">{paidLine(request.estimated_price_rub, request.workshop_payments)}</dd></div>
               <div><dt className="text-muted-foreground">Отправлена</dt><dd>{new Date(request.created_at).toLocaleDateString("ru-RU")}</dd></div>
             </dl>
+            {request.status !== "cancelled" && request.estimated_price_rub && paidTotal(request.workshop_payments) < request.estimated_price_rub ? (
+              <Button asChild size="sm" className="mr-3 mt-5">
+                <Link to="/pay/$requestId" params={{ requestId: request.id }}>Перейти к оплате</Link>
+              </Button>
+            ) : null}
             {canCancelRequest(request.status) ? (
               <AlertDialog>
                 <AlertDialogTrigger asChild>

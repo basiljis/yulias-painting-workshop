@@ -6,38 +6,44 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { paymentSettingsQuery } from "@/components/AdminRequestPayments";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { supabase } from "@/integrations/supabase/client";
 import { getYookassaKeyStatus } from "@/lib/payment-settings.functions";
 
 export function AdminPayments() {
   const queryClient = useQueryClient();
   const fetchKeyStatus = useServerFn(getYookassaKeyStatus);
-  const [form, setForm] = useState({ enabled: false, shopId: "" });
+  const [form, setForm] = useState({ enabled: false, shopId: "", timing: "after_confirmation", percent: "50" });
   const [problem, setProblem] = useState("");
-  const current = useQuery({
-    queryKey: ["admin-payment-settings"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("payment_settings").select("yookassa_enabled, yookassa_shop_id").maybeSingle();
-      if (error) throw error;
-      return data;
-    },
-  });
+  const [webhookUrl, setWebhookUrl] = useState("");
+  useEffect(() => setWebhookUrl(`${window.location.origin}/api/public/yookassa-webhook`), []);
+  const current = useQuery(paymentSettingsQuery);
   const keyStatus = useQuery({ queryKey: ["admin-yookassa-key"], queryFn: () => fetchKeyStatus() });
   useEffect(() => {
-    if (current.data) setForm({ enabled: current.data.yookassa_enabled, shopId: current.data.yookassa_shop_id });
+    if (current.data) setForm({
+      enabled: current.data.yookassa_enabled, shopId: current.data.yookassa_shop_id,
+      timing: current.data.prepayment_timing, percent: String(current.data.prepayment_percent),
+    });
   }, [current.data]);
   const save = useMutation({
     mutationFn: async () => {
       const shopId = form.shopId.trim();
       if (!/^[0-9]{0,20}$/.test(shopId)) throw new Error("Номер магазина (shopId) состоит только из цифр.");
       if (form.enabled && !shopId) throw new Error("Чтобы включить оплату, укажите номер магазина (shopId).");
+      const percent = Number(form.percent);
+      if (!Number.isInteger(percent) || percent < 1 || percent > 100) throw new Error("Размер предоплаты — целое число от 1 до 100 процентов.");
       const { data, error } = await supabase.from("payment_settings")
-        .update({ yookassa_enabled: form.enabled, yookassa_shop_id: shopId }).eq("id", true).select("id");
+        .update({ yookassa_enabled: form.enabled, yookassa_shop_id: shopId, prepayment_timing: form.timing, prepayment_percent: percent })
+        .eq("id", true).select("id");
       if (error || data.length === 0) throw new Error("Не удалось сохранить настройки.");
     },
     onMutate: () => setProblem(""),
     onError: (error) => setProblem(error.message),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["admin-payment-settings"] }),
+    onSuccess: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["admin-payment-settings"] }),
+      queryClient.invalidateQueries({ queryKey: ["admin-requests"] }),
+    ]),
   });
 
   function submit(event: FormEvent) {
@@ -47,14 +53,35 @@ export function AdminPayments() {
 
   return (
     <section aria-labelledby="admin-payments-title" className="max-w-xl">
-      <h2 id="admin-payments-title" className="font-display text-3xl">ЮKassa</h2>
+      <h2 id="admin-payments-title" className="font-display text-3xl">Оплата</h2>
       <p className="account-section-description">
-        Данные магазина ЮKassa для приёма оплаты на сайте. Номер магазина (shopId) указан в личном кабинете ЮKassa в разделе «Настройки».
+        Когда участник вносит предоплату, её размер и данные магазина ЮKassa. Остаток участник доплачивает после подтверждения записи;
+        оплаченные суммы видны в каждой заявке.
       </p>
-      <p role="note" className="mt-4 border border-border bg-muted p-4 text-sm">
-        Сейчас здесь только сохраняются настройки: сама оплата на сайте ещё не подключена, посетители платить картой пока не могут.
-      </p>
+      {keyStatus.data && !keyStatus.data.secretKeySet ? (
+        <p role="note" className="mt-4 border border-border bg-muted p-4 text-sm">
+          Секретный ключ ЮKassa не задан, поэтому картой на сайте пока оплатить нельзя. Оплату по счёту или переводу можно отмечать в заявках вручную.
+        </p>
+      ) : null}
       <form className="mt-6 grid gap-5 border border-border bg-card p-6" onSubmit={submit}>
+        <fieldset className="grid gap-3">
+          <legend className="mb-3 text-sm font-medium">Когда брать предоплату</legend>
+          <RadioGroup value={form.timing} onValueChange={(timing) => setForm({ ...form, timing })}>
+            <div className="flex items-center gap-3">
+              <RadioGroupItem id="timing-booking" value="on_booking" />
+              <Label htmlFor="timing-booking">Сразу при записи</Label>
+            </div>
+            <div className="flex items-center gap-3">
+              <RadioGroupItem id="timing-confirmation" value="after_confirmation" />
+              <Label htmlFor="timing-confirmation">После подтверждения записи</Label>
+            </div>
+          </RadioGroup>
+        </fieldset>
+        <div className="grid gap-2">
+          <Label htmlFor="prepayment-percent">Размер предоплаты, % от стоимости</Label>
+          <Input id="prepayment-percent" inputMode="numeric" maxLength={3} value={form.percent}
+            onChange={(event) => setForm({ ...form, percent: event.target.value })} />
+        </div>
         <div className="flex items-center gap-3">
           <Switch id="yookassa-enabled" checked={form.enabled} onCheckedChange={(enabled) => setForm({ ...form, enabled })} />
           <Label htmlFor="yookassa-enabled">Принимать оплату через ЮKassa</Label>
@@ -69,6 +96,12 @@ export function AdminPayments() {
           <span className="text-muted-foreground" data-testid="yookassa-key-status">
             {keyStatus.isPending ? "Проверяем…" : keyStatus.isError ? "Не удалось проверить." : keyStatus.data.secretKeySet ? "Задан." : "Не задан."}
             {" "}Ключ хранится в защищённом хранилище проекта, а не в панели: так его не увидит никто, кроме сервера.
+          </span>
+        </div>
+        <div className="grid gap-1 text-sm">
+          <span className="font-medium">Адрес для уведомлений ЮKassa</span>
+          <span className="break-all text-muted-foreground">
+            {webhookUrl} — укажите его в кабинете ЮKassa («Интеграция» → «HTTP-уведомления»), открыв эту страницу на опубликованном сайте.
           </span>
         </div>
         {current.isError ? <p role="alert" className="text-sm text-destructive">Не удалось загрузить настройки.</p> : null}

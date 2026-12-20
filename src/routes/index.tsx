@@ -1,10 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { matchesFilters, workshopFilterGroups } from "@/lib/workshop-types";
+import { matchesFilters, matchesSearch, workshopFilterGroups } from "@/lib/workshop-types";
 import { getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatWorkshopPrice, workshopCardPrice } from "@/lib/workshop-pricing";
 import { createFileRoute, useLoaderData } from "@tanstack/react-router";
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import {
+  ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Gift, GraduationCap, Image as ImageIcon, type LucideIcon, Plus, Search,
+  Signal, SlidersHorizontal, Sofa, Sprout, Target, User, Users, UsersRound,
+} from "lucide-react";
 
 import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
 import autumnPark from "@/assets/autumn-park.webp";
@@ -67,6 +71,12 @@ const questions = [
   },
 ];
 
+const filterGroupIcons: Record<string, LucideIcon> = { "Формат": Users, "Уровень": Signal, "Задача": Target };
+const filterTagIcons: Record<string, LucideIcon> = {
+  "Индивидуальный": User, "Для семьи": Users, "Групповой": UsersRound, "Для новичков": Sprout, "Продвинутый": GraduationCap,
+  "По своему референсу": ImageIcon, "Для интерьера": Sofa, "В подарок": Gift,
+};
+
 function Index() {
   const { pricePerPerson } = useLoaderData({ from: "__root__" });
   const types = Route.useLoaderData();
@@ -75,7 +85,8 @@ function Index() {
   }));
   const [detail, setDetail] = useState<(typeof possibilities)[number] | null>(null);
   const [filters, setFilters] = useState<string[]>([]);
-  const shown = possibilities.filter((item) => matchesFilters(item.tags, filters));
+  const [search, setSearch] = useState("");
+  const shown = possibilities.filter((item) => matchesFilters(item.tags, filters) && matchesSearch(item, search));
   const choosing = useRef(false);
   const [selection, setSelection] = useState<{ goal: string; version: number }>();
   const bookingRef = useRef<HTMLAnchorElement>(null);
@@ -190,25 +201,46 @@ function Index() {
             </p>
           </div>
 
-          <div className="possibility-filters" role="group" aria-label="Подобрать мастер-класс">
-            {workshopFilterGroups.map((group) => (
-              <div key={group.label} className="possibility-filter-group" role="group" aria-label={group.label}>
-                <span>{group.label}</span>
-                {group.tags.map((tag) => (
-                  <button key={tag} type="button" className="possibility-filter" aria-pressed={filters.includes(tag)}
-                    onClick={() => setFilters((current) => current.includes(tag) ? current.filter((item) => item !== tag) : [...current, tag])}>
-                    {tag}
-                  </button>
-                ))}
-              </div>
-            ))}
-            {filters.length ? (
-              <button type="button" className="possibility-filter-reset" onClick={() => setFilters([])}>Сбросить фильтры</button>
+          <div className="possibility-filters" role="search" aria-label="Подобрать мастер-класс">
+            <label className="possibility-search">
+              <Search aria-hidden="true" />
+              <span className="sr-only">Поиск мастер-класса</span>
+              <input type="search" value={search} placeholder="Поиск: подарок, интерьер, группа…" maxLength={80}
+                onChange={(event) => setSearch(event.target.value)} />
+            </label>
+            {workshopFilterGroups.map((group) => {
+              const GroupIcon = filterGroupIcons[group.label] ?? SlidersHorizontal;
+              const chosen = group.tags.filter((tag) => filters.includes(tag)).length;
+              return (
+                <DropdownMenu key={group.label}>
+                  <DropdownMenuTrigger className="possibility-filter" data-active={chosen ? "" : undefined}
+                    aria-label={chosen ? `${group.label}, выбрано: ${chosen}` : group.label}>
+                    <GroupIcon aria-hidden="true" />
+                    <span>{group.label}</span>
+                    {chosen ? <span className="possibility-filter-count" aria-hidden="true">{chosen}</span> : null}
+                    <ChevronDown aria-hidden="true" className="possibility-filter-chevron" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="possibility-filter-menu">
+                    {group.tags.map((tag) => {
+                      const TagIcon = filterTagIcons[tag] ?? SlidersHorizontal;
+                      return (
+                        <DropdownMenuCheckboxItem key={tag} checked={filters.includes(tag)} onSelect={(event) => event.preventDefault()}
+                          onCheckedChange={(checked) => setFilters((current) => checked ? [...current, tag] : current.filter((item) => item !== tag))}>
+                          <TagIcon aria-hidden="true" />{tag}
+                        </DropdownMenuCheckboxItem>
+                      );
+                    })}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              );
+            })}
+            {filters.length || search.trim() ? (
+              <button type="button" className="possibility-filter-reset" onClick={() => { setFilters([]); setSearch(""); }}>Сбросить</button>
             ) : null}
           </div>
           <p className="sr-only" role="status">Показано мастер-классов: {shown.length}</p>
           {shown.length === 0 ? (
-            <p className="possibility-empty">Под такой набор фильтров мастер-класса пока нет. Снимите один из фильтров или опишите свою идею в заявке — Юлия подберёт формат.</p>
+            <p className="possibility-empty">По такому запросу мастер-класса пока нет. Измените поиск, снимите один из фильтров или опишите свою идею в заявке — Юлия подберёт формат.</p>
           ) : null}
 
           <div className="possibility-grid">

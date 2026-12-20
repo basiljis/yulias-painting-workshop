@@ -42,3 +42,5 @@ use the editor.
 - Visit statistics are first-party: `PageViewTracker` posts cookieless page views to `page_views` through a server function, and admins read them only via the `admin_site_stats` RPC, so no person can be identified; the random visit ID lives only in the tab, not device storage.
 
 - Payment provider secrets stay in project secrets, never in tables; `payment_settings` holds only non-secret options the admin edits.
+
+- Payments: what is due comes only from `paymentPlan` and the sum of succeeded `workshop_payments`; YooKassa payments are created and confirmed only in server code, and the webhook takes just the payment id and re-fetches its status from YooKassa because notifications are unsigned. `/pay/$requestId` is a capability link by request UUID, so it must never return participant personal data.

@@ -129,17 +129,23 @@ export type Database = {
       payment_settings: {
         Row: {
           id: boolean
+          prepayment_percent: number
+          prepayment_timing: string
           yookassa_enabled: boolean
           yookassa_shop_id: string
         }
         ComputedFields: never
         Insert: {
           id?: boolean
+          prepayment_percent?: number
+          prepayment_timing?: string
           yookassa_enabled?: boolean
           yookassa_shop_id?: string
         }
         Update: {
           id?: boolean
+          prepayment_percent?: number
+          prepayment_timing?: string
           yookassa_enabled?: boolean
           yookassa_shop_id?: string
         }
@@ -204,6 +210,57 @@ export type Database = {
           is_available?: boolean
         }
         Relationships: []
+      }
+      workshop_payments: {
+        Row: {
+          amount_rub: number
+          confirmation_url: string | null
+          created_at: string
+          id: string
+          kind: string
+          method: string
+          note: string
+          paid_at: string | null
+          provider_payment_id: string | null
+          request_id: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_rub: number
+          confirmation_url?: string | null
+          created_at?: string
+          id?: string
+          kind: string
+          method: string
+          note?: string
+          paid_at?: string | null
+          provider_payment_id?: string | null
+          request_id: string
+          status?: string
+        }
+        Update: {
+          amount_rub?: number
+          confirmation_url?: string | null
+          created_at?: string
+          id?: string
+          kind?: string
+          method?: string
+          note?: string
+          paid_at?: string | null
+          provider_payment_id?: string | null
+          request_id?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "workshop_payments_request_id_fkey"
+            columns: ["request_id"]
+            isOneToOne: false
+            referencedRelation: "workshop_requests"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       workshop_requests: {
         Row: {

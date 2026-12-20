@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { GroupSessionPicker, formatGroupDate } from "@/components/GroupSessionPicker";
@@ -139,6 +140,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types }: {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedId, setSubmittedId] = useState("");
   const runSubmission = useServerFn(submitWorkshopRequest);
   const submissionMutation = useMutation({ mutationFn: runSubmission });
   const formRef = useRef<HTMLFormElement>(null);
@@ -268,6 +270,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types }: {
         }
         return;
       }
+      setSubmittedId(result.id);
       setSubmitted(true);
       await queryClient.invalidateQueries({ queryKey: [isGroup ? "group-sessions" : "workshop-dates"] });
     } catch (error) {
@@ -310,6 +313,12 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types }: {
               <strong>{selectedArtwork.title}</strong>
             </span>
           </div>
+        ) : null}
+        {submittedId ? (
+          <>
+            <p>Предоплату и остаток можно внести на странице оплаты — там же видно, сколько уже оплачено.</p>
+            <Link className="primary-action" to="/pay/$requestId" params={{ requestId: submittedId }}>Перейти к оплате</Link>
+          </>
         ) : null}
         <button type="button" className="outline-action" onClick={resetForm}>
           <RotateCcw aria-hidden="true" />

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
+import { AdminRequestPayments } from "@/components/AdminRequestPayments";
 import { formatGroupDate } from "@/components/GroupSessionPicker";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -53,7 +54,7 @@ export function AdminRequests() {
     queryKey: ["admin-requests"],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_requests")
-        .select("*, group_sessions(session_date, theme)")
+        .select("*, group_sessions(session_date, theme), workshop_payments(id, amount_rub, kind, method, status, paid_at, note)")
         .order("created_at", { ascending: false }).order("id").limit(200);
       if (error) throw error;
       return data;
@@ -138,12 +139,13 @@ export function AdminRequests() {
                   request.group_sessions ? `${request.group_sessions.theme}, ${formatGroupDate(request.group_sessions.session_date)}`
                     : request.booking_date ? formatGroupDate(request.booking_date) : "Согласовать"}</dd></div>
                 <div><dt className="text-muted-foreground">Участие</dt><dd>{request.participants} · {request.participant_count ?? 1} чел.</dd></div>
-                <div><dt className="text-muted-foreground">Стоимость</dt><dd>{request.estimated_price_rub ? `от ${formatWorkshopPrice(request.estimated_price_rub)}` : "—"}</dd></div>
+                <div><dt className="text-muted-foreground">Стоимость</dt><dd>{request.estimated_price_rub ? formatWorkshopPrice(request.estimated_price_rub) : "—"}</dd></div>
                 <div><dt className="text-muted-foreground">Направление и жанр</dt><dd>{request.direction} · {request.genre}</dd></div>
                 <div><dt className="text-muted-foreground">Материалы</dt><dd>{request.materials ?? "—"}</dd></div>
                 {request.artwork_title ? <div><dt className="text-muted-foreground">Картина Юлии</dt><dd>{request.artwork_title}</dd></div> : null}
               </dl>
               {request.comment ? <p className="mt-4 text-sm"><span className="text-muted-foreground">Комментарий: </span>{request.comment}</p> : null}
+              <AdminRequestPayments request={request} />
               {paths.length && !opened ? (
                 <Button variant="link" className="mt-3 h-auto p-0" onClick={() => void openFiles(request.id, paths)}>
                   Показать файлы ({paths.length})

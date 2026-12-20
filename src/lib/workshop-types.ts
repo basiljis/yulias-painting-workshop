@@ -55,6 +55,14 @@ export function matchesFilters(tags: string[], selected: string[]) {
   });
 }
 
+/** Поиск по названию, описанию и отметкам: тип подходит, если в нём встречается каждое слово запроса. */
+export function matchesSearch(type: { goal: string; note: string; description: string; details: string; tags: string[] }, query: string) {
+  const words = query.toLocaleLowerCase("ru-RU").replaceAll("ё", "е").split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const text = [type.goal, type.note, type.description, type.details, ...type.tags].join(" ").toLocaleLowerCase("ru-RU").replaceAll("ё", "е");
+  return words.every((word) => text.includes(word));
+}
+
 /** Собирает типы для сайта в порядке администратора; без данных из базы — тексты по умолчанию. */
 export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, images: Map<string, string>, useDefaults = false): WorkshopType[] {
   if (useDefaults) {

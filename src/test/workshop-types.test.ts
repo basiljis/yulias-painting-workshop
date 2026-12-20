@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildWorkshopTypes, isBuiltInType, matchesFilters, parseSteps, typePrice } from "@/lib/workshop-types";
+import { buildWorkshopTypes, isBuiltInType, matchesFilters, matchesSearch, parseSteps, typePrice } from "@/lib/workshop-types";
 
 describe("Типы мастер-классов", () => {
   it("цена типа важнее общей, пустая цена — общая", () => {
@@ -33,5 +33,12 @@ describe("Типы мастер-классов", () => {
   it("встроенные типы нельзя удалить, добавленные — можно", () => {
     expect(isBuiltInType("Записаться в группу")).toBe(true);
     expect(isBuiltInType("Новый мастер-класс")).toBe(false);
+  });
+  it("поиск находит мастер-класс по словам из названия, описания и отметок, без учёта регистра и «ё»", () => {
+    const type = { goal: "Для интерьера", note: "Под ваш дом", description: "Картина в тёплой палитре", details: "", tags: ["Для семьи"] };
+    expect(matchesSearch(type, "")).toBe(true);
+    expect(matchesSearch(type, "  ИНТЕРЬЕР теплой ")).toBe(true);
+    expect(matchesSearch(type, "семьи")).toBe(true);
+    expect(matchesSearch(type, "интерьер выставка")).toBe(false);
   });
 });

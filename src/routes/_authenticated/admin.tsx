@@ -39,7 +39,7 @@ const sections = [
   { id: "groups", label: "Группы", icon: Users },
   { id: "dates", label: "Свободные даты", icon: CalendarDays },
   { id: "price", label: "Цена", icon: Banknote },
-  { id: "payments", label: "ЮKassa", icon: CreditCard },
+  { id: "payments", label: "Оплата", icon: CreditCard },
   { id: "socials", label: "Соцсети", icon: Share2 },
 ];
 

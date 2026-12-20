@@ -1995,14 +1995,30 @@
 @media (max-width: 600px) {
   .possibilities-section .section-heading-row h2 { font-size: clamp(1.9rem, 9.2vw, 3.4rem); }
 }
-.possibility-filters { display: grid; gap: 0.9rem; padding-block: 1.75rem; border-bottom: 1px solid var(--color-border); }
-.possibility-filter-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
-.possibility-filter-group > span { min-width: 5rem; color: var(--color-muted-foreground); font-size: 0.62rem; letter-spacing: 0.14em; text-transform: uppercase; }
-.possibility-filter { padding: 0.5rem 0.95rem; border: 1px solid var(--color-border); background: transparent; color: var(--color-foreground); font-size: 0.75rem; cursor: pointer; transition: background 180ms ease, color 180ms ease, border-color 180ms ease; }
-.possibility-filter:hover { border-color: var(--color-primary); color: var(--color-primary); }
-.possibility-filter[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-foreground); }
+.possibility-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding-block: 1.75rem; border-bottom: 1px solid var(--color-border); }
+.possibility-search { position: relative; display: flex; flex: 1 1 16rem; min-width: 0; align-items: center; }
+.possibility-search > svg { position: absolute; left: 0.9rem; width: 1rem; height: 1rem; color: var(--color-muted-foreground); pointer-events: none; }
+.possibility-search input { width: 100%; min-height: 2.75rem; padding: 0.5rem 0.9rem 0.5rem 2.6rem; border: 1px solid var(--color-border); background: transparent; color: var(--color-foreground); font-size: 0.85rem; }
+.possibility-search input::placeholder { color: var(--color-muted-foreground); }
+.possibility-search input:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.possibility-filter { display: inline-flex; min-height: 2.75rem; align-items: center; gap: 0.55rem; padding: 0.5rem 0.9rem; border: 1px solid var(--color-border); background: transparent; color: var(--color-foreground); font-size: 0.8rem; cursor: pointer; transition: color 180ms ease, border-color 180ms ease; }
+.possibility-filter svg { width: 1rem; height: 1rem; flex: none; }
+.possibility-filter:hover, .possibility-filter[data-active], .possibility-filter[data-state="open"] { border-color: var(--color-primary); color: var(--color-primary); }
+.possibility-filter-chevron { margin-left: auto; transition: transform 180ms ease; }
+.possibility-filter[data-state="open"] .possibility-filter-chevron { transform: rotate(180deg); }
+.possibility-filter-count { display: inline-grid; min-width: 1.25rem; height: 1.25rem; place-items: center; border-radius: 999px; background: var(--color-primary); color: var(--color-primary-foreground); font-size: 0.68rem; }
 .possibility-filter:focus-visible, .possibility-filter-reset:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
-.possibility-filter-reset { justify-self: start; padding: 0; border: 0; background: transparent; color: var(--color-primary); font-size: 0.75rem; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.possibility-filter-menu { min-width: 15rem; border-radius: 0; padding: 0.35rem; }
+.possibility-filter-menu [role="menuitemcheckbox"] { gap: 0.7rem; min-height: 2.75rem; border-radius: 0; font-size: 0.85rem; cursor: pointer; }
+.possibility-filter-menu [role="menuitemcheckbox"] > svg { width: 1.05rem; height: 1.05rem; flex: none; color: var(--color-primary); }
+.possibility-filter-reset { padding: 0.5rem 0; border: 0; background: transparent; color: var(--color-primary); font-size: 0.8rem; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+@media (max-width: 640px) {
+  .possibility-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .possibility-search, .possibility-filter-reset { grid-column: 1 / -1; }
+  .possibility-filter-reset { justify-self: start; }
+  .possibility-filter { min-width: 0; gap: 0.35rem; padding-inline: 0.5rem; font-size: 0.72rem; }
+  .possibility-filter[data-active] > svg:first-child { display: none; }
+}
 .possibility-empty { max-width: 38rem; padding-block: 2.5rem; color: var(--color-muted-foreground); font-size: 0.9rem; line-height: 1.7; }
 .hero-actions { flex-wrap: wrap; gap: 0.75rem; }
 .hero-artist-link { margin-top: 1.25rem; }
@@ -2421,3 +2437,14 @@
     padding: 1.5rem;
   }
 }
+
+.payment-summary { display: grid; gap: 0.6rem; max-width: 26rem; margin: 1.5rem 0 2rem; }
+.payment-summary > div { display: flex; justify-content: space-between; gap: 1.5rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--color-border); }
+.payment-summary dt { color: var(--color-muted-foreground); }
+.payment-due { max-width: 34rem; margin-bottom: 2.5rem; padding: 1.75rem; border: 1px solid var(--color-border); background: var(--color-card); }
+.legal-content .payment-due h2 { margin-top: 0; }
+.legal-content .payment-due .primary-action { color: var(--color-primary-foreground); cursor: pointer; }
+.payment-due .primary-action:disabled { opacity: 0.6; cursor: default; }
+.payment-hint { margin-top: 1rem !important; color: var(--color-muted-foreground); font-size: 0.82rem; }
+.payment-problem { margin-top: 1rem !important; color: var(--color-destructive); }
+.request-success .primary-action { margin-bottom: 1rem; }
