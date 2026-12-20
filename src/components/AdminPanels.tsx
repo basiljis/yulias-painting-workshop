@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
@@ -16,6 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyRequestStatus } from "@/lib/request-emails.functions";
 import { requestStatusLabel, requestStatuses } from "@/lib/request-status";
 import { isOptionalHttpsUrl } from "@/lib/social-links";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
@@ -67,10 +69,13 @@ export function AdminRequests() {
     queryClient.invalidateQueries({ queryKey: ["group-sessions"] }),
     queryClient.invalidateQueries({ queryKey: ["workshop-dates"] }),
   ]);
+  const sendStatusEmail = useServerFn(notifyRequestStatus);
   const setStatus = useMutation({
     mutationFn: async (input: { id: string; status: string }) => {
       const { error } = await supabase.from("workshop_requests").update({ status: input.status }).eq("id", input.id);
       if (error) throw error;
+      // Письмо участнику не должно мешать самой смене статуса.
+      await sendStatusEmail({ data: { requestId: input.id } }).catch(() => undefined);
     },
     onMutate: () => setProblem(""),
     onError: () => setProblem("Не удалось изменить статус."),

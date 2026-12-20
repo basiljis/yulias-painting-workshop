@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { CalendarDays, UserRound, Settings2, ArrowUpRight, Paintbrush } from "lucide-react";
@@ -16,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useIsAdmin } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { notifyRequestStatus } from "@/lib/request-emails.functions";
 import { canCancelRequest, requestStatusLabel } from "@/lib/request-status";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
@@ -105,10 +107,12 @@ function MyRequests({ userId }: { userId: string }) {
       return data;
     },
   });
+  const sendStatusEmail = useServerFn(notifyRequestStatus);
   const cancel = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("workshop_requests").update({ status: "cancelled" }).eq("id", id);
       if (error) throw error;
+      await sendStatusEmail({ data: { requestId: id } }).catch(() => undefined);
     },
     onSuccess: () => Promise.all([
       queryClient.invalidateQueries({ queryKey: ["my-requests"] }),

@@ -28,8 +28,13 @@ async function loadSettings() {
 async function applyRemoteStatus(row: { id: string; amount_rub: number }, remote: YookassaPayment) {
   const db = await admin();
   if (remote.status === "succeeded" && remote.amount.value === yookassaAmount(row.amount_rub).value && remote.amount.currency === "RUB") {
-    await db.from("workshop_payments").update({ status: "succeeded", paid_at: new Date().toISOString(), confirmation_url: null })
-      .eq("id", row.id).eq("status", "pending");
+    const { data: changed } = await db.from("workshop_payments").update({ status: "succeeded", paid_at: new Date().toISOString(), confirmation_url: null })
+      .eq("id", row.id).eq("status", "pending").select("id");
+    // Письмо уходит только когда платёж действительно перешёл в «оплачен» именно сейчас.
+    if (changed?.length) {
+      const { sendPaymentReceivedEmail } = await import("@/lib/request-emails.server");
+      await sendPaymentReceivedEmail(row.id);
+    }
   } else if (remote.status === "canceled") {
     await db.from("workshop_payments").update({ status: "canceled", confirmation_url: null }).eq("id", row.id).eq("status", "pending");
   }

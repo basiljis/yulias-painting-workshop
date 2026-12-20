@@ -132,48 +132,58 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     }
 
     if (!submission.trap) {
-      const { sendTimewebNotification } = await import("@/lib/timeweb-mail.server");
+      const { sendTimewebMail } = await import("@/lib/timeweb-mail.server");
+      const { ownerNoticeEmail } = await import("@/lib/email-content");
+      const { formatEmailDate, formatRub } = await import("@/lib/email-templates");
+      const { currentSiteOrigin } = await import("@/lib/site-url.server");
       let groupText = "";
       if (isGroup) {
         const { data: session } = await supabaseAdmin.from("group_sessions")
           .select("session_date, theme").eq("id", submission.groupSessionId).maybeSingle();
-        groupText = session ? `${session.theme}, ${session.session_date}` : submission.groupSessionId;
+        groupText = session ? `${session.theme}, ${formatEmailDate(session.session_date)}` : submission.groupSessionId;
       }
       const referenceText =
         submission.referenceType === "existing"
           ? `Картина Юлии: ${submission.artworkTitle}`
           : `Свои референсы: ${uploadedPaths.length} файл(ов)`;
       const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(submission.contact);
-      await sendTimewebNotification({
-        subject: "Новая заявка на мастер-класс",
-        text: (isGroup ? [
-            `Имя: ${submission.name}`,
-            `Контакт: ${submission.contact}`,
-            `Цель: ${submission.goal}`,
-            `Группа: ${groupText}`,
-            `Количество мест: ${submission.participantCount}`,
-            `Предварительная стоимость: ${estimatedPrice} ₽`,
-            `Комментарий: ${submission.comment || "—"}`,
-            `ID заявки: ${id}`,
-          ] : [
-            `Имя: ${submission.name}`,
-            `Контакт: ${submission.contact}`,
-            `Цель: ${submission.goal}`,
-            `Формат: ${submission.participants}`,
-            `Количество участников: ${submission.participantCount}`,
-            `Материалы: ${submission.materials}`,
-            `Первый сеанс: ${submission.bookingDate || "Согласовать с Юлией"}`,
-            `Предварительная стоимость: ${estimatedPrice} ₽`,
-            `Фото интерьера: ${interiorPaths.length}`,
-            `Направление: ${submission.direction}`,
-            `Жанр: ${submission.genre}`,
-            referenceText,
-            `Комментарий: ${submission.comment || "—"}`,
-            `ID заявки: ${id}`,
-          ]).join("\n"),
+      const rows: [string, string][] = isGroup ? [
+        ["Имя", submission.name],
+        ["Контакт", submission.contact],
+        ["Цель", submission.goal],
+        ["Группа", groupText],
+        ["Мест", String(submission.participantCount)],
+        ["Стоимость", formatRub(estimatedPrice)],
+        ["Комментарий", submission.comment || "—"],
+      ] : [
+        ["Имя", submission.name],
+        ["Контакт", submission.contact],
+        ["Цель", submission.goal],
+        ["Формат", submission.participants],
+        ["Участников", String(submission.participantCount)],
+        ["Материалы", submission.materials],
+        ["Первый сеанс", submission.bookingDate ? formatEmailDate(submission.bookingDate) : "Согласовать с Юлией"],
+        ["Стоимость", formatRub(estimatedPrice)],
+        ["Фото интерьера", String(interiorPaths.length)],
+        ["Направление", submission.direction],
+        ["Жанр", submission.genre],
+        ["Референсы", referenceText],
+        ["Комментарий", submission.comment || "—"],
+      ];
+      await sendTimewebMail({
+        ...ownerNoticeEmail({
+          subject: "Новая заявка на мастер-класс",
+          kicker: "Заявка с сайта",
+          title: "Новая заявка",
+          intro: `${submission.name} оставил(а) заявку на мастер-класс.`,
+          rows,
+          siteUrl: currentSiteOrigin(),
+        }),
         notificationId: `workshop-request-${id}`,
         ...(isEmail ? { replyTo: submission.contact } : {}),
       });
+      const { sendRequestReceivedEmail } = await import("@/lib/request-emails.server");
+      await sendRequestReceivedEmail(id);
     }
 
     return { ok: true as const, id };

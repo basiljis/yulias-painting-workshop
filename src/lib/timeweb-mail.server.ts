@@ -2,25 +2,30 @@ import nodemailer from "nodemailer";
 
 const mailbox = "info@prosetskaya.ru";
 
-type TimewebNotification = {
+type TimewebMail = {
+  /** Получатель; без него письмо уходит в ящик мастерской. */
+  to?: string;
   subject: string;
   text: string;
+  html?: string;
   notificationId: string;
   replyTo?: string;
 };
 
-export function buildTimewebMessage({ subject, text, notificationId, replyTo }: TimewebNotification) {
+export function buildTimewebMessage({ to, subject, text, html, notificationId, replyTo }: TimewebMail) {
   return {
     from: `"Мастерская Юлии Просецкой" <${mailbox}>`,
-    to: mailbox,
+    to: to ?? mailbox,
     subject,
     text,
-    messageId: `<${notificationId}@prosetskaya.ru>`,
+    ...(html ? { html } : {}),
+    messageId: `<${notificationId.replace(/[^a-zA-Z0-9._-]/g, "-")}@prosetskaya.ru>`,
     ...(replyTo ? { replyTo } : {}),
   };
 }
 
-export async function sendTimewebNotification(input: TimewebNotification) {
+/** Все письма сайта уходят с ящика мастерской через Timeweb Почту. */
+export async function sendTimewebMail(input: TimewebMail) {
   const password = process.env["TIMEWEB_SMTP_PASSWORD"];
   if (!password) {
     console.error("[Timeweb mail] TIMEWEB_SMTP_PASSWORD is not configured");
@@ -39,10 +44,10 @@ export async function sendTimewebNotification(input: TimewebNotification) {
       socketTimeout: 20_000,
     });
     await transporter.sendMail(buildTimewebMessage(input));
-    console.log(`[Timeweb mail] notification sent: ${input.notificationId}`);
+    console.log(`[Timeweb mail] sent: ${input.notificationId}`);
     return { sent: true as const };
   } catch (error) {
-    console.error(`[Timeweb mail] notification failed: ${error instanceof Error ? error.message : "unknown error"}`);
+    console.error(`[Timeweb mail] failed (${input.notificationId}): ${error instanceof Error ? error.message : "unknown error"}`);
     return { sent: false as const };
   }
 }

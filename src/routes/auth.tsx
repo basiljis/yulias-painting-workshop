@@ -1,4 +1,5 @@
 import { Link, Navigate, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -6,8 +7,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthUser } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
+import { registerAccount, requestPasswordReset } from "@/lib/auth-email.functions";
 
 export const Route = createFileRoute("/auth")({
+  // Ссылка из письма о регистрации приносит одноразовый код подтверждения почты.
+  validateSearch: (search: Record<string, unknown>): { token_hash?: string } => {
+    const token = search["token_hash"];
+    return typeof token === "string" && token ? { token_hash: token } : {};
+  },
   head: () => ({
     meta: [
       { title: "Вход в кабинет — Мастерская Юлии Просецкой" },
@@ -40,8 +47,25 @@ function AuthPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
+  const { token_hash: confirmationToken } = Route.useSearch();
+  const register = useServerFn(registerAccount);
+  const resetPassword = useServerFn(requestPasswordReset);
 
   if (user) return <Navigate to="/account" replace />;
+
+  // Почта подтверждается по нажатию, а не при открытии: почтовые сервисы заранее открывают ссылки.
+  async function confirmEmail() {
+    if (!confirmationToken) return;
+    setError("");
+    setBusy(true);
+    const { error: failure } = await supabase.auth.verifyOtp({ token_hash: confirmationToken, type: "email" });
+    setBusy(false);
+    if (failure) {
+      setError("Ссылка устарела или уже использована. Войдите с паролем или зарегистрируйтесь заново.");
+      return;
+    }
+    void navigate({ to: "/account" });
+  }
 
   function switchMode(next: Mode) {
     setMode(next);
@@ -69,24 +93,16 @@ function AuthPage() {
           setError("Пароль должен быть не короче 8 символов.");
           return;
         }
-        const { data, error: failure } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: `${window.location.origin}/auth`, data: { full_name: name.trim() } },
-        });
-        if (failure) {
-          setError("Не удалось зарегистрироваться. Проверьте почту и пароль или попробуйте позже.");
-          return;
-        }
-        if (data.session) void navigate({ to: "/account" });
-        else setNotice("Мы отправили письмо со ссылкой. Откройте её, чтобы подтвердить почту и войти.");
+        const result = await register({ data: { name, email, password } });
+        if (result.ok) setNotice("Мы отправили письмо со ссылкой. Откройте её, чтобы подтвердить почту и войти.");
+        else setError(result.message);
       } else {
-        const { error: failure } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/reset-password`,
-        });
-        if (failure) setError("Не удалось отправить письмо. Попробуйте позже.");
-        else setNotice("Если такая почта зарегистрирована, на неё отправлена ссылка для нового пароля.");
+        const result = await resetPassword({ data: { email } });
+        if (result.ok) setNotice("Если такая почта зарегистрирована, на неё отправлена ссылка для нового пароля.");
+        else setError(result.message);
       }
+    } catch (failure) {
+      setError(failure instanceof Error && failure.message ? failure.message : "Не удалось отправить письмо. Попробуйте позже.");
     } finally {
       setBusy(false);
     }
@@ -96,7 +112,15 @@ function AuthPage() {
     <div className="flex min-h-screen items-center justify-center bg-background px-5 py-12 text-foreground">
       <div className="w-full max-w-md border border-border bg-card p-8 shadow-gallery md:p-10">
         <Link to="/" className="section-kicker">← Мастерская Юлии Просецкой</Link>
-        <h1 className="mt-5 font-display text-4xl">{titles[mode]}</h1>
+        <h1 className="mt-5 font-display text-4xl">{confirmationToken ? "Подтверждение почты" : titles[mode]}</h1>
+        {confirmationToken ? (
+          <div className="mt-8 grid gap-5">
+            <p className="text-sm text-muted-foreground">Нажмите кнопку, чтобы подтвердить почту и войти в личный кабинет.</p>
+            {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
+            <Button size="lg" disabled={busy} onClick={() => void confirmEmail()}>{busy ? "Подождите…" : "Подтвердить и войти"}</Button>
+            <Link to="/auth" className="text-sm text-primary underline underline-offset-4">Перейти ко входу</Link>
+          </div>
+        ) : (<>
         <form className="mt-8 grid gap-5" onSubmit={(event) => void submit(event)}>
           {mode === "signup" ? (
             <div className="grid gap-2">
@@ -129,6 +153,7 @@ function AuthPage() {
           {mode !== "signup" ? <Button variant="link" className="h-auto p-0" onClick={() => switchMode("signup")}>Зарегистрироваться</Button> : null}
           {mode === "signin" ? <Button variant="link" className="h-auto p-0" onClick={() => switchMode("forgot")}>Забыли пароль?</Button> : null}
         </div>
+        </>)}
         <p className="mt-8 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted-foreground">
           <Link to="/privacy" className="underline underline-offset-4">Политика конфиденциальности</Link>
           <Link to="/cookies" className="underline underline-offset-4">Настройки cookies</Link>

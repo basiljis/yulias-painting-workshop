@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 
 import { Badge } from "@/components/ui/badge";
@@ -7,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { paymentKindLabel, paymentPlan, paymentStateLabel } from "@/lib/payment-plan";
+import { notifyPaymentRecorded } from "@/lib/request-emails.functions";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
 export const paymentSettingsQuery = {
@@ -43,16 +45,18 @@ export function AdminRequestPayments({ request }: Props) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["admin-requests"] });
   const options = { onMutate: () => setProblem(""), onError: (error: Error) => setProblem(error.message), onSuccess: refresh };
 
+  const sendPaymentEmail = useServerFn(notifyPaymentRecorded);
   const record = useMutation({
     mutationFn: async () => {
       const value = Number(amount);
       if (!Number.isInteger(value) || value <= 0) throw new Error("Укажите сумму целым числом рублей.");
       if (value > plan.remainingRub) throw new Error(`Сумма больше остатка: осталось оплатить ${formatWorkshopPrice(plan.remainingRub)}.`);
-      const { error } = await supabase.from("workshop_payments").insert({
+      const { data: created, error } = await supabase.from("workshop_payments").insert({
         request_id: request.id, amount_rub: value, kind: plan.paidRub < plan.prepaymentRub ? "prepayment" : "balance",
         method: "manual", status: "succeeded", paid_at: new Date().toISOString(), note: note.trim(),
-      });
-      if (error) throw new Error("Не удалось отметить оплату.");
+      }).select("id").single();
+      if (error || !created) throw new Error("Не удалось отметить оплату.");
+      await sendPaymentEmail({ data: { paymentId: created.id } }).catch(() => undefined);
       setAmount("");
       setNote("");
     },

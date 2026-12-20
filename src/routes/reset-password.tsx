@@ -8,6 +8,11 @@ import { useAuthUser } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
+  // Ссылка из письма приносит одноразовый код; он используется только при сохранении нового пароля.
+  validateSearch: (search: Record<string, unknown>): { token_hash?: string } => {
+    const token = search["token_hash"];
+    return typeof token === "string" && token ? { token_hash: token } : {};
+  },
   head: () => ({
     meta: [
       { title: "Новый пароль — Мастерская Юлии Просецкой" },
@@ -29,6 +34,7 @@ function ResetPasswordPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const { token_hash: recoveryToken } = Route.useSearch();
 
   useEffect(() => {
     if (window.location.hash.includes("type=recovery")) setFromLink(true);
@@ -42,6 +48,14 @@ function ResetPasswordPage() {
       return;
     }
     setBusy(true);
+    if (recoveryToken && !user) {
+      const { error: expired } = await supabase.auth.verifyOtp({ token_hash: recoveryToken, type: "recovery" });
+      if (expired) {
+        setBusy(false);
+        setError("Ссылка устарела или уже использована. Запросите новое письмо на странице входа.");
+        return;
+      }
+    }
     const { error: failure } = await supabase.auth.updateUser({ password });
     setBusy(false);
     if (failure) {
@@ -56,7 +70,7 @@ function ResetPasswordPage() {
       <div className="w-full max-w-md border border-border bg-card p-8 shadow-gallery md:p-10">
         <Link to="/" className="section-kicker">← Мастерская Юлии Просецкой</Link>
         <h1 className="mt-5 font-display text-4xl">Новый пароль</h1>
-        {user || fromLink ? (
+        {user || fromLink || recoveryToken ? (
           <form className="mt-8 grid gap-5" onSubmit={(event) => void submit(event)}>
             <div className="grid gap-2">
               <Label htmlFor="new-password">Новый пароль</Label>
