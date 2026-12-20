@@ -68,7 +68,7 @@ export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, i
   if (useDefaults) {
     return workshopScenarios.map((scenario) => ({
       goal: scenario.title, note: scenario.note, description: scenario.hint, details: scenario.text,
-      steps: [...(scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
+      steps: [...("steps" in scenario ? scenario.steps : scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
       capacityText: workshopCardCapacity(scenario.title), price: basePrice, image: null, tags: [],
     }));
   }

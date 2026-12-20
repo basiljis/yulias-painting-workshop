@@ -9,7 +9,7 @@ describe("Типы мастер-классов", () => {
   it("каждая непустая строка — отдельный пункт «Как это проходит»", () => {
     expect(parseSteps("Первый\n\n  Второй  \n")).toEqual(["Первый", "Второй"]);
   });
-  it("показывает типы администратора в его порядке, а без данных — семь типов по умолчанию", () => {
+  it("показывает типы администратора в его порядке, а без данных — восемь типов по умолчанию", () => {
     const row = { note: "", description: "Описание", details: "Текст", steps: "Шаг 1\nШаг 2", capacity_text: "Только для одного",
       price_rub: null, image_path: null, tags: ["Для новичков"] };
     const types = buildWorkshopTypes([
@@ -19,7 +19,7 @@ describe("Типы мастер-классов", () => {
     expect(types.map((type) => type.goal)).toEqual(["Для интерьера", "Новый"]);
     expect(types[0]).toMatchObject({ steps: ["Шаг 1", "Шаг 2"], capacityText: "Только для одного", price: 50000, image: "https://example.com/a.webp" });
     expect(types[1]).toMatchObject({ price: 35000, image: null });
-    expect(buildWorkshopTypes([], 35000, new Map(), true)).toHaveLength(7);
+    expect(buildWorkshopTypes([], 35000, new Map(), true)).toHaveLength(8);
     expect(buildWorkshopTypes([], 35000, new Map())).toHaveLength(0);
   });
   it("фильтры: внутри группы — любой из выбранных, между группами — все", () => {
