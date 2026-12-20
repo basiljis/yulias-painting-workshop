@@ -7,7 +7,13 @@ export const workshopGoals = [
   "В подарок",
   "Для себя и вдохновения",
   "Для выставки или проекта",
+  "Записаться в группу",
 ] as const;
+
+export const groupGoal = "Записаться в группу";
+/** Значение полей, которые в групповой записи определяет тема группы. */
+export const groupThemeValue = "По теме группы";
+export const groupParticipants = "Группа";
 
 export const workshopDirections = [
   "Масляная живопись",
@@ -57,12 +63,13 @@ export const workshopSubmissionSchema = z
       .max(100, "Имя не должно быть длиннее 100 символов"),
     contact: contactSchema,
     goal: z.enum(workshopGoals, "Выберите цель мастер-класса"),
-    direction: z.enum(workshopDirections, "Выберите направление"),
-    genre: z.enum(workshopGenres, "Выберите жанр"),
-    participants: z.enum(workshopParticipants, "Выберите формат участия"),
+    direction: z.enum([...workshopDirections, groupThemeValue], "Выберите направление"),
+    genre: z.enum([...workshopGenres, groupThemeValue], "Выберите жанр"),
+    participants: z.enum([...workshopParticipants, groupParticipants], "Выберите формат участия"),
     participantCount: z.coerce.number().int().min(1).max(5),
-    materials: z.enum(workshopMaterials, "Выберите материалы"),
+    materials: z.enum([...workshopMaterials, groupThemeValue], "Выберите материалы"),
     bookingDate: z.union([z.iso.date(), z.literal("")]).default(""),
+    groupSessionId: z.union([z.uuid(), z.literal("")]).default(""),
     interiorPhotoCount: z.number().int().min(0).max(3).default(0),
     referenceType: z.enum(["existing", "custom"]),
     artworkTitle: z.string().trim().max(160),
@@ -71,6 +78,17 @@ export const workshopSubmissionSchema = z
     trap: z.string().max(200).optional().default(""),
   })
   .superRefine((value, context) => {
+    if (value.goal === groupGoal) {
+      if (!value.groupSessionId) {
+        context.addIssue({ code: "custom", path: ["groupSessionId"], message: "Выберите дату и тему группы" });
+      }
+      return;
+    }
+    if (value.groupSessionId || value.participants === groupParticipants ||
+        [value.direction, value.genre, value.materials].includes(groupThemeValue)) {
+      context.addIssue({ code: "custom", path: ["goal"], message: "Проверьте поля заявки" });
+      return;
+    }
     if (value.goal === "Для интерьера" && value.interiorPhotoCount === 0) {
       context.addIssue({ code: "custom", path: ["interiorPhotoCount"], message: "Приложите фото интерьера для подбора цвета" });
     }

@@ -2,9 +2,9 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 
-export const getWorkshopDates = createServerFn({ method: "GET" }).handler(async () => {
+function publicClient() {
   const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  const client = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+  return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
     auth: { persistSession: false, autoRefreshToken: false },
     global: { fetch: (input, init) => {
       const headers = new Headers(init?.headers);
@@ -13,8 +13,42 @@ export const getWorkshopDates = createServerFn({ method: "GET" }).handler(async 
       return fetch(input, { ...init, headers });
     } },
   });
-  const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
+}
+
+function moscowToday() {
+  return new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
+}
+
+export const getWorkshopDates = createServerFn({ method: "GET" }).handler(async () => {
+  const client = publicClient();
+  const today = moscowToday();
   const { data, error } = await client.from("workshop_dates").select("date").eq("is_available", true).gte("date", today).order("date").limit(366);
   if (error) throw new Error("Не удалось получить свободные даты");
   return (data ?? []).map((row) => row.date);
 });
+
+export const getGroupSessions = createServerFn({ method: "GET" }).handler(async () => {
+  const client = publicClient();
+  const { data, error } = await client.from("group_sessions")
+    .select("id, session_date, theme, description, image_url, image_path, capacity, seats_taken")
+    .eq("is_published", true).gte("session_date", moscowToday()).order("session_date").order("id").limit(100);
+  if (error) throw new Error("Не удалось получить даты групп");
+  const rows = data ?? [];
+  const paths = rows.flatMap((row) => (row.image_path ? [row.image_path] : []));
+  const signed = new Map<string, string>();
+  if (paths.length) {
+    const result = await client.storage.from("workshop-themes").createSignedUrls(paths, 60 * 60 * 12);
+    for (const item of result.data ?? []) if (item.path && item.signedUrl) signed.set(item.path, item.signedUrl);
+  }
+  return rows.map((row) => ({
+    id: row.id,
+    date: row.session_date,
+    theme: row.theme,
+    description: row.description,
+    image: (row.image_path ? signed.get(row.image_path) : undefined) ?? row.image_url ?? null,
+    capacity: row.capacity,
+    seatsLeft: Math.max(0, row.capacity - row.seats_taken),
+  }));
+});
+
+export type GroupSession = Awaited<ReturnType<typeof getGroupSessions>>[number];

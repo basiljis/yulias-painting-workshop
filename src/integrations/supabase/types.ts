@@ -14,6 +14,46 @@ export type Database = {
   }
   public: {
     Tables: {
+      group_sessions: {
+        Row: {
+          capacity: number
+          created_at: string
+          description: string
+          id: string
+          image_path: string | null
+          image_url: string | null
+          is_published: boolean
+          seats_taken: number
+          session_date: string
+          theme: string
+        }
+        ComputedFields: never
+        Insert: {
+          capacity?: number
+          created_at?: string
+          description?: string
+          id?: string
+          image_path?: string | null
+          image_url?: string | null
+          is_published?: boolean
+          seats_taken?: number
+          session_date: string
+          theme: string
+        }
+        Update: {
+          capacity?: number
+          created_at?: string
+          description?: string
+          id?: string
+          image_path?: string | null
+          image_url?: string | null
+          is_published?: boolean
+          seats_taken?: number
+          session_date?: string
+          theme?: string
+        }
+        Relationships: []
+      }
       workshop_dates: {
         Row: {
           date: string
@@ -42,6 +82,7 @@ export type Database = {
           estimated_price_rub: number | null
           genre: string
           goal: string
+          group_session_id: string | null
           id: string
           interior_paths: string[]
           materials: string | null
@@ -63,6 +104,7 @@ export type Database = {
           estimated_price_rub?: number | null
           genre: string
           goal: string
+          group_session_id?: string | null
           id?: string
           interior_paths?: string[]
           materials?: string | null
@@ -83,6 +125,7 @@ export type Database = {
           estimated_price_rub?: number | null
           genre?: string
           goal?: string
+          group_session_id?: string | null
           id?: string
           interior_paths?: string[]
           materials?: string | null
@@ -92,7 +135,15 @@ export type Database = {
           reference_paths?: string[]
           reference_type?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "workshop_requests_group_session_id_fkey"
+            columns: ["group_session_id"]
+            isOneToOne: false
+            referencedRelation: "group_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { workshopSubmissionSchema } from "@/lib/workshop-schema";
+import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
 import { estimateWorkshopPrice } from "@/lib/workshop-pricing";
 
 const MAX_FILES = 3;
@@ -35,6 +35,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       participantCount: textValue(data, "participantCount"),
       materials: textValue(data, "materials"),
       bookingDate: textValue(data, "bookingDate"),
+      groupSessionId: textValue(data, "groupSessionId"),
       interiorPhotoCount: interior.length,
       referenceType: textValue(data, "referenceType"),
       artworkTitle: textValue(data, "artworkTitle"),
@@ -47,7 +48,10 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     return { submission: parsed.data, files: references as File[], interiorFiles: interior as File[] };
   })
   .handler(async ({ data }) => {
-    const { submission, files, interiorFiles } = data;
+    const { submission } = data;
+    const isGroup = submission.goal === groupGoal;
+    const files = isGroup ? [] : data.files;
+    const interiorFiles = isGroup ? [] : data.interiorFiles;
     const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount);
     const id = crypto.randomUUID();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -85,7 +89,8 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       participants: submission.participants,
       participant_count: submission.participantCount,
       materials: submission.materials,
-      booking_date: submission.bookingDate || null,
+      booking_date: isGroup ? null : submission.bookingDate || null,
+      group_session_id: isGroup ? submission.groupSessionId : null,
       estimated_price_rub: estimatedPrice,
       interior_paths: interiorPaths,
       reference_type: submission.referenceType,
@@ -101,12 +106,19 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       }
       return {
         ok: false as const,
-        message: submission.bookingDate ? "Эта дата уже занята или закрыта. Выберите другую дату в календаре и отправьте заявку снова." : "Не удалось сохранить заявку. Пожалуйста, попробуйте ещё раз.",
+        message: isGroup ? "В этой группе не осталось нужного числа мест или запись закрыта. Выберите другую дату и отправьте заявку снова."
+          : submission.bookingDate ? "Эта дата уже занята или закрыта. Выберите другую дату в календаре и отправьте заявку снова." : "Не удалось сохранить заявку. Пожалуйста, попробуйте ещё раз.",
       };
     }
 
     if (!submission.trap) {
       const { notifyOwner } = await import("@lovable.dev/email-js");
+      let groupText = "";
+      if (isGroup) {
+        const { data: session } = await supabaseAdmin.from("group_sessions")
+          .select("session_date, theme").eq("id", submission.groupSessionId).maybeSingle();
+        groupText = session ? `${session.theme}, ${session.session_date}` : submission.groupSessionId;
+      }
       const referenceText =
         submission.referenceType === "existing"
           ? `Картина Юлии: ${submission.artworkTitle}`
@@ -115,7 +127,15 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       await notifyOwner(
         {
           subject: "Новая заявка на мастер-класс",
-          text: [
+          text: (isGroup ? [
+            `Имя: ${submission.name}`,
+            `Контакт: ${submission.contact}`,
+            `Цель: ${submission.goal}`,
+            `Группа: ${groupText}`,
+            `Количество мест: ${submission.participantCount}`,
+            `Комментарий: ${submission.comment || "—"}`,
+            `ID заявки: ${id}`,
+          ] : [
             `Имя: ${submission.name}`,
             `Контакт: ${submission.contact}`,
             `Цель: ${submission.goal}`,
@@ -130,7 +150,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
             referenceText,
             `Комментарий: ${submission.comment || "—"}`,
             `ID заявки: ${id}`,
-          ].join("\n"),
+          ]).join("\n"),
           ...(isEmail ? { replyTo: submission.contact } : {}),
         },
         {
