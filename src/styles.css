@@ -576,7 +576,7 @@
     margin-top: 3rem;
   }
 
-  .possibility-card a {
+  .possibility-card > a:not(.card-link) {
     display: block;
     text-decoration: none;
   }
@@ -1852,9 +1852,8 @@
     font-size: 0.57rem;
   }
 
-  .step-tab span {
-    display: none;
-  }
+  .step-tab > span:not(.sr-only) { display: none; }
+  .step-tab[data-completed="true"] > span:not(.sr-only) { display: inline-flex; }
 
   .goal-grid,
   .direction-grid,
@@ -1971,3 +1970,30 @@
   opacity: 1;
   animation: none;
 }
+
+/* Scenario details and group booking share the workshop's gallery palette. */
+.card-pricing { margin-top: 1rem; color: var(--color-primary); }
+.card-pricing p { margin: 0; font-size: 0.85rem; font-weight: 600; }
+.card-pricing span { display: block; margin-top: 0.4rem; color: var(--color-muted-foreground); font-size: 0.75rem; }
+.scenario-details { margin-top: 1rem; }
+.scenario-details-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 1rem; padding: 0.75rem 0; border: 0; border-block: 1px solid var(--color-border); background: transparent; color: var(--color-primary); text-align: left; font-size: 0.8rem; cursor: pointer; }
+.scenario-details-trigger svg { width: 1rem; height: 1rem; transition: transform 180ms ease; }
+.scenario-details-trigger[data-state="open"] svg { transform: rotate(45deg); }
+.scenario-details-trigger:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.step-navigation[data-group="true"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.group-session-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; }
+.group-session-card { min-width: 0; padding: 0; border: 2px solid var(--color-border); background: var(--color-background); color: var(--color-foreground); text-align: left; cursor: pointer; }
+.group-session-card[data-selected="true"] { border-color: var(--color-primary); }
+.group-session-card:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+.group-session-card:disabled { opacity: 0.5; cursor: not-allowed; }
+.group-session-image { display: block; position: relative; aspect-ratio: 1.25; overflow: hidden; background: var(--color-secondary); }
+.group-session-image img { width: 100%; height: 100%; object-fit: cover; }
+.group-session-card[data-selected="true"] .artwork-check { opacity: 1; transform: scale(1); }
+.group-session-body { display: grid; gap: 0.75rem; padding: 1rem; }
+.group-session-date, .group-session-seats { color: var(--color-primary); font-size: 0.75rem; line-height: 1.5; }
+.group-session-body strong { font-family: var(--font-display); font-size: 1.8rem; font-weight: 400; line-height: 1.1; }
+.group-session-text { color: var(--color-muted-foreground); font-size: 0.8rem; line-height: 1.7; }
+@media (max-width: 600px) { .group-session-grid { grid-template-columns: 1fr; } }
+
+.field-group.form-section[data-field="seats"] { flex-direction: column; align-items: stretch; gap: 0.6rem; }
+.group-booking-price { margin: 1rem 0; color: var(--color-primary); font-size: 1rem; font-weight: 600; }

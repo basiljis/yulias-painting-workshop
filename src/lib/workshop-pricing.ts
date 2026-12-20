@@ -3,10 +3,9 @@ import { groupGoal, workshopGoals } from "@/lib/workshop-schema";
 
 const priceInput = z.object({ goal: z.enum(workshopGoals), participantCount: z.number().int().min(1).max(5) });
 
-/** Предварительная стоимость; для записи в группу цены нет — её сообщает Юлия. */
+/** Единый предварительный тариф для персональных и групповых мастер-классов. */
 export function estimateWorkshopPrice(goal: string, participantCount: number) {
   const input = priceInput.parse({ goal, participantCount });
-  if (input.goal === groupGoal) return null;
   return 35000 * input.participantCount;
 }
 
@@ -15,7 +14,7 @@ export function formatWorkshopPrice(amount: number) {
 }
 
 export function workshopCardPrice(goal: string) {
-  return goal === groupGoal ? "Стоимость сообщит Юлия" : "От 35 000 ₽ за участника";
+  return "От 35 000 ₽ за участника";
 }
 
 export function workshopCardCapacity(goal: string) {

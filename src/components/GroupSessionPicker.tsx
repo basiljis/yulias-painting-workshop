@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { format } from "date-fns";
 import { ru } from "date-fns/locale";
+import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { groupGoal } from "@/lib/workshop-schema";
 import { Check } from "lucide-react";
 import { getGroupSessions, type GroupSession } from "@/lib/workshop-dates.functions";
 
@@ -51,5 +53,7 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats }: {
         onChange={(event) => onSeats(Number(event.target.value))} />
       <small>В этой группе свободно мест: {selected.seatsLeft}.</small>
     </label> : null}
+    {selected && Number.isInteger(seats) && seats >= 1 && seats <= 5 ?
+      <p className="group-booking-price" role="status">От {formatWorkshopPrice(estimateWorkshopPrice(groupGoal, seats))} · {seats} чел.</p> : null}
   </>;
 }

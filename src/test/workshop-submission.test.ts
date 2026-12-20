@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  groupGoal, groupParticipants, groupThemeValue,
   workshopGoals,
   workshopParticipants,
   workshopSubmissionSchema,
@@ -24,7 +25,7 @@ const validSubmission = {
 };
 
 describe("Заявка на мастер-класс", () => {
-  it.each(workshopGoals)("принимает цель «%s»", (goal) => {
+  it.each(workshopGoals.filter((goal) => goal !== groupGoal))("принимает цель «%s»", (goal) => {
     const result = workshopSubmissionSchema.safeParse({ ...validSubmission, goal });
     expect(result.success).toBe(true);
   });
@@ -73,5 +74,42 @@ describe("Заявка на мастер-класс", () => {
   });
   it("отклоняет несуществующую дату записи", () => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, bookingDate: "2026-02-30" }).success).toBe(false);
+  });
+});
+
+
+const groupSubmission = {
+  ...validSubmission,
+  goal: groupGoal,
+  participants: groupParticipants,
+  direction: groupThemeValue,
+  genre: groupThemeValue,
+  materials: groupThemeValue,
+  groupSessionId: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+  bookingDate: "",
+  referenceType: "custom",
+  artworkTitle: "",
+  interiorPhotoCount: 0,
+};
+
+describe("Групповая запись", () => {
+  it("принимает запись на заданную тему без собственных референсов", () => {
+    expect(workshopSubmissionSchema.safeParse(groupSubmission).success).toBe(true);
+  });
+  it("требует выбрать конкретную группу", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, groupSessionId: "" }).success).toBe(false);
+  });
+  it("не допускает больше пяти мест", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, participantCount: 6 }).success).toBe(false);
+  });
+  it("не допускает ноль мест", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, participantCount: 0 }).success).toBe(false);
+  });
+  it("программа задана группой, а не индивидуальным сценарием", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, participants: "Индивидуально" }).success).toBe(false);
+  });
+  it("не смешивает календарь персонального сеанса с групповой записью", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, bookingDate: "2027-01-23" }).success).toBe(false);
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, groupSessionId: groupSubmission.groupSessionId }).success).toBe(false);
   });
 });

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { GroupSessionPicker, formatGroupDate } from "@/components/GroupSessionPicker";
+import type { GroupSession } from "@/lib/workshop-dates.functions";
 import { WorkshopDatePicker } from "@/components/WorkshopDatePicker";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -19,6 +21,7 @@ import flowerWorld from "@/assets/flower-world.webp";
 import pinkRain from "@/assets/pink-rain.webp";
 import redSquare from "@/assets/red-square.webp";
 import {
+  groupGoal, groupParticipants, groupThemeValue,
   workshopDirections,
   workshopGenres,
   workshopGoals,
@@ -29,7 +32,7 @@ import {
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
 import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
 import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
-import { showGroupFields, workshopSteps as steps } from "@/lib/workshop-flow";
+import { showGroupFields, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
 
 const artworks = [
   {
@@ -74,6 +77,7 @@ type WorkshopFormState = {
   participantCount: number;
   materials: string;
   bookingDate: string;
+  groupSessionId: string;
   referenceType: "existing" | "custom";
   artworkTitle: string;
   comment: string;
@@ -91,6 +95,7 @@ const initialState: WorkshopFormState = {
   participantCount: 1,
   materials: "",
   bookingDate: "",
+  groupSessionId: "",
   referenceType: "existing",
   artworkTitle: "",
   comment: "",
@@ -102,6 +107,25 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
   const [form, setForm] = useState<WorkshopFormState>(initialState);
   const [step, setStep] = useState(1);
   const [completed, setCompleted] = useState<number[]>([]);
+  const [selectedGroup, setSelectedGroup] = useState<GroupSession | null>(null);
+  const isGroup = form.goal === groupGoal;
+  const stepIds = workshopStepIds(form.goal);
+  const displayStep = stepIds.indexOf(step) + 1;
+  const stepCount = stepIds.length;
+
+  function selectGoal(goal: string) {
+    setForm((current) => {
+      if (goal === groupGoal) return { ...current, goal, participants: groupParticipants,
+        participantCount: 1, direction: groupThemeValue, genre: groupThemeValue,
+        materials: groupThemeValue, bookingDate: "", groupSessionId: "", referenceType: "custom", artworkTitle: "" };
+      if (current.goal === groupGoal) return { ...initialState, goal, name: current.name,
+        contact: current.contact, comment: current.comment, consent: current.consent, trap: current.trap };
+      return { ...current, goal };
+    });
+    setSelectedGroup(null);
+    setError("");
+    setCompleted([]);
+  }
   const queryClient = useQueryClient();
   const [files, setFiles] = useState<File[]>([]);
   const [interiorFiles, setInteriorFiles] = useState<File[]>([]);
@@ -121,10 +145,10 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
 
   useEffect(() => {
     if (!selection) return;
-    setForm((current) => ({ ...current, goal: selection.goal }));
+    selectGoal(selection.goal);
     setSubmitted(false);
     setCompleted([1]);
-    setStep(2);
+    setStep(selection.goal === groupGoal ? 4 : 2);
     setError("");
     shouldScroll.current = true;
   }, [selection]);
@@ -139,7 +163,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
   useEffect(() => { if (step > 1) scrollTo(".step-navigation"); }, [step]);
 
   const selectedArtwork =
-    form.referenceType === "existing"
+    !isGroup && form.referenceType === "existing"
       ? artworks.find((artwork) => artwork.title === form.artworkTitle)
       : undefined;
 
@@ -169,6 +193,12 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
         return "Выберите картину Юлии или перейдите к своим референсам";
       }
     }
+    if (step === 4 && isGroup) {
+      if (!selectedGroup || !form.groupSessionId) return "Выберите дату и тему группы";
+      if (!Number.isInteger(form.participantCount) || form.participantCount < 1 || form.participantCount > selectedGroup.seatsLeft) {
+        return "Укажите число мест в пределах доступных в выбранной группе";
+      }
+    }
     return "";
   }
 
@@ -180,7 +210,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
     }
     setError("");
     setCompleted((current) => [...new Set([...current, step])]);
-    setStep((current) => Math.min(5, current + 1));
+    setStep(stepIds[stepIds.indexOf(step) + 1] ?? 5);
   }
 
   function handleFiles(event: ChangeEvent<HTMLInputElement>, interior = false) {
@@ -213,24 +243,27 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
     setError("");
     const payload = new FormData();
     Object.entries(form).forEach(([key, value]) => payload.append(key, String(value)));
-    files.forEach((file) => payload.append("references", file));
+    if (!isGroup) files.forEach((file) => payload.append("references", file));
     if (form.goal === "Для интерьера") interiorFiles.forEach((file) => payload.append("interior", file));
 
     try {
       const result = await submissionMutation.mutateAsync({ data: payload });
       if (!result.ok) {
         setError(result.message);
-        if (form.bookingDate) {
-          update("bookingDate", "");
+        if (isGroup || form.bookingDate) {
+          if (isGroup) {
+            update("groupSessionId", "");
+            setSelectedGroup(null);
+          } else update("bookingDate", "");
           setStep(4);
           setCompleted((current) => current.filter((number) => number < 4));
-          await queryClient.invalidateQueries({ queryKey: ["workshop-dates"] });
+          await queryClient.invalidateQueries({ queryKey: [isGroup ? "group-sessions" : "workshop-dates"] });
           setError(result.message);
         }
         return;
       }
       setSubmitted(true);
-      await queryClient.invalidateQueries({ queryKey: ["workshop-dates"] });
+      await queryClient.invalidateQueries({ queryKey: [isGroup ? "group-sessions" : "workshop-dates"] });
     } catch (error) {
       setError(error instanceof Error ? error.message : "Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.");
     } finally {
@@ -240,6 +273,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
 
   function resetForm() {
     setForm(initialState);
+    setSelectedGroup(null);
     setFiles([]);
     setInteriorFiles([]);
     setFileInputKey((current) => current + 1);
@@ -261,6 +295,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
           Мы получили пожелания к мастер-классу и свяжемся с вами по указанному контакту,
           чтобы обсудить детали.
         </p>
+        {isGroup && selectedGroup ? <p>Группа «{selectedGroup.theme}» · {formatGroupDate(selectedGroup.date)} · Мест в заявке: {form.participantCount}</p> : null}
         {selectedArtwork ? (
           <div className="success-artwork">
             <img src={selectedArtwork.image} alt={selectedArtwork.title} />
@@ -281,9 +316,9 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
   return (
     <div className="request-layout">
       <form ref={formRef} className="request-form" onSubmit={handleSubmit} noValidate>
-        <div className="step-navigation" aria-label="Этапы заявки">
-          {steps.map((label, index) => {
-            const number = index + 1;
+        <div className="step-navigation" data-group={isGroup} aria-label="Этапы заявки">
+          {stepIds.map((number, index) => {
+            const label = workshopStepLabel(form.goal, number);
             return (
               <button
                 key={label}
@@ -300,7 +335,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
                 }}
                 aria-current={step === number ? "step" : undefined}
               >
-                <span>{completed.includes(number) ? <Check aria-hidden="true" /> : `0${number}`}</span>
+                <span>{completed.includes(number) ? <Check aria-hidden="true" /> : `0${index + 1}`}</span>
                 {label}
                 {completed.includes(number) ? <span className="sr-only"> — выполнено</span> : null}
               </button>
@@ -312,7 +347,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
           {step === 1 ? (
             <>
               <div className="step-heading">
-                <p className="section-kicker">Шаг 01 / 05</p>
+                <p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
                 <h3>Для чего будет ваша картина?</h3>
                 <p>Так художник поймёт настроение и задачу будущего занятия.</p>
               </div>
@@ -324,7 +359,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
                     className="choice-card"
                     data-selected={form.goal === goal}
                     aria-pressed={form.goal === goal}
-                    onClick={() => update("goal", goal)}
+                    onClick={() => selectGoal(goal)}
                   >
                     <span className="choice-indicator">{form.goal === goal ? <Check /> : null}</span>
                     {goal}
@@ -337,7 +372,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
 
           {step === 2 ? (
             <>
-              <div className="step-heading"><p className="section-kicker">Шаг 02 / 05</p><h3>Ваше участие</h3><p>{form.participants === "Индивидуально" ? "Персональная работа с Юлией. Стоимость — от 35 000 ₽." : "Выберите формат участия."}</p></div>
+              <div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p><h3>Ваше участие</h3><p>{form.participants === "Индивидуально" ? "Персональная работа с Юлией. Стоимость — от 35 000 ₽." : "Выберите формат участия."}</p></div>
               <fieldset className="form-section" data-field="participants">
                 <legend>Кто будет рисовать?</legend>
                 <div className="choice-grid participant-grid">
@@ -373,7 +408,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
           {step === 3 ? (
             <>
               <div className="step-heading">
-                <p className="section-kicker">Шаг 03 / 05</p>
+                <p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
                 <h3>Какой образ хочется создать?</h3>
                 <p>Не обязательно знать точные термины — Юлия поможет с выбором.</p>
               </div>
@@ -521,16 +556,28 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
           ) : null}
 
           {step === 4 ? (
-            <><div className="step-heading"><p className="section-kicker">Шаг 04 / 05</p><h3>Когда встретимся?</h3></div>
-              <WorkshopDatePicker value={form.bookingDate} onChange={(date) => update("bookingDate", date)} />
-              <p className="upload-hint">Можно продолжить без даты и согласовать встречу с Юлией.</p>
+            <><div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
+              <h3>{isGroup ? "Выберите тему и дату" : "Когда встретимся?"}</h3>
+              {isGroup ? <p>Группа из пяти человек рисует на заданную тему. Выберите занятие и число мест — от 35 000 ₽ за участника.</p> : null}
+            </div>
+              {isGroup ? <GroupSessionPicker value={form.groupSessionId} seats={form.participantCount}
+                onSelect={(session) => {
+                  setSelectedGroup(session);
+                  setForm((current) => ({ ...current, groupSessionId: session.id,
+                    participantCount: Math.max(1, Math.min(current.participantCount, session.seatsLeft)) }));
+                  setCompleted((current) => current.filter((number) => number < 4));
+                  setError("");
+                }} onSeats={(seats) => update("participantCount", seats)} /> : <>
+                <WorkshopDatePicker value={form.bookingDate} onChange={(date) => update("bookingDate", date)} />
+                <p className="upload-hint">Можно продолжить без даты и согласовать встречу с Юлией.</p>
+              </>}
             </>
           ) : null}
 
           {step === 5 ? (
             <>
               <div className="step-heading">
-                <p className="section-kicker">Шаг 05 / 05</p>
+                <p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
                 <h3>Осталось познакомиться</h3>
                 <p>Оставьте контакт — мы обсудим идею, материалы и организацию встречи.</p>
               </div>
@@ -601,7 +648,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
               type="button"
               className="back-action"
               onClick={() => {
-                setStep((current) => current - 1);
+                setStep(stepIds[stepIds.indexOf(step) - 1] ?? 1);
                 setError("");
               }}
             >
@@ -613,12 +660,12 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
           )}
 
           {step < 5 ? (
-            <button type="button" className="primary-action" onClick={goNext}>
+            <button key="continue" type="button" className="primary-action" onClick={(event) => { event.preventDefault(); goNext(); }}>
               Продолжить
               <ArrowRight aria-hidden="true" />
             </button>
           ) : (
-            <button type="submit" className="primary-action" disabled={submitting}>
+            <button key="submit" type="submit" className="primary-action" disabled={submitting}>
               {submitting ? "Отправляем…" : "Отправить заявку"}
               {submitting ? null : <Send aria-hidden="true" />}
             </button>
@@ -628,6 +675,18 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
 
       <aside className="request-summary">
         <p className="section-kicker">Ваш замысел</p>
+        {isGroup ? <>
+          <div className="summary-preview" data-empty={!selectedGroup?.image}>
+            {selectedGroup?.image ? <img src={selectedGroup.image} alt={`Пример картины: ${selectedGroup.theme}`} /> : <span>Здесь появится пример картины выбранной группы</span>}
+          </div>
+          <dl>
+            <div><dt>Формат</dt><dd>Группа из 5 человек</dd></div>
+            <div><dt>Тема</dt><dd>{selectedGroup?.theme ?? "Пока не выбрана"}</dd></div>
+            <div><dt>Дата</dt><dd>{selectedGroup ? formatGroupDate(selectedGroup.date) : "Пока не выбрана"}</dd></div>
+            <div><dt>Мест в заявке</dt><dd>{form.participantCount}</dd></div>
+          </dl>
+          <p className="summary-note">Тема, программа и материалы подготовлены заранее для всей группы.</p>
+        </> : <>
         <div className="summary-preview" data-empty={!selectedArtwork}>
           {selectedArtwork ? (
             <img src={selectedArtwork.image} alt={selectedArtwork.title} />
@@ -667,12 +726,13 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
           <div><dt>Материалы</dt><dd>{form.materials || "Пока не выбраны"}</dd></div>
           {form.goal === "Для интерьера" ? <div><dt>Интерьер</dt><dd>{interiorFiles.length ? `Фото: ${interiorFiles.length}` : "Нужно приложить фото"}</dd></div> : null}
         </dl>
-        <p className="summary-price" role="status">{form.goal && Number.isInteger(form.participantCount) && form.participantCount >= 1 && form.participantCount <= 5
-          ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount))}` : "От 35 000 ₽"}</p>
         <p className="summary-note">За два сеанса по 2,5 часа. Материалы включены. Итоговую стоимость и размер холста согласуем до встречи.</p>
         <p className="summary-note">
           Это не шаблонное занятие: программа строится вокруг вашего замысла и опыта.
         </p>
+        </>}
+        <p className="summary-price" role="status">{form.goal && Number.isInteger(form.participantCount) && form.participantCount >= 1 && form.participantCount <= 5
+          ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount))}` : "От 35 000 ₽"}</p>
       </aside>
     </div>
   );

@@ -82,6 +82,11 @@ export const workshopSubmissionSchema = z
       if (!value.groupSessionId) {
         context.addIssue({ code: "custom", path: ["groupSessionId"], message: "Выберите дату и тему группы" });
       }
+      if (value.participants !== groupParticipants || value.direction !== groupThemeValue ||
+          value.genre !== groupThemeValue || value.materials !== groupThemeValue ||
+          value.bookingDate !== "" || value.referenceType !== "custom") {
+        context.addIssue({ code: "custom", path: ["goal"], message: "Программа и материалы определяются темой группы" });
+      }
       return;
     }
     if (value.groupSessionId || value.participants === groupParticipants ||

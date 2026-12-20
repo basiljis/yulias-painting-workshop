@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { workshopCardCapacity, workshopCardPrice } from "@/lib/workshop-pricing";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 
@@ -38,7 +40,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const scenarioImages = [anniversaryBouquet, reflection, autumnPark, flowerWorld, eveningCalm, redSquare];
+const scenarioImages = [anniversaryBouquet, reflection, autumnPark, flowerWorld, eveningCalm, redSquare, anniversaryBouquet];
 const possibilities = workshopScenarios.map((scenario, index) => ({
   ...scenario, number: String(index + 1).padStart(2, "0"), image: scenarioImages[index],
 }));
@@ -157,21 +159,31 @@ function Index() {
 
           <div className="possibility-grid">
             {possibilities.map((item) => (
-              <article key={item.number} className="possibility-card">
+              <article key={item.number} className="possibility-card" aria-labelledby={`scenario-${item.number}`}>
                 <a href="#request" aria-label={`${item.title} — перейти к заявке`}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
                   <div className="possibility-image">
                     <img src={item.image} alt="" loading="lazy" />
                     <span>{item.number}</span>
                   </div>
-                  <p className="card-note">{item.note}</p>
-                  <p className="card-note">От 35 000 ₽ за участника</p>
-                  <h3>{item.title}</h3>
-                  <p className="card-description">{item.text}</p>
-                  <span className="card-link">
-                    Выбрать этот сценарий
-                    <ArrowUpRight aria-hidden="true" />
-                  </span>
+                </a>
+                <p className="card-note">{item.note}</p>
+                <h3 id={`scenario-${item.number}`}>{item.title}</h3>
+                <p className="card-description">{item.hint}</p>
+                <div className="card-pricing">
+                  <p>{workshopCardPrice(item.title)}</p>
+                  <span>{workshopCardCapacity(item.title)}</span>
+                </div>
+                <Collapsible className="scenario-details">
+                  <CollapsibleTrigger className="scenario-details-trigger">
+                    Подробнее <Plus aria-hidden="true" />
+                  </CollapsibleTrigger>
+                  <CollapsibleContent><p className="card-description">{item.text}</p></CollapsibleContent>
+                </Collapsible>
+                <a href="#request" className="card-link" aria-label={`${item.title} — выбрать этот сценарий`}
+                    onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
+                  {item.title === "Записаться в группу" ? "Записаться в группу" : "Выбрать этот сценарий"}
+                  <ArrowUpRight aria-hidden="true" />
                 </a>
               </article>
             ))}

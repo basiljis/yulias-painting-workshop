@@ -30,3 +30,5 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - Public masterclass enquiries are validated in a TanStack server function and written through the server-side privileged client; uploaded references stay in private storage because visitors must never read other people's submissions.
+
+- Group session availability is managed in Lovable Cloud `group_sessions`; reserve and release its five seats transactionally via request triggers to prevent overbooking.

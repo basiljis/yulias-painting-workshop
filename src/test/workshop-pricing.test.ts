@@ -13,3 +13,6 @@ describe("Стоимость мастер-класса", () => {
     expect(() => estimateWorkshopPrice("Для интерьера", 6)).toThrow();
   });
 });
+it.each([[1, 35000], [2, 70000], [5, 175000]])("%i мест в группе стоят %i ₽", (count, price) => {
+  expect(estimateWorkshopPrice("Записаться в группу", count ?? 1)).toBe(price);
+});
