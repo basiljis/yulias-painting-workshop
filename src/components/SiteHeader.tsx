@@ -3,11 +3,9 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 import logo from "@/assets/prosetskaya-logo.png";
-import { useAuthUser } from "@/hooks/use-auth";
 
 const navigation = [
   { label: "О мастер-классе", hash: "workshop-details" },
-  { label: "Ваша картина", hash: "request" },
   { label: "О художнице", hash: "artist" },
   { label: "Вопросы", hash: "questions" },
 ];
@@ -18,8 +16,7 @@ export function SiteHeader() {
   const [activeSection, setActiveSection] = useState("");
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const locationHash = useRouterState({ select: (state) => state.location.hash });
-  const user = useAuthUser();
-  const account = user ? { to: "/account" as const, label: "Кабинет" } : { to: "/auth" as const, label: "Войти" };
+  const account = { to: "/auth" as const, label: "Войти" };
   const accountActive = pathname === account.to;
 
   useEffect(() => {
@@ -83,7 +80,8 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          <Link to={account.to} className={accountActive ? "nav-link nav-link-active" : "nav-link"}
+          <Link to="/contacts" className={pathname === "/contacts" ? "nav-link nav-link-active" : "nav-link"}>Контакты</Link>
+          <Link to={account.to} className="primary-action header-signin"
             aria-current={accountActive ? "page" : undefined}>{account.label}</Link>
         </nav>
 
@@ -108,9 +106,11 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
-          <Link to={account.to} onClick={() => setOpen(false)} className={accountActive ? "nav-link-active" : undefined}
+          <Link to="/contacts" onClick={() => setOpen(false)} className={pathname === "/contacts" ? "nav-link-active" : undefined}>
+            <span>04</span>Контакты
+          </Link>
+          <Link to={account.to} onClick={() => setOpen(false)} className="primary-action header-signin"
             aria-current={accountActive ? "page" : undefined}>
-            <span>05</span>
             {account.label}
           </Link>
           <Link to="/" hash="request" onClick={() => { setScrollTarget("request"); setOpen(false); }} className="primary-action">

@@ -1,4 +1,5 @@
 import { formatEmailDate, formatRub, renderEmail } from "@/lib/email-templates";
+import { defaultSiteOrigin } from "@/lib/site-url";
 import type { PaymentPlan } from "@/lib/payment-plan";
 
 type Mail = { subject: string; html: string; text: string };
@@ -58,7 +59,7 @@ export function requestReceivedEmail(request: RequestFacts, plan: PaymentPlan | 
     ],
     rows: requestRows(request),
     ...payButton(siteUrl, request.id, plan),
-    note: `Отправляя заявку, вы приняли правила посещения: ${siteUrl}/rules. Внесённая предоплата при отмене не возвращается.`,
+    note: `Отправляя заявку, вы приняли правила посещения: ${defaultSiteOrigin}/rules. Внесённая предоплата при отмене не возвращается.`,
     siteUrl,
   });
 }

@@ -37,6 +37,18 @@ describe("Письма мастерской", () => {
     expect(resolveSiteOrigin(null, "https://prosetskaya.pro")).toBe("https://prosetskaya.pro");
   });
 
+  it("ссылки на документы всегда ведут на prosetskaya.pro, даже из предпросмотра", () => {
+    const preview = "https://yulias-painting-workshop.lovable.app";
+    const message = requestReceivedEmail(request, plan("new", 0), preview);
+    expect(defaultSiteOrigin).toBe("https://prosetskaya.pro");
+    for (const path of ["rules", "privacy", "payment"]) {
+      expect(message.html).toContain(`${site}/${path}`);
+      expect(message.text).toContain(`${site}/${path}`);
+      expect(message.html).not.toContain(`${preview}/${path}`);
+      expect(message.text).not.toContain(`${preview}/${path}`);
+    }
+  });
+
   it("письмо о новом пароле содержит ссылку на страницу нового пароля", () => {
     const link = `${site}/reset-password?token_hash=abc&type=recovery`;
     const message = passwordResetEmail(link, site);

@@ -1,5 +1,5 @@
 /** Адрес сайта для ссылок в письмах, когда адрес запроса неизвестен или ему нельзя доверять. */
-export const defaultSiteOrigin = "https://yulias-painting-workshop.lovable.app";
+export const defaultSiteOrigin = "https://prosetskaya.pro";
 
 const projectId = "67b7ac51-0691-4702-aa04-9c870bad1b24";
 const ownHosts = new Set(["prosetskaya.pro", "yulias-painting-workshop.lovable.app"]);

@@ -1,3 +1,5 @@
+import { defaultSiteOrigin } from "@/lib/site-url";
+
 /**
  * Единое оформление писем мастерской. Цвета повторяют палитру сайта (src/styles.css);
  * почтовые программы не понимают переменные и oklch, поэтому здесь они записаны в hex.
@@ -92,6 +94,7 @@ ${paragraphs}${table}${button}${note}
 </td></tr>
 <tr><td align="center" style="padding:22px 12px 0;font-family:${sans};font-size:12px;line-height:1.7;color:${colors.muted};">
 Живопись и мастер-классы с художником Юлией Просецкой<br>
+<a href="${defaultSiteOrigin}/rules" style="color:${colors.muted};">Правила посещения</a> &nbsp;·&nbsp; <a href="${defaultSiteOrigin}/privacy" style="color:${colors.muted};">Политика конфиденциальности</a> &nbsp;·&nbsp; <a href="${defaultSiteOrigin}/payment" style="color:${colors.muted};">Оплата и возврат</a><br>
 <a href="${escapeHtml(content.siteUrl)}" style="color:${colors.muted};">${escapeHtml(siteHost)}</a> &nbsp;·&nbsp; <a href="mailto:info@prosetskaya.ru" style="color:${colors.muted};">info@prosetskaya.ru</a>
 </td></tr>
 </table>
@@ -108,6 +111,9 @@ ${paragraphs}${table}${button}${note}
     ...(content.button ? ["", `${content.button.label}: ${content.button.url}`] : []),
     ...(content.note ? ["", content.note] : []),
     "",
+    `Правила посещения: ${defaultSiteOrigin}/rules`,
+    `Политика конфиденциальности: ${defaultSiteOrigin}/privacy`,
+    `Оплата и возврат: ${defaultSiteOrigin}/payment`,
     `${emailBrandName} — ${siteHost}`,
   ].join("\n");
 

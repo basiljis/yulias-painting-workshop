@@ -97,21 +97,29 @@ function Index() {
     const button = bookingRef.current;
     if (!footer || !request || !button) return;
     const visibleSections = new Set<Element>();
+    const updateVisibility = () => {
+      const hidden = window.scrollY <= 100 || visibleSections.size > 0;
+      button.toggleAttribute("data-hidden", hidden);
+      button.toggleAttribute("inert", hidden);
+    };
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) visibleSections.add(entry.target);
           else visibleSections.delete(entry.target);
         }
-        const hidden = visibleSections.size > 0;
-        button.toggleAttribute("data-hidden", hidden);
-        button.toggleAttribute("inert", hidden);
+        updateVisibility();
       },
       { threshold: 0 },
     );
     observer.observe(footer);
     observer.observe(request);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", updateVisibility);
+    };
   }, []);
 
   return (
@@ -151,7 +159,7 @@ function Index() {
               </p>
               <div className="hero-actions">
                 <a href="#request" className="primary-action">
-                  Придумать мастер-класс
+                  Записаться на мастер-класс
                   <ArrowRight aria-hidden="true" />
                 </a>
                 <a href="#workshop-details" className="outline-action">
@@ -430,8 +438,8 @@ function Index() {
         </section>
       </main>
 
-      <a ref={bookingRef} href="#request" className="primary-action floating-workshop-booking">
-        Записаться на мастер класс
+      <a ref={bookingRef} href="#request" className="primary-action floating-workshop-booking" data-hidden="" inert>
+        Записаться на мастер-класс
         <ArrowRight aria-hidden="true" />
       </a>
 

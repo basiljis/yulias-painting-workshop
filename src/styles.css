@@ -1349,13 +1349,14 @@
   }
 
   .artist-section {
+    padding-top: clamp(2.5rem, 4vw, 4rem);
     border-top: 1px solid var(--color-border);
   }
 
   .artist-grid {
     display: grid;
     grid-template-columns: minmax(0, 0.9fr) minmax(24rem, 1.1fr);
-    align-items: center;
+    align-items: start;
     gap: clamp(3rem, 8vw, 9rem);
   }
 
@@ -2449,3 +2450,6 @@
 .payment-hint { margin-top: 1rem !important; color: var(--color-muted-foreground); font-size: 0.82rem; }
 .payment-problem { margin-top: 1rem !important; color: var(--color-destructive); }
 .request-success .primary-action { margin-bottom: 1rem; }
+
+.header-signin { padding: 0.85rem 1.35rem; }
+@media (max-width: 767px) { .artist-section { padding-top: 2rem; } }
