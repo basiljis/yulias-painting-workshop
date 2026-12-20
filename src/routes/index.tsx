@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { workshopScenarios, type WorkshopGoal } from "@/lib/workshop-scenarios";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { workshopCardCapacity, workshopCardPrice } from "@/lib/workshop-pricing";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { formatWorkshopPrice, workshopCardCapacity, workshopCardPrice } from "@/lib/workshop-pricing";
 import { createFileRoute } from "@tanstack/react-router";
+import { getWorkshopSettings } from "@/lib/workshop-dates.functions";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 
 import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
@@ -12,10 +13,12 @@ import eveningCalm from "@/assets/evening-calm.webp";
 import redSquare from "@/assets/red-square.webp";
 import reflection from "@/assets/reflection.jpg";
 import portrait from "@/assets/yulia-prosetskaya.jpg";
+import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WorkshopForm } from "@/components/WorkshopForm";
 
 export const Route = createFileRoute("/")({
+  loader: () => getWorkshopSettings(),
   head: () => ({
     meta: [
       { title: "Мастерская Юлии Просецкой — ваша картина с художником" },
@@ -69,6 +72,9 @@ const questions = [
 ];
 
 function Index() {
+  const { pricePerPerson } = Route.useLoaderData();
+  const [detail, setDetail] = useState<(typeof possibilities)[number] | null>(null);
+  const choosing = useRef(false);
   const [selection, setSelection] = useState<{ goal: WorkshopGoal; version: number }>();
   return (
     <div id="top" className="workshop-page min-h-screen overflow-clip bg-background text-foreground">
@@ -149,7 +155,7 @@ function Index() {
           <div className="section-heading-row">
             <div>
               <p className="section-kicker">02 / Возможности</p>
-              <h2>У каждой картины — своя причина.</h2>
+              <h2>У каждой картины —<br />своя причина.</h2>
             </div>
             <p>
               Не обязательно становиться художником, чтобы пройти этот путь. Достаточно
@@ -171,15 +177,13 @@ function Index() {
                 <h3 id={`scenario-${item.number}`}>{item.title}</h3>
                 <p className="card-description">{item.hint}</p>
                 <div className="card-pricing">
-                  <p>{workshopCardPrice(item.title)}</p>
+                  <p>{workshopCardPrice(pricePerPerson)}</p>
                   <span>{workshopCardCapacity(item.title)}</span>
                 </div>
-                <Collapsible className="scenario-details">
-                  <CollapsibleTrigger className="scenario-details-trigger">
-                    Подробнее <Plus aria-hidden="true" />
-                  </CollapsibleTrigger>
-                  <CollapsibleContent><p className="card-description">{item.text}</p></CollapsibleContent>
-                </Collapsible>
+                <button type="button" className="scenario-details-trigger" aria-haspopup="dialog"
+                    aria-label={`${item.title} — подробнее`} onClick={() => setDetail(item)}>
+                  Подробнее <Plus aria-hidden="true" />
+                </button>
                 <a href="#request" className="card-link" aria-label={`${item.title} — выбрать этот сценарий`}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
                   {item.title === "Записаться в группу" ? "Записаться в группу" : "Выбрать этот сценарий"}
@@ -188,6 +192,52 @@ function Index() {
               </article>
             ))}
           </div>
+
+          <Dialog open={detail !== null} onOpenChange={(open) => { if (!open) setDetail(null); }}>
+            {detail ? (
+              <DialogContent className="scenario-dialog"
+                onCloseAutoFocus={(event) => { if (choosing.current) { event.preventDefault(); choosing.current = false; } }}>
+                <div className="scenario-dialog-image"><img src={detail.image} alt="" /></div>
+                <div className="scenario-dialog-body">
+                  <p className="card-note">{detail.note}</p>
+                  <DialogTitle className="scenario-dialog-title">{detail.title}</DialogTitle>
+                  <DialogDescription className="scenario-dialog-text">{detail.text}</DialogDescription>
+                  <p className="scenario-dialog-text">{detail.hint}</p>
+                  <div className="card-pricing">
+                    <p>{workshopCardPrice(pricePerPerson)}</p>
+                    <span>{workshopCardCapacity(detail.title)}</span>
+                  </div>
+                  <h4>Как это проходит</h4>
+                  <ul>
+                    {detail.title === "Записаться в группу" ? (
+                      <>
+                        <li>Группа из пяти человек пишет картину на заданную тему в назначенный день.</li>
+                        <li>Тему, описание и пример картины видно заранее при выборе даты.</li>
+                        <li>Можно занять одно или несколько мест, пока они свободны.</li>
+                      </>
+                    ) : (
+                      <>
+                        <li>По вашим задумкам и референсам я готовлю эскиз, и мы вместе его утверждаем.</li>
+                        <li>К сессии готовы эскиз, грунтованный холст с рисунком, этюдник, палитра, кисти и разбавители.</li>
+                        <li>За два сеанса по 2,5 часа вы создаёте готовую картину с моей помощью.</li>
+                        <li>Возможен и большой холст — 100 × 100 или 200 × 200 см.</li>
+                      </>
+                    )}
+                    <li>В стоимость входят холст или бумага, краски, кисти, палитра и расходные материалы.</li>
+                  </ul>
+                  <a href="#request" className="primary-action"
+                      onClick={() => {
+                        choosing.current = true;
+                        setSelection((current) => ({ goal: detail.title, version: (current?.version ?? 0) + 1 }));
+                        setDetail(null);
+                      }}>
+                    {detail.title === "Записаться в группу" ? "Записаться в группу" : "Выбрать этот сценарий"}
+                    <ArrowUpRight aria-hidden="true" />
+                  </a>
+                </div>
+              </DialogContent>
+            ) : null}
+          </Dialog>
         </section>
 
         <section className="workshop-preparation-section page-shell" aria-labelledby="details-preparation-title">
@@ -226,7 +276,7 @@ function Index() {
               оно поможет подобрать цветовую палитру.
             </p>
           </div>
-          <WorkshopForm selection={selection} />
+          <WorkshopForm selection={selection} basePrice={pricePerPerson} />
         </section>
 
         <section id="artist" className="artist-section page-shell" aria-labelledby="artist-title">
@@ -293,7 +343,7 @@ function Index() {
                     <strong>{item.question}</strong>
                     <Plus aria-hidden="true" />
                   </summary>
-                  <p>{item.answer}</p>
+                  <p>{item.answer.replace(/35[\s\u00a0]000 ₽/, formatWorkshopPrice(pricePerPerson))}</p>
                 </details>
               ))}
             </div>
@@ -317,28 +367,7 @@ function Index() {
         <ArrowRight aria-hidden="true" />
       </a>
 
-      <footer className="site-footer">
-        <div className="page-shell footer-grid">
-          <div>
-            <span className="footer-monogram">ЮП</span>
-            <p>Мастерская Юлии Просецкой</p>
-          </div>
-          <p>Мастер-классы с профессиональным художником.<br />Ваша идея. Ваши руки. Ваша картина.</p>
-          <nav aria-label="Навигация в подвале">
-            <a href="#possibilities">Возможности</a>
-            <a href="#request">Оставить заявку</a>
-            <a href="#artist">О художнице</a>
-          </nav>
-          <a href="#top" className="footer-top">
-            Наверх
-            <ArrowUpRight aria-hidden="true" />
-          </a>
-        </div>
-        <div className="page-shell footer-bottom">
-          <span>© 2026 Юлия Просецкая</span>
-          <span>Живопись · Воображение · Цвет</span>
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

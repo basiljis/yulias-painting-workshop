@@ -1,0 +1,1 @@
+ALTER TABLE public.workshop_requests ADD COLUMN rules_accepted_at timestamptz;

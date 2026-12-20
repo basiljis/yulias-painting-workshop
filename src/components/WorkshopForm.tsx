@@ -103,7 +103,7 @@ const initialState: WorkshopFormState = {
   trap: "",
 };
 
-export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; version: number } | undefined }) {
+export function WorkshopForm({ selection, basePrice }: { selection: { goal: WorkshopGoal; version: number } | undefined; basePrice: number }) {
   const [form, setForm] = useState<WorkshopFormState>(initialState);
   const [step, setStep] = useState(1);
   const [completed, setCompleted] = useState<number[]>([]);
@@ -127,6 +127,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
     setCompleted([]);
   }
   const queryClient = useQueryClient();
+  const pricePer = isGroup ? selectedGroup?.price ?? basePrice : basePrice;
   const [files, setFiles] = useState<File[]>([]);
   const [interiorFiles, setInteriorFiles] = useState<File[]>([]);
   const [fileInputKey, setFileInputKey] = useState(0);
@@ -372,7 +373,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
 
           {step === 2 ? (
             <>
-              <div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p><h3>Ваше участие</h3><p>{form.participants === "Индивидуально" ? "Персональная работа с Юлией. Стоимость — от 35 000 ₽." : "Выберите формат участия."}</p></div>
+              <div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p><h3>Ваше участие</h3><p>{form.participants === "Индивидуально" ? `Персональная работа с Юлией. Стоимость — от ${formatWorkshopPrice(basePrice)}.` : "Выберите формат участия."}</p></div>
               <fieldset className="form-section" data-field="participants">
                 <legend>Кто будет рисовать?</legend>
                 <div className="choice-grid participant-grid">
@@ -400,7 +401,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
                 <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={5}
                   value={form.participantCount} disabled={form.participants === "Индивидуально" || form.participants === "С партнёром"}
                   onChange={(event) => update("participantCount", Number(event.target.value))} />
-                <small>Не больше 5 человек. Стоимость за каждого участника — от 35 000 ₽.</small>
+                <small>Не больше 5 человек. Стоимость за каждого участника — от {formatWorkshopPrice(basePrice)}.</small>
               </label> : null}
             </>
           ) : null}
@@ -558,7 +559,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
           {step === 4 ? (
             <><div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
               <h3>{isGroup ? "Выберите тему и дату" : "Когда встретимся?"}</h3>
-              {isGroup ? <p>Группа из пяти человек рисует на заданную тему. Выберите занятие и число мест — от 35 000 ₽ за участника.</p> : null}
+              {isGroup ? <p>Группа из пяти человек рисует на заданную тему. Выберите занятие и число мест — от {formatWorkshopPrice(pricePer)} за участника.</p> : null}
             </div>
               {isGroup ? <GroupSessionPicker value={form.groupSessionId} seats={form.participantCount}
                 onSelect={(session) => {
@@ -623,8 +624,14 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
                   checked={form.consent}
                   onChange={(event) => update("consent", event.target.checked)}
                 />
-                <span>Согласен(на) на обработку данных для связи по этой заявке</span>
+                <span>
+                  Согласен(на) на <a href="/consent" target="_blank" rel="noreferrer">обработку персональных данных</a> для связи по этой заявке
+                </span>
               </label>
+              <p className="rules-note">
+                Отправляя заявку, вы принимаете <a href="/rules" target="_blank" rel="noreferrer">правила посещения мастер-класса</a>:
+                внесённая предоплата при отмене записи не возвращается.
+              </p>
               <input
                 type="text"
                 className="form-trap"
@@ -732,7 +739,7 @@ export function WorkshopForm({ selection }: { selection: { goal: WorkshopGoal; v
         </p>
         </>}
         <p className="summary-price" role="status">{form.goal && Number.isInteger(form.participantCount) && form.participantCount >= 1 && form.participantCount <= 5
-          ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount))}` : "От 35 000 ₽"}</p>
+          ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount, pricePer))}` : `От ${formatWorkshopPrice(pricePer)}`}</p>
       </aside>
     </div>
   );

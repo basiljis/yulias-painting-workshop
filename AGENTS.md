@@ -32,3 +32,7 @@ use the editor.
 - Public masterclass enquiries are validated in a TanStack server function and written through the server-side privileged client; uploaded references stay in private storage because visitors must never read other people's submissions.
 
 - Group session availability is managed in Lovable Cloud `group_sessions`; reserve and release its five seats transactionally via request triggers to prevent overbooking.
+
+- Roles live in `user_roles` and are checked with `has_role()` inside RLS; signed-in pages under `src/routes/_authenticated/` read and write through the browser client so the database, not the UI, enforces who may do what.
+
+- Consent state is read and written only through `src/lib/consent.ts`; its defaults script must stay the first `head()` script in `__root.tsx` so no tag runs before the visitor's choice.

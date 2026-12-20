@@ -1,7 +1,8 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
-import { estimateWorkshopPrice } from "@/lib/workshop-pricing";
+import { defaultPricePerPerson, estimateWorkshopPrice } from "@/lib/workshop-pricing";
+import { getCallerId } from "@/lib/workshop-caller.server";
 
 const MAX_FILES = 3;
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
@@ -52,9 +53,21 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     const isGroup = submission.goal === groupGoal;
     const files = isGroup ? [] : data.files;
     const interiorFiles = isGroup ? [] : data.interiorFiles;
-    const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount);
     const id = crypto.randomUUID();
+    const userId = await getCallerId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let pricePerPerson = defaultPricePerPerson;
+    if (isGroup) {
+      const { data: session } = await supabaseAdmin.from("group_sessions")
+        .select("price_rub").eq("id", submission.groupSessionId).maybeSingle();
+      if (!session) return { ok: false as const, message: "Эта группа больше недоступна. Выберите другую дату." };
+      pricePerPerson = session.price_rub;
+    } else {
+      const { data: settings } = await supabaseAdmin.from("workshop_settings")
+        .select("price_per_person_rub").maybeSingle();
+      if (settings) pricePerPerson = settings.price_per_person_rub;
+    }
+    const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount, pricePerPerson);
     const uploadedPaths: string[] = [];
     const interiorPaths: string[] = [];
 
@@ -81,6 +94,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
 
     const { error } = await supabaseAdmin.from("workshop_requests").insert({
       id,
+      user_id: userId,
       name: submission.name,
       contact: submission.contact,
       goal: submission.goal,
@@ -98,6 +112,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       comment: submission.comment,
       reference_paths: uploadedPaths.filter((path) => !interiorPaths.includes(path)),
       consent: submission.consent,
+      rules_accepted_at: new Date().toISOString(),
     });
 
     if (error) {
@@ -133,6 +148,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
             `Цель: ${submission.goal}`,
             `Группа: ${groupText}`,
             `Количество мест: ${submission.participantCount}`,
+            `Предварительная стоимость: ${estimatedPrice} ₽`,
             `Комментарий: ${submission.comment || "—"}`,
             `ID заявки: ${id}`,
           ] : [

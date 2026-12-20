@@ -1,3 +1,4 @@
+import { canCancelRequest } from "@/lib/request-status";
 import { expect, it } from "vitest";
 import { showGroupFields, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
 
@@ -11,4 +12,10 @@ it("в групповой записи есть замысел, тема с да
 });
 it("персональная запись сохраняет все пять экранов", () => {
   expect(workshopStepIds("Для интерьера")).toEqual([1, 2, 3, 4, 5]);
+});
+
+describe("Отмена записи участником", () => {
+  it.each([["new", true], ["confirmed", true], ["done", false], ["cancelled", false]])("статус %s: отмена доступна — %s", (status, allowed) => {
+    expect(canCancelRequest(status ?? "")).toBe(allowed);
+  });
 });

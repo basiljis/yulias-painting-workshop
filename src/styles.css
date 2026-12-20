@@ -1976,7 +1976,7 @@
 .card-pricing p { margin: 0; font-size: 0.85rem; font-weight: 600; }
 .card-pricing span { display: block; margin-top: 0.4rem; color: var(--color-muted-foreground); font-size: 0.75rem; }
 .scenario-details { margin-top: 1rem; }
-.scenario-details-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 1rem; padding: 0.75rem 0; border: 0; border-block: 1px solid var(--color-border); background: transparent; color: var(--color-primary); text-align: left; font-size: 0.8rem; cursor: pointer; }
+.scenario-details-trigger { display: flex; align-items: center; justify-content: space-between; width: 100%; gap: 1rem; padding: 0.75rem 0; border: 0; border-top: 1px solid var(--color-border); background: transparent; color: var(--color-primary); text-align: left; font-size: 0.8rem; cursor: pointer; }
 .scenario-details-trigger svg { width: 1rem; height: 1rem; transition: transform 180ms ease; }
 .scenario-details-trigger[data-state="open"] svg { transform: rotate(45deg); }
 .scenario-details-trigger:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
@@ -1997,3 +1997,171 @@
 
 .field-group.form-section[data-field="seats"] { flex-direction: column; align-items: stretch; gap: 0.6rem; }
 .group-booking-price { margin: 1rem 0; color: var(--color-primary); font-size: 1rem; font-weight: 600; }
+
+/* Logo, legal pages and footer documents */
+.brand-logo {
+  width: auto;
+  height: 3.1rem;
+  flex-shrink: 0;
+}
+
+.footer-grid {
+  grid-template-columns: 1fr 1.1fr 0.8fr 1fr;
+}
+
+.rules-note {
+  margin-top: 0.9rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.68rem;
+  line-height: 1.5;
+}
+
+.rules-note a,
+.consent-field a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-page {
+  max-width: 54rem;
+  padding-block: 4rem 6rem;
+}
+
+.legal-page h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 3.8rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.legal-content {
+  margin-top: 2.5rem;
+  font-size: 0.95rem;
+  line-height: 1.75;
+}
+
+.legal-content h2 {
+  margin: 2.4rem 0 0.8rem;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 500;
+}
+
+.legal-content p {
+  margin: 0 0 1rem;
+}
+
+.legal-content ul {
+  margin: 0 0 1rem;
+  padding-left: 1.2rem;
+  list-style: disc;
+}
+
+.legal-content li {
+  margin-bottom: 0.45rem;
+}
+
+.legal-content a {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.legal-card {
+  margin: 1.5rem 0;
+  padding: 1.5rem;
+  border: 1px solid var(--color-border);
+  background: var(--color-card);
+}
+
+@media (max-width: 1100px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .footer-grid {
+    grid-template-columns: 1fr;
+    gap: 2rem;
+  }
+}
+
+/* Scenario details dialog */
+.scenario-dialog {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 0;
+  width: calc(100% - 2rem);
+  max-width: 60rem;
+  max-height: 90vh;
+  padding: 0;
+  overflow-y: auto;
+  background: var(--color-card);
+}
+
+.scenario-dialog-image {
+  min-height: 18rem;
+  background: var(--color-secondary);
+}
+
+.scenario-dialog-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.scenario-dialog-body {
+  padding: 2.5rem;
+}
+
+.scenario-dialog-title {
+  margin: 0 0 1rem;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 400;
+  line-height: 1.05;
+}
+
+.scenario-dialog-text {
+  margin: 0 0 0.9rem;
+  color: var(--color-muted-foreground);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.scenario-dialog-body h4 {
+  margin: 1.6rem 0 0.7rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.scenario-dialog-body ul {
+  margin: 0 0 1.8rem;
+  padding-left: 1.1rem;
+  list-style: disc;
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.scenario-dialog-body li {
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 800px) {
+  .scenario-dialog {
+    grid-template-columns: 1fr;
+  }
+
+  .scenario-dialog-image {
+    min-height: 0;
+    aspect-ratio: 16 / 10;
+  }
+
+  .scenario-dialog-body {
+    padding: 1.5rem;
+  }
+}

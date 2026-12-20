@@ -8,6 +8,34 @@
       "when": 1797779132881,
       "tag": "0000_enforce_group_capacity",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797779905161,
+      "tag": "0001_accounts_roles_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797779941813,
+      "tag": "0002_request_cancellation",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797780337887,
+      "tag": "0003_request_rules_acceptance",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797780730000,
+      "tag": "0004_lock_reserve_workshop_date",
+      "breakpoints": true
     }
   ]
 }

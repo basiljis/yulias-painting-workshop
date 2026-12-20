@@ -1,0 +1,1 @@
+REVOKE EXECUTE ON FUNCTION public.reserve_workshop_date() FROM public, anon, authenticated;

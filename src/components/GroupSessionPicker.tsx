@@ -39,6 +39,7 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats }: {
               <span className="group-session-date">{formatGroupDate(session.date)}</span>
               <strong>{session.theme}</strong>
               <span className="group-session-text">{session.description}</span>
+              <span className="group-session-seats">{formatWorkshopPrice(session.price)} за участника</span>
               <span className="group-session-seats">
                 {session.seatsLeft === 0 ? "Мест нет" : `Свободно мест: ${session.seatsLeft} из ${session.capacity}`}
               </span>
@@ -54,6 +55,6 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats }: {
       <small>В этой группе свободно мест: {selected.seatsLeft}.</small>
     </label> : null}
     {selected && Number.isInteger(seats) && seats >= 1 && seats <= 5 ?
-      <p className="group-booking-price" role="status">От {formatWorkshopPrice(estimateWorkshopPrice(groupGoal, seats))} · {seats} чел.</p> : null}
+      <p className="group-booking-price" role="status">От {formatWorkshopPrice(estimateWorkshopPrice(groupGoal, seats, selected.price))} · {seats} чел.</p> : null}
   </>;
 }

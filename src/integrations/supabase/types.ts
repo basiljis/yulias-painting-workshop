@@ -14,6 +14,19 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_emails: {
+        Row: {
+          email: string
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+        }
+        Update: {
+          email?: string
+        }
+        Relationships: []
+      }
       group_sessions: {
         Row: {
           capacity: number
@@ -23,6 +36,7 @@ export type Database = {
           image_path: string | null
           image_url: string | null
           is_published: boolean
+          price_rub: number
           seats_taken: number
           session_date: string
           theme: string
@@ -36,6 +50,7 @@ export type Database = {
           image_path?: string | null
           image_url?: string | null
           is_published?: boolean
+          price_rub?: number
           seats_taken?: number
           session_date: string
           theme: string
@@ -48,9 +63,54 @@ export type Database = {
           image_path?: string | null
           image_url?: string | null
           is_published?: boolean
+          price_rub?: number
           seats_taken?: number
           session_date?: string
           theme?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          contact: string
+          created_at: string
+          full_name: string
+          id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          contact?: string
+          created_at?: string
+          full_name?: string
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          contact?: string
+          created_at?: string
+          full_name?: string
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      user_roles: {
+        Row: {
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
         }
         Relationships: []
       }
@@ -91,6 +151,9 @@ export type Database = {
           participants: string
           reference_paths: string[]
           reference_type: string
+          rules_accepted_at: string | null
+          status: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -113,6 +176,9 @@ export type Database = {
           participants: string
           reference_paths?: string[]
           reference_type: string
+          rules_accepted_at?: string | null
+          status?: string
+          user_id?: string | null
         }
         Update: {
           artwork_title?: string | null
@@ -134,6 +200,9 @@ export type Database = {
           participants?: string
           reference_paths?: string[]
           reference_type?: string
+          rules_accepted_at?: string | null
+          status?: string
+          user_id?: string | null
         }
         Relationships: [
           {
@@ -145,15 +214,37 @@ export type Database = {
           },
         ]
       }
+      workshop_settings: {
+        Row: {
+          id: boolean
+          price_per_person_rub: number
+        }
+        ComputedFields: never
+        Insert: {
+          id?: boolean
+          price_per_person_rub?: number
+        }
+        Update: {
+          id?: boolean
+          price_per_person_rub?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "admin" | "user"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -280,6 +371,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["admin", "user"],
+    },
   },
 } as const
