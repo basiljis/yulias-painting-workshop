@@ -12,7 +12,7 @@ describe("Статистика посещений", () => {
     expect(isPreviewHost("id-preview-6--67b7ac51-0691-4702-aa04-9c870bad1b24.lovable.app")).toBe(true);
     expect(isPreviewHost("67b7ac51.lovableproject.com")).toBe(true);
     expect(isPreviewHost("yulias-painting-workshop.lovable.app")).toBe(false);
-    expect(isPreviewHost("prosetskaya.art")).toBe(false);
+    expect(isPreviewHost("prosetskaya.pro")).toBe(false);
   });
   it("не считает роботов", () => {
     expect(isBotUserAgent("Mozilla/5.0 (compatible; Googlebot/2.1)")).toBe(true);

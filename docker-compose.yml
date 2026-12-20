@@ -1,0 +1,29 @@
+# Timeweb Cloud Apps: наружу открыт только edge (порт 8082).
+# Секреты задаются в панели Timeweb (Переменные), в репозиторий не попадают.
+services:
+  edge:
+    build: ./edge
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    volumes:
+      - maintenance_flags:/etc/nginx/flags
+
+  app:
+    build:
+      context: .
+      args:
+        PUBLIC_SUPABASE_URL: ${PUBLIC_SUPABASE_URL:-https://api.prosetskaya.pro}
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      # Через наш адрес, чтобы временные ссылки на картинки открывались у посетителей из РФ.
+      SUPABASE_URL: ${PUBLIC_SUPABASE_URL:-https://api.prosetskaya.pro}
+      SUPABASE_PUBLISHABLE_KEY: ${SUPABASE_PUBLISHABLE_KEY}
+      SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      YOOKASSA_SECRET_KEY: ${YOOKASSA_SECRET_KEY:-}
+      LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
+
+volumes:
+  maintenance_flags:

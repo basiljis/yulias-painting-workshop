@@ -44,3 +44,5 @@ use the editor.
 - Payment provider secrets stay in project secrets, never in tables; `payment_settings` holds only non-secret options the admin edits.
 
 - Payments: what is due comes only from `paymentPlan` and the sum of succeeded `workshop_payments`; YooKassa payments are created and confirmed only in server code, and the webhook takes just the payment id and re-fetches its status from YooKassa because notifications are unsigned. `/pay/$requestId` is a capability link by request UUID, so it must never return participant personal data.
+
+- Self-hosting (Timeweb) lives only in `Dockerfile`, `docker-compose.yml` and `edge/`: the image builds with `NITRO_PRESET=node-server` and rewrites the browser Supabase URL to the site's own API domain at build time, so `vite.config.ts` and the generated Supabase client stay untouched and the Lovable build keeps working. Browsers must never be pointed at `*.supabase.co` directly because it is unreliable for Russian visitors.
