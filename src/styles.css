@@ -317,6 +317,7 @@
   }
 
   .mobile-nav > a:not(.primary-action) {
+    position: relative;
     display: flex;
     gap: 1rem;
     padding-block: 0.8rem;
@@ -324,6 +325,26 @@
     font-family: var(--font-display);
     font-size: 1.5rem;
     text-decoration: none;
+  }
+
+  .mobile-nav > a:not(.primary-action)::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    content: "";
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 240ms ease;
+  }
+
+  .mobile-nav > a:not(.primary-action):active::after,
+  .mobile-nav > a:not(.primary-action):focus-visible::after,
+  .mobile-nav > a.nav-link-active:not(.primary-action)::after {
+    transform: scaleX(1);
+    transform-origin: left;
   }
 
   .mobile-nav > a span {
