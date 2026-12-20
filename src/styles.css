@@ -252,6 +252,21 @@
     transform-origin: left;
   }
 
+  .nav-link.nav-link-active {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  .nav-link.nav-link-active::after {
+    transform: scaleX(1);
+  }
+
+  .mobile-nav > a.nav-link-active:not(.primary-action),
+  .mobile-nav > a.nav-link-active:not(.primary-action) span {
+    color: var(--color-primary);
+    font-weight: 600;
+  }
+
   .header-cta,
   .text-link {
     display: inline-flex;

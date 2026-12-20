@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 
 import logo from "@/assets/prosetskaya-logo.png";
@@ -14,11 +14,47 @@ const navigation = [
 
 export function SiteHeader() {
   const [open, setOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const user = useAuthUser();
   const account = user ? { to: "/account" as const, label: "Кабинет" } : { to: "/auth" as const, label: "Войти" };
+  const accountActive = pathname === account.to;
+
+  useEffect(() => {
+    if (open) return;
+    let frame = 0;
+    const hash = window.location.hash.replace(/^#/, "");
+    let pendingHash = navigation.some((item) => item.hash === hash) ? hash : "";
+    const update = () => {
+      frame = 0;
+      const marker = Math.min(window.innerHeight * 0.32, 320);
+      let current = "";
+      for (const item of navigation) {
+        const section = document.getElementById(item.hash);
+        if (section && section.getBoundingClientRect().top <= marker) current = item.hash;
+      }
+      if (pendingHash) {
+        const target = document.getElementById(pendingHash);
+        if (target && target.getBoundingClientRect().top > marker) current = pendingHash;
+        else pendingHash = "";
+      }
+      setActiveSection(current);
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    return () => {
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [open]);
 
   return (
-    <header className="site-header">
+    <header className="site-header" data-active-section={activeSection}>
       <div className="page-shell flex min-h-24 items-center justify-between gap-8">
         <Link to="/" hash="top" className="brand-lockup" aria-label="Мастерская Юлии Просецкой — на главную">
           <img src={logo} alt="" className="brand-logo" />
@@ -30,11 +66,14 @@ export function SiteHeader() {
 
         <nav className="hidden items-center gap-8 lg:flex" aria-label="Основная навигация">
           {navigation.map((item) => (
-            <Link key={item.hash} to="/" hash={item.hash} className="nav-link">
+            <Link key={item.hash} to="/" hash={item.hash}
+              className={activeSection === item.hash ? "nav-link nav-link-active" : "nav-link"}
+              aria-current={activeSection === item.hash ? "location" : undefined}>
               {item.label}
             </Link>
           ))}
-          <Link to={account.to} className="nav-link">{account.label}</Link>
+          <Link to={account.to} className={accountActive ? "nav-link nav-link-active" : "nav-link"}
+            aria-current={accountActive ? "page" : undefined}>{account.label}</Link>
         </nav>
 
         <Link to="/" hash="request" className="header-cta hidden sm:inline-flex">
@@ -56,12 +95,15 @@ export function SiteHeader() {
       {open ? (
         <nav className="mobile-nav page-shell lg:hidden" aria-label="Мобильная навигация">
           {navigation.map((item, index) => (
-            <Link key={item.hash} to="/" hash={item.hash} onClick={() => setOpen(false)}>
+            <Link key={item.hash} to="/" hash={item.hash} onClick={() => setOpen(false)}
+              className={activeSection === item.hash ? "nav-link-active" : undefined}
+              aria-current={activeSection === item.hash ? "location" : undefined}>
               <span>0{index + 1}</span>
               {item.label}
             </Link>
           ))}
-          <Link to={account.to} onClick={() => setOpen(false)}>
+          <Link to={account.to} onClick={() => setOpen(false)} className={accountActive ? "nav-link-active" : undefined}
+            aria-current={accountActive ? "page" : undefined}>
             <span>05</span>
             {account.label}
           </Link>
