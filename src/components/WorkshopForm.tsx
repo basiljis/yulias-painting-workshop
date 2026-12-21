@@ -103,7 +103,8 @@ const initialState: WorkshopFormState = {
   trap: "",
 };
 
-export function WorkshopForm({ selection, basePrice: generalPrice, types, initialGoal }: {
+export function WorkshopForm({ selection, basePrice: generalPrice, types, initialGoal, groupSessions }: {
+  groupSessions?: GroupSession[] | null;
   selection: { goal: string; version: number } | undefined;
   initialGoal?: string;
   basePrice: number;
@@ -569,7 +570,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                       </ul>
                     ) : (
                       <p className="upload-hint">
-                        Можно продолжить без файлов и описать идею в комментарии на следующем шаге.
+                        Можно продолжить без файлов и описать идею в комментарии к заявке.
                       </p>
                     )}
                   </div>
@@ -583,7 +584,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               <h3>{isGroup ? "Выберите тему и дату" : "Когда встретимся?"}</h3>
               {isGroup ? <p>Группа из пяти человек рисует на заданную тему. Выберите занятие и число мест — от {formatWorkshopPrice(pricePer)} за участника.</p> : null}
             </div>
-              {isGroup ? <GroupSessionPicker value={form.groupSessionId} seats={form.participantCount}
+              {isGroup ? <GroupSessionPicker initialSessions={groupSessions ?? null} value={form.groupSessionId} seats={form.participantCount}
                 onSelect={(session) => {
                   setSelectedGroup(session);
                   setForm((current) => ({ ...current, groupSessionId: session.id,

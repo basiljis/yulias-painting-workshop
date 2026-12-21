@@ -14,14 +14,16 @@ export function formatGroupDate(date: string) {
   return format(new Date(`${date}T12:00:00`), "d MMMM yyyy, EEEE", { locale: ru });
 }
 
-export function GroupSessionPicker({ value, seats, onSelect, onSeats }: {
+export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSessions }: {
+  initialSessions?: GroupSession[] | null;
   value: string;
   seats: number;
   onSelect: (session: GroupSession) => void;
   onSeats: (seats: number) => void;
 }) {
   const getSessions = useServerFn(getGroupSessions);
-  const sessions = useQuery({ queryKey: ["group-sessions"], queryFn: () => getSessions(), staleTime: 0 });
+  const sessions = useQuery({ queryKey: ["group-sessions"], queryFn: () => getSessions(), staleTime: 0,
+    ...(initialSessions ? { initialData: initialSessions } : {}) });
   const selected = sessions.data?.find((session) => session.id === value);
   const [viewDate, setViewDate] = useState("");
   const activeDate = viewDate || selected?.date || "";

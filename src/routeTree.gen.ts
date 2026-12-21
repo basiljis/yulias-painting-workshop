@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ConsentRouteImport } from './routes/consent'
@@ -27,10 +28,16 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as PayRequestIdRouteImport } from './routes/pay.$requestId'
 import { Route as WorkshopsSlugRouteImport } from './routes/workshops.$slug'
 import { Route as ApiPublicYookassaWebhookRouteImport } from './routes/api/public/yookassa-webhook'
+import { Route as OgWorkshopsSlugRouteImport } from './routes/og.workshops.$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -118,9 +125,15 @@ const ApiPublicYookassaWebhookRoute =
     path: '/api/public/yookassa-webhook',
     getParentRoute: () => rootRouteImport,
   } as any)
+const OgWorkshopsSlugRoute = OgWorkshopsSlugRouteImport.update({
+  id: '/og/workshops/$slug',
+  path: '/og/workshops/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
   '/consent': typeof ConsentRoute
   '/contacts': typeof ContactsRoute
@@ -137,9 +150,11 @@ export interface FileRoutesByFullPath {
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
+  '/og/workshops/$slug': typeof OgWorkshopsSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
   '/consent': typeof ConsentRoute
   '/contacts': typeof ContactsRoute
@@ -156,11 +171,13 @@ export interface FileRoutesByTo {
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
+  '/og/workshops/$slug': typeof OgWorkshopsSlugRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/$': typeof SplatRoute
   '/auth': typeof AuthRoute
   '/consent': typeof ConsentRoute
   '/contacts': typeof ContactsRoute
@@ -177,11 +194,13 @@ export interface FileRoutesById {
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
+  '/og/workshops/$slug': typeof OgWorkshopsSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/auth'
     | '/consent'
     | '/contacts'
@@ -198,9 +217,11 @@ export interface FileRouteTypes {
     | '/pay/$requestId'
     | '/workshops/$slug'
     | '/api/public/yookassa-webhook'
+    | '/og/workshops/$slug'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/auth'
     | '/consent'
     | '/contacts'
@@ -217,10 +238,12 @@ export interface FileRouteTypes {
     | '/pay/$requestId'
     | '/workshops/$slug'
     | '/api/public/yookassa-webhook'
+    | '/og/workshops/$slug'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
+    | '/$'
     | '/auth'
     | '/consent'
     | '/contacts'
@@ -237,11 +260,13 @@ export interface FileRouteTypes {
     | '/pay/$requestId'
     | '/workshops/$slug'
     | '/api/public/yookassa-webhook'
+    | '/og/workshops/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  SplatRoute: typeof SplatRoute
   AuthRoute: typeof AuthRoute
   ConsentRoute: typeof ConsentRoute
   ContactsRoute: typeof ContactsRoute
@@ -256,6 +281,7 @@ export interface RootRouteChildren {
   PayRequestIdRoute: typeof PayRequestIdRoute
   WorkshopsSlugRoute: typeof WorkshopsSlugRoute
   ApiPublicYookassaWebhookRoute: typeof ApiPublicYookassaWebhookRoute
+  OgWorkshopsSlugRoute: typeof OgWorkshopsSlugRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -265,6 +291,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -386,6 +419,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicYookassaWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/og/workshops/$slug': {
+      id: '/og/workshops/$slug'
+      path: '/og/workshops/$slug'
+      fullPath: '/og/workshops/$slug'
+      preLoaderRoute: typeof OgWorkshopsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -405,6 +445,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  SplatRoute: SplatRoute,
   AuthRoute: AuthRoute,
   ConsentRoute: ConsentRoute,
   ContactsRoute: ContactsRoute,
@@ -419,6 +460,7 @@ const rootRouteChildren: RootRouteChildren = {
   PayRequestIdRoute: PayRequestIdRoute,
   WorkshopsSlugRoute: WorkshopsSlugRoute,
   ApiPublicYookassaWebhookRoute: ApiPublicYookassaWebhookRoute,
+  OgWorkshopsSlugRoute: OgWorkshopsSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

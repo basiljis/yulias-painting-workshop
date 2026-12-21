@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/consent")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   head: () => legalHead("Согласие на обработку персональных данных", "Текст согласия, которое вы даёте, отправляя заявку или регистрируясь на сайте мастерской.", "/consent"),
   component: ConsentPage,
 });

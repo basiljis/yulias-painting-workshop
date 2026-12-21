@@ -4,7 +4,7 @@ import { CookieSettingsForm } from "@/components/CookieConsent";
 import { LegalPage, legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/cookies")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   head: () => legalHead("Настройки cookies", "Выберите, какую аналитику разрешить на сайте мастерской Юлии Просецкой.", "/cookies"),
   component: CookiesPage,
 });

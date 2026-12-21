@@ -3,7 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/privacy")({
-  staticData: { sitemap: true },
+  staticData: { sitemap: false },
   head: () => legalHead("Политика конфиденциальности", "Какие данные собирает сайт мастерской Юлии Просецкой, для чего и как ими управлять.", "/privacy"),
   component: PrivacyPage,
 });

@@ -5,8 +5,10 @@ import { ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WorkshopForm } from "@/components/WorkshopForm";
-import { noindexHead, pageHead, siteName, workshopJsonLd, workshopPath } from "@/lib/seo";
-import { getWorkshopTypes } from "@/lib/workshop-dates.functions";
+import { pageHead, workshopImagePath, workshopJsonLd, workshopPath } from "@/lib/seo";
+import { NotFoundPage, notFoundHead } from "@/components/NotFoundPage";
+import { groupGoal } from "@/lib/workshop-schema";
+import { getGroupSessions, getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { resolveWorkshopAddress } from "@/lib/workshop-slug";
 import { workshopCardPrice } from "@/lib/workshop-pricing";
 import { formatArtworkCaption, type ArtworkCaption } from "@/lib/workshop-types";
@@ -21,7 +23,9 @@ export const Route = createFileRoute("/workshops/$slug")({
     if (address.kind === "redirect") throw redirect({ to: "/workshops/$slug", params: { slug: address.slug }, statusCode: 301 });
     const workshop = address.kind === "page" ? types.find((item) => item.slug === address.slug) : undefined;
     if (!workshop) throw notFound();
-    return { workshop, types };
+    // Расписание группы приходит вместе со страницей, чтобы даты были в исходном HTML.
+    const sessions = workshop.goal === groupGoal ? await getGroupSessions().catch(() => null) : null;
+    return { workshop, types, sessions };
   },
   head: ({ loaderData }) => loaderData
     ? pageHead({
@@ -29,15 +33,16 @@ export const Route = createFileRoute("/workshops/$slug")({
         description: loaderData.workshop.metaDescription,
         path: workshopPath(loaderData.workshop.slug),
         jsonLd: workshopJsonLd(loaderData.workshop),
+        image: { path: workshopImagePath(loaderData.workshop), alt: loaderData.workshop.h1 },
       })
-    : noindexHead(`Мастер-класс — ${siteName}`, "Мастер-классы с Юлией Просецкой."),
+    : notFoundHead(),
   errorComponent: () => <main className="page-shell legal-page"><h1>Не удалось открыть мастер-класс</h1><Link to="/">Вернуться на сайт</Link></main>,
-  notFoundComponent: () => <main className="page-shell legal-page"><h1>Мастер-класс не найден</h1><Link to="/" hash="possibilities">Все мастер-классы</Link></main>,
+  notFoundComponent: NotFoundPage,
   component: WorkshopPage,
 });
 
 function WorkshopPage() {
-  const { workshop, types } = Route.useLoaderData();
+  const { workshop, types, sessions } = Route.useLoaderData();
   const { pricePerPerson } = useLoaderData({ from: "__root__" });
   const [selection, setSelection] = useState<{ goal: string; version: number }>();
   return <div id="top" className="bg-background text-foreground">
@@ -68,7 +73,7 @@ function WorkshopPage() {
       </div>
       <section id="request" aria-label="Запись на мастер-класс">
         <h2>Записаться на мастер-класс</h2>
-        <WorkshopForm key={workshop.goal} initialGoal={workshop.goal} selection={selection} basePrice={pricePerPerson} types={types} />
+        <WorkshopForm key={workshop.goal} initialGoal={workshop.goal} groupSessions={sessions} selection={selection} basePrice={pricePerPerson} types={types} />
       </section>
     </main>
     <SiteFooter />

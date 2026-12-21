@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 
-import { organizationJsonLd, pageHead, personJsonLd, serviceJsonLd, socialProfiles, workshopJsonLd, workshopPath } from "@/lib/seo";
+import { organizationJsonLd, pageHead, personJsonLd, serviceJsonLd, socialProfiles, workshopImagePath, workshopJsonLd, workshopPath } from "@/lib/seo";
+import { notFoundHead } from "@/components/NotFoundPage";
 import { normalizeSiteOrigin, siteOrigin, siteUrl } from "@/lib/site-url";
 
 afterEach(() => { delete process.env["PUBLIC_SITE_URL"]; });
@@ -57,5 +58,28 @@ describe("JSON-LD", () => {
   it("соцсети берутся из настроек, пустые и небезопасные ссылки пропускаются", () => {
     expect(socialProfiles({ telegram: "https://t.me/x", instagram: "", whatsapp: "http://wa.me/1" })).toEqual(["https://t.me/x"]);
     expect(personJsonLd({ telegram: "", instagram: "", whatsapp: "" })).not.toHaveProperty("sameAs");
+  });
+
+  it("название услуги и хлебная крошка совпадают с видимым H1", () => {
+    const [serviceData, breadcrumb] = workshopJsonLd({ ...service, h1: "Подарите картину, написанную вами" });
+    expect(serviceData?.["name"]).toBe("Подарите картину, написанную вами");
+    expect(JSON.stringify(breadcrumb)).toContain("Подарите картину, написанную вами");
+  });
+});
+
+describe("картинка превью", () => {
+  it("og:image и twitter:image — абсолютные адреса на каноническом домене", () => {
+    const head = pageHead({ title: "t", description: "d", path: "/", image: { path: workshopImagePath({ slug: "dlya-interera", image: null }), alt: "a" } });
+    expect(head.meta).toContainEqual({ property: "og:image", content: `${site}/og/workshop.jpg` });
+    expect(head.meta).toContainEqual({ name: "twitter:image", content: `${site}/og/workshop.jpg` });
+    expect(head.meta).toContainEqual({ name: "twitter:card", content: "summary_large_image" });
+  });
+
+  it("своя картина мастер-класса отдаётся с адреса сайта, а не из хранилища", () => {
+    expect(workshopImagePath({ slug: "dlya-interera", image: "https://storage.example/signed?token=1" })).toBe("/og/workshops/dlya-interera");
+  });
+
+  it("страница 404 закрыта от индексации, но ссылки с неё доступны", () => {
+    expect(notFoundHead().meta).toContainEqual({ name: "robots", content: "noindex, follow" });
   });
 });

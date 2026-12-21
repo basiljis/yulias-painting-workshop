@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { matchesFilters, matchesSearch, workshopFilterGroups } from "@/lib/workshop-types";
-import { getWorkshopTypes } from "@/lib/workshop-dates.functions";
+import { getGroupSessions, getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { formatWorkshopPrice, workshopCardPrice } from "@/lib/workshop-pricing";
 import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
@@ -22,11 +22,15 @@ import { WorkshopForm } from "@/components/WorkshopForm";
 import { UpcomingGroupSessions } from "@/components/UpcomingGroupSessions";
 import { groupLast } from "@/lib/group-calendar";
 import { groupGoal } from "@/lib/workshop-schema";
-import { organizationJsonLd, pageHead, personJsonLd, serviceListJsonLd, socialLinksFromMatches, websiteJsonLd } from "@/lib/seo";
+import { homeImage, organizationJsonLd, pageHead, personJsonLd, serviceListJsonLd, socialLinksFromMatches, websiteJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
-  loader: () => getWorkshopTypes(),
+  // Расписание групп приходит вместе со страницей, чтобы даты были в исходном HTML.
+  loader: async () => {
+    const [types, sessions] = await Promise.all([getWorkshopTypes(), getGroupSessions().catch(() => null)]);
+    return { types, sessions };
+  },
   head: ({ loaderData, matches }) => pageHead({
     title: "Мастерская Юлии Просецкой — ваша картина с художником",
     description:
@@ -34,11 +38,12 @@ export const Route = createFileRoute("/")({
     ogDescription: "От первого эскиза до собственной картины — в творческой мастерской с профессиональным художником.",
     path: "/",
     card: "summary_large_image",
+    image: { path: homeImage, alt: "Картина Юлии Просецкой «В отражении»" },
     jsonLd: [
       websiteJsonLd(),
       organizationJsonLd(socialLinksFromMatches(matches)),
       personJsonLd(socialLinksFromMatches(matches)),
-      ...(loaderData?.length ? [serviceListJsonLd(loaderData)] : []),
+      ...(loaderData?.types.length ? [serviceListJsonLd(loaderData.types)] : []),
     ],
   }),
   component: Index,
@@ -76,7 +81,7 @@ const filterTagIcons: Record<string, LucideIcon> = {
 
 function Index() {
   const { pricePerPerson } = useLoaderData({ from: "__root__" });
-  const types = Route.useLoaderData();
+  const { types, sessions } = Route.useLoaderData();
   const possibilities = groupLast(groupLast(types, groupGoal), "Мастер-класс в подарок").map((type, index) => ({
     ...type, title: type.goal, number: String(index + 1).padStart(2, "0"), image: type.image ?? scenarioImages[index % scenarioImages.length],
   }));
@@ -284,7 +289,7 @@ function Index() {
                   <p>{workshopCardPrice(item.price)}</p>
                   <span>{item.capacityText}</span>
                 </div>
-                {item.goal === groupGoal ? <UpcomingGroupSessions slug={item.slug} /> : null}
+                {item.goal === groupGoal ? <UpcomingGroupSessions slug={item.slug} initialSessions={sessions} /> : null}
                 <Link to="/workshops/$slug" params={{ slug: item.slug }} className="scenario-details-trigger"
                     aria-label={`${item.title} — подробнее`}>
                   Подробнее <ArrowUpRight aria-hidden="true" />

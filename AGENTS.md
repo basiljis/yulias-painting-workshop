@@ -58,3 +58,7 @@ use the editor.
 - JSON-LD is built only by `src/lib/seo.ts` from loader data shown on the page; never add ratings, reviews, hours or prices that are not in published data, and keep the postal address to the contacts page's LocalBusiness.
 
 - `/account` and `/admin` get `X-Robots-Tag` and `no-store` from `privatePagesMiddleware` in `src/start.ts` and render client-only (`ssr: false`), so no private data reaches unauthenticated HTML.
+
+- Share images (og:image, twitter:image) are set through `pageHead({ image })` and served from the site's own origin: static files in `public/og/` or `/og/workshops/$slug`, which streams a published workshop's picture; signed storage URLs expire and must never appear in head tags.
+
+- Unknown addresses resolve to the splat route `src/routes/$.tsx`, which throws `notFound()` so the response is 404 with `notFoundHead()` (noindex, follow); every not-found view reuses `NotFoundPage`.

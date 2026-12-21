@@ -9,7 +9,17 @@ const studioPhone = "+79091565640";
 
 type JsonLd = Record<string, unknown>;
 export type SocialLinks = { telegram: string; instagram: string; whatsapp: string };
-type ServiceInfo = { goal: string; slug: string; description: string; price: number; capacityText?: string };
+type ServiceInfo = { goal: string; slug: string; description: string; price: number; capacityText?: string; h1?: string };
+
+/** Картинки превью лежат в public/og и отдаются с канонического домена. */
+export const homeImage = "/og/home.jpg";
+export const contactsImage = "/og/contacts.jpg";
+export const defaultWorkshopImage = "/og/workshop.jpg";
+
+/** Адрес превью мастер-класса: своя картина — через постоянный адрес сайта, иначе общая. */
+export function workshopImagePath(workshop: { slug: string; image?: string | null }) {
+  return workshop.image ? `/og/workshops/${workshop.slug}` : defaultWorkshopImage;
+}
 
 /** JSON-LD внутри <script>: символ «<» экранируется, чтобы текст не мог закрыть тег. */
 function jsonLdScript(data: JsonLd) {
@@ -17,8 +27,9 @@ function jsonLdScript(data: JsonLd) {
 }
 
 /** Заголовки открытой страницы: canonical и og:url всегда на каноническом домене. */
-export function pageHead(input: { title: string; description: string; path: string; ogDescription?: string; card?: "summary" | "summary_large_image"; jsonLd?: JsonLd[] }) {
+export function pageHead(input: { title: string; description: string; path: string; ogDescription?: string; card?: "summary" | "summary_large_image"; jsonLd?: JsonLd[]; image?: { path: string; alt: string } }) {
   const url = siteUrl(input.path);
+  const image = input.image ? siteUrl(input.image.path) : undefined;
   return {
     meta: [
       { title: input.title },
@@ -29,23 +40,15 @@ export function pageHead(input: { title: string; description: string; path: stri
       { property: "og:url", content: url },
       { property: "og:site_name", content: siteName },
       { property: "og:locale", content: "ru_RU" },
-      { name: "twitter:card", content: input.card ?? "summary" },
+      { name: "twitter:card", content: input.card ?? (image ? "summary_large_image" : "summary") },
+      ...(image && input.image ? [
+        { property: "og:image", content: image },
+        { property: "og:image:alt", content: input.image.alt },
+        { name: "twitter:image", content: image },
+      ] : []),
     ],
     links: [{ rel: "canonical", href: url }],
     scripts: (input.jsonLd ?? []).map(jsonLdScript),
-  };
-}
-
-/** Страница, которую нельзя показывать в поиске (например, ненайденный мастер-класс). */
-export function noindexHead(title: string, description: string) {
-  return {
-    meta: [
-      { title },
-      { name: "description", content: description },
-      { property: "og:title", content: title },
-      { property: "og:description", content: description },
-      { name: "robots", content: "noindex" },
-    ],
   };
 }
 
@@ -113,7 +116,7 @@ export function serviceJsonLd(service: ServiceInfo): JsonLd {
     "@context": "https://schema.org",
     "@type": "Service",
     "@id": `${url}#service`,
-    name: service.goal,
+    name: service.h1 ?? service.goal,
     description: service.description,
     url,
     provider: { "@type": "Organization", "@id": `${origin}/#organization`, name: siteName },
@@ -134,5 +137,5 @@ export function serviceListJsonLd(services: ServiceInfo[]): JsonLd {
 }
 
 export function workshopJsonLd(service: ServiceInfo): JsonLd[] {
-  return [serviceJsonLd(service), breadcrumbJsonLd(service.goal, workshopPath(service.slug))];
+  return [serviceJsonLd(service), breadcrumbJsonLd(service.h1 ?? service.goal, workshopPath(service.slug))];
 }

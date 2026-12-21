@@ -18,6 +18,6 @@ export function LegalPage({ kicker, title, children }: { kicker: string; title: 
   );
 }
 
-export function legalHead(title: string, description: string, path: string, extraJsonLd: Record<string, unknown>[] = []) {
-  return pageHead({ title: `${title} — ${siteName}`, description, path, jsonLd: [breadcrumbJsonLd(title, path), ...extraJsonLd] });
+export function legalHead(title: string, description: string, path: string, extraJsonLd: Record<string, unknown>[] = [], image?: { path: string; alt: string }) {
+  return pageHead({ title: `${title} — ${siteName}`, description, path, jsonLd: [breadcrumbJsonLd(title, path), ...extraJsonLd], ...(image ? { image } : {}) });
 }

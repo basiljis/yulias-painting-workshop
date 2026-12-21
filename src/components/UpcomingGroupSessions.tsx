@@ -1,17 +1,16 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
-import { getGroupSessions } from "@/lib/workshop-dates.functions";
+import { getGroupSessions, type GroupSession } from "@/lib/workshop-dates.functions";
 import { formatGroupDate } from "@/components/GroupSessionPicker";
 
-export function UpcomingGroupSessions({ slug }: { slug: string }) {
+export function UpcomingGroupSessions({ slug, initialSessions }: { slug: string; initialSessions: GroupSession[] | null }) {
   const getSessions = useServerFn(getGroupSessions);
-  const sessions = useQuery({ queryKey: ["group-sessions"], queryFn: () => getSessions(), staleTime: 0 });
+  const sessions = useQuery({ queryKey: ["group-sessions"], queryFn: () => getSessions(), staleTime: 0,
+    ...(initialSessions ? { initialData: initialSessions } : {}) });
   return <div className="upcoming-group-sessions" aria-label="Ближайшие группы">
     <p className="section-kicker">Ближайшие даты и темы</p>
-    {sessions.isPending ? <p role="status">Загружаем расписание…</p> : null}
-    {sessions.isError ? <p role="alert">Не удалось загрузить расписание. <button type="button" onClick={() => void sessions.refetch()}>Повторить</button></p> : null}
-    {sessions.data?.length === 0 ? <p>Новые группы пока не объявлены. Даты и темы появятся здесь после публикации расписания.</p> : null}
+    {sessions.data?.length ? null : <p>Ближайшие даты согласуем при записи.</p>}
     {sessions.data?.slice(0, 3).map((session) => <Link key={session.id} to="/workshops/$slug" params={{ slug }} hash="request" className="upcoming-group-row">
       <span>{formatGroupDate(session.date)}</span><strong>{session.theme}</strong>
       <small>{session.seatsLeft ? `Свободно мест: ${session.seatsLeft} из ${session.capacity}` : "Все места заняты"}</small>
