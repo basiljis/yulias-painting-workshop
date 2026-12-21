@@ -9,6 +9,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/contacts")({
+  staticData: { sitemap: true },
   head: () => legalHead("Контакты и реквизиты", "Как связаться с Юлией Просецкой и реквизиты для оплаты мастер-класса."),
   component: ContactsPage,
 });

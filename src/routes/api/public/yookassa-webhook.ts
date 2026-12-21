@@ -11,6 +11,7 @@ const notification = z.object({ object: z.object({ id: z.string().min(1).max(100
  * номер ничего не меняет.
  */
 export const Route = createFileRoute("/api/public/yookassa-webhook")({
+  staticData: { sitemap: false },
   server: {
     handlers: {
       POST: async ({ request }) => {

@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/rules")({
+  staticData: { sitemap: true },
   head: () => legalHead("Правила посещения мастер-класса", "Правила записи, предоплаты, отмены и посещения мастер-классов Юлии Просецкой."),
   component: RulesPage,
 });

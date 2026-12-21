@@ -21,6 +21,7 @@ const summaryOptions = (requestId: string) => queryOptions({
 const isUuid = (value: string) => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
 
 export const Route = createFileRoute("/pay/$requestId")({
+  staticData: { sitemap: false },
   loader: ({ context, params }) => {
     if (!isUuid(params.requestId)) throw notFound();
     return context.queryClient.ensureQueryData(summaryOptions(params.requestId));

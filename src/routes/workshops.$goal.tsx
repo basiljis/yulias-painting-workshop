@@ -12,6 +12,7 @@ import { formatArtworkCaption, type ArtworkCaption } from "@/lib/workshop-types"
 import fallbackImage from "@/assets/anniversary-bouquet.webp";
 
 export const Route = createFileRoute("/workshops/$goal")({
+  staticData: { sitemap: true },
   loader: async ({ params }) => {
     const types = await getWorkshopTypes();
     const workshop = types.find((item) => item.goal === params.goal);

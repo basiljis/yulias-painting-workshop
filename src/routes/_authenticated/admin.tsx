@@ -10,6 +10,7 @@ import { AdminTypes } from "@/components/AdminTypes";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  staticData: { sitemap: false },
   validateSearch: (search: Record<string, unknown>): { section?: string } =>
     typeof search["section"] === "string" ? { section: search["section"] } : {},
   // Shows the page only to admins; the database rules enforce every read and change again.

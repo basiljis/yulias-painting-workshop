@@ -86,6 +86,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  staticData: { sitemap: false },
   loader: () => getWorkshopSettings(),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.

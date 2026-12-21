@@ -3,6 +3,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { LegalPage, legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/payment")({
+  staticData: { sitemap: true },
   head: () => legalHead("Оплата и возврат", "Как оплатить мастер-класс Юлии Просецкой и что происходит с предоплатой при отмене."),
   component: PaymentPage,
 });

@@ -24,6 +24,7 @@ import { groupLast } from "@/lib/group-calendar";
 import { groupGoal } from "@/lib/workshop-schema";
 
 export const Route = createFileRoute("/")({
+  staticData: { sitemap: true },
   loader: () => getWorkshopTypes(),
   head: () => ({
     meta: [

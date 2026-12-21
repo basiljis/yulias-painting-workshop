@@ -8,6 +8,7 @@ import { useAuthUser } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
+  staticData: { sitemap: false },
   // Ссылка из письма приносит одноразовый код; он используется только при сохранении нового пароля.
   validateSearch: (search: Record<string, unknown>): { token_hash?: string } => {
     const token = search["token_hash"];

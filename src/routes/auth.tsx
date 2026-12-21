@@ -10,6 +10,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { registerAccount, requestPasswordReset } from "@/lib/auth-email.functions";
 
 export const Route = createFileRoute("/auth")({
+  staticData: { sitemap: false },
   // Ссылка из письма о регистрации приносит одноразовый код подтверждения почты.
   validateSearch: (search: Record<string, unknown>): { token_hash?: string } => {
     const token = search["token_hash"];
