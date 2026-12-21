@@ -6,7 +6,7 @@ import { workshopScenarios } from "@/lib/workshop-scenarios";
 export const workshopFilterGroups = [
   { label: "Формат", tags: ["Индивидуальный", "Для семьи", "Групповой"] },
   { label: "Уровень", tags: ["Для новичков", "Продвинутый"] },
-  { label: "Задача", tags: ["По своему референсу", "Для интерьера", "В подарок"] },
+  { label: "Задача", tags: ["По своему референсу", "Для интерьера", "В подарок", "Для себя"] },
 ];
 
 export type WorkshopTypeRow = {

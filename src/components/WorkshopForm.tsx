@@ -32,7 +32,7 @@ import {
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
 import type { WorkshopType } from "@/lib/workshop-types";
 import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
-import { showGroupFields, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
+import { showGroupFields, workshopInitialStep, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
 
 const artworks = [
   {
@@ -103,16 +103,20 @@ const initialState: WorkshopFormState = {
   trap: "",
 };
 
-export function WorkshopForm({ selection, basePrice: generalPrice, types }: {
+export function WorkshopForm({ selection, basePrice: generalPrice, types, initialGoal }: {
   selection: { goal: string; version: number } | undefined;
+  initialGoal?: string;
   basePrice: number;
   types: Pick<WorkshopType, "goal" | "description" | "price">[];
 }) {
-  const [form, setForm] = useState<WorkshopFormState>(initialState);
+  const [form, setForm] = useState<WorkshopFormState>(() => initialGoal === groupGoal
+    ? { ...initialState, goal: initialGoal, participants: groupParticipants, direction: groupThemeValue,
+      genre: groupThemeValue, materials: groupThemeValue, referenceType: "custom" }
+    : { ...initialState, goal: initialGoal ?? "" });
   const selectedType = types.find((type) => type.goal === form.goal);
   const basePrice = selectedType?.price ?? generalPrice;
-  const [step, setStep] = useState(1);
-  const [completed, setCompleted] = useState<number[]>([]);
+  const [step, setStep] = useState(() => workshopInitialStep(initialGoal));
+  const [completed, setCompleted] = useState<number[]>(initialGoal ? [1] : []);
   const [selectedGroup, setSelectedGroup] = useState<GroupSession | null>(null);
   const isGroup = form.goal === groupGoal;
   const stepIds = workshopStepIds(form.goal);
@@ -145,6 +149,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types }: {
   const submissionMutation = useMutation({ mutationFn: runSubmission });
   const formRef = useRef<HTMLFormElement>(null);
   const shouldScroll = useRef(false);
+  const previousStep = useRef(step);
 
   function scrollTo(selector: string) {
     const target = formRef.current?.querySelector(selector);
@@ -156,7 +161,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types }: {
     selectGoal(selection.goal);
     setSubmitted(false);
     setCompleted([1]);
-    setStep(selection.goal === groupGoal ? 4 : 2);
+    setStep(workshopInitialStep(selection.goal));
     setError("");
     shouldScroll.current = true;
   }, [selection]);
@@ -168,7 +173,10 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types }: {
     }
   }, [form.goal, step, submitted, selection]);
 
-  useEffect(() => { if (step > 1) scrollTo(".step-navigation"); }, [step]);
+  useEffect(() => {
+    if (previousStep.current !== step && step > 1) scrollTo(".step-navigation");
+    previousStep.current = step;
+  }, [step]);
 
   const selectedArtwork =
     !isGroup && form.referenceType === "existing"

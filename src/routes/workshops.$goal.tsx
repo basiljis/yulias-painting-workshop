@@ -48,7 +48,7 @@ function WorkshopPage() {
       </div>
       <section id="request" aria-label="Запись на мастер-класс">
         <h2>Записаться на мастер-класс</h2>
-        <WorkshopForm selection={selection} basePrice={pricePerPerson} types={types} />
+        <WorkshopForm key={workshop.goal} initialGoal={workshop.goal} selection={selection} basePrice={pricePerPerson} types={types} />
       </section>
     </main>
     <SiteFooter />

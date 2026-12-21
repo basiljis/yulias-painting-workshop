@@ -2,6 +2,11 @@ import { describe, expect, it } from "vitest";
 import { buildWorkshopTypes, isBuiltInType, matchesFilters, matchesSearch, parseSteps, typePrice } from "@/lib/workshop-types";
 
 describe("Типы мастер-классов", () => {
+  it("задача «Для себя» показывает только мастер-классы с этой отметкой", () => {
+    expect(matchesFilters(["Индивидуальный", "Для себя"], ["Для себя"])).toBe(true);
+    expect(matchesFilters(["Индивидуальный", "В подарок"], ["Для себя"])).toBe(false);
+    expect(matchesFilters(["Для себя"], ["Для себя", "В подарок"])).toBe(true);
+  });
   it("цена типа важнее общей, пустая цена — общая", () => {
     expect(typePrice(42000, 35000)).toBe(42000);
     expect(typePrice(null, 35000)).toBe(35000);

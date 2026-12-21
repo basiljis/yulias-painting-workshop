@@ -1,6 +1,16 @@
 import { canCancelRequest } from "@/lib/request-status";
 import { expect, it } from "vitest";
-import { showGroupFields, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
+import { showGroupFields, workshopInitialStep, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
+
+it("на странице персонального мастер-класса пропускает уже выбранный замысел", () => {
+  expect(workshopInitialStep("Попробовать живопись в мастерской")).toBe(2);
+});
+it("на странице группы сразу открывает тему и дату", () => {
+  expect(workshopInitialStep("Записаться в группу")).toBe(4);
+});
+it("на главной без выбора начинает с замысла", () => {
+  expect(workshopInitialStep()).toBe(1);
+});
 
 it("индивидуальное участие скрывает групповые поля", () => {
   expect(showGroupFields("Индивидуально")).toBe(false);

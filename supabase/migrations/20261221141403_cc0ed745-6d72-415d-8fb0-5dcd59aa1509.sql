@@ -1,0 +1,3 @@
+ALTER TABLE public.workshop_types DROP CONSTRAINT workshop_types_tags_check;
+ALTER TABLE public.workshop_types ADD CONSTRAINT workshop_types_tags_check CHECK (tags <@ ARRAY['Индивидуальный','Для семьи','Групповой','Для новичков','Продвинутый','По своему референсу','Для интерьера','В подарок','Для себя']::text[]);
+UPDATE public.workshop_types SET tags = array_append(tags, 'Для себя') WHERE goal = 'Для себя и вдохновения' AND NOT ('Для себя' = ANY(tags));

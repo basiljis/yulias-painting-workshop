@@ -73,7 +73,7 @@ const questions = [
 const filterGroupIcons: Record<string, LucideIcon> = { "Формат": Users, "Уровень": Signal, "Задача": Target };
 const filterTagIcons: Record<string, LucideIcon> = {
   "Индивидуальный": User, "Для семьи": Users, "Групповой": UsersRound, "Для новичков": Sprout, "Продвинутый": GraduationCap,
-  "По своему референсу": ImageIcon, "Для интерьера": Sofa, "В подарок": Gift,
+  "По своему референсу": ImageIcon, "Для интерьера": Sofa, "В подарок": Gift, "Для себя": User,
 };
 
 function Index() {
