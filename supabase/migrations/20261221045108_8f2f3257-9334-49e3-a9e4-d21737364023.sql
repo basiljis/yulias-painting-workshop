@@ -1,0 +1,1 @@
+alter table public.workshop_settings add column directions text not null default '' constraint workshop_directions_length check (char_length(directions) <= 5000);
