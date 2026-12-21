@@ -21,12 +21,15 @@ const imageExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["
 type TypeForm = {
   isNew: boolean; goal: string; note: string; description: string; details: string; steps: string; capacity: string;
   price: string; tags: string[]; published: boolean; imagePath: string | null; file: File | null;
+  imageTitle: string; imageAuthor: string; imageYear: string;
   secondImagePath: string | null; secondFile: File | null;
+  secondImageTitle: string; secondImageAuthor: string; secondImageYear: string;
 };
 
 const emptyType: TypeForm = {
   isNew: true, goal: "", note: "", description: "", details: "", steps: "", capacity: "Рассчитано на 1–5 человек",
   price: "", tags: [], published: true, imagePath: null, file: null, secondImagePath: null, secondFile: null,
+  imageTitle: "", imageAuthor: "", imageYear: "", secondImageTitle: "", secondImageAuthor: "", secondImageYear: "",
 };
 
 export function AdminTypes() {
@@ -39,7 +42,7 @@ export function AdminTypes() {
     queryKey: ["admin-types"],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_types")
-        .select("goal, note, description, details, steps, capacity_text, price_rub, image_path, second_image_path, tags, is_published, sort_order")
+        .select("goal, note, description, details, steps, capacity_text, price_rub, image_path, image_title, image_author, image_year, second_image_path, second_image_title, second_image_author, second_image_year, tags, is_published, sort_order")
         .order("sort_order").order("goal").limit(100);
       if (error) throw error;
       const paths = data.flatMap((row) => (row.image_path ? [row.image_path] : []));
@@ -85,6 +88,8 @@ export function AdminTypes() {
       const row = {
         note: input.note.trim(), description: input.description.trim(), details: input.details.trim(), steps: input.steps.trim(),
         capacity_text: input.capacity.trim(), price_rub: price, image_path: imagePath, second_image_path: secondImagePath, tags: input.tags, is_published: input.published,
+        image_title: input.imageTitle.trim() || null, image_author: input.imageAuthor.trim() || null, image_year: input.imageYear.trim() || null,
+        second_image_title: input.secondImageTitle.trim() || null, second_image_author: input.secondImageAuthor.trim() || null, second_image_year: input.secondImageYear.trim() || null,
       };
       if (input.isNew) {
         const sortOrder = Math.max(0, ...(types.data?.map((type) => type.sort_order) ?? [])) + 1;
@@ -153,13 +158,23 @@ export function AdminTypes() {
             <Label htmlFor="type-image">Картина {form.imagePath ? "(заменить)" : "(пока показывается картина по умолчанию)"}</Label>
             <Input id="type-image" type="file" accept="image/jpeg,image/png,image/webp"
               onChange={(event) => setForm({ ...form, file: event.target.files?.[0] ?? null })} />
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_6.5rem]">
+              <Input aria-label="Название первой картины" maxLength={160} placeholder="Название картины" value={form.imageTitle} onChange={(event) => setForm({ ...form, imageTitle: event.target.value })} />
+              <Input aria-label="Автор первой картины" maxLength={120} placeholder="Автор" value={form.imageAuthor} onChange={(event) => setForm({ ...form, imageAuthor: event.target.value })} />
+              <Input aria-label="Год первой картины" maxLength={20} placeholder="Год" value={form.imageYear} onChange={(event) => setForm({ ...form, imageYear: event.target.value })} />
+            </div>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="type-second-image">Вторая фотография {form.secondImagePath ? "(заменить)" : "(необязательно)"}</Label>
             <Input id="type-second-image" type="file" accept="image/jpeg,image/png,image/webp"
               onChange={(event) => setForm({ ...form, secondFile: event.target.files?.[0] ?? null })} />
+            <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_6.5rem]">
+              <Input aria-label="Название второй картины" maxLength={160} placeholder="Название картины" value={form.secondImageTitle} onChange={(event) => setForm({ ...form, secondImageTitle: event.target.value })} />
+              <Input aria-label="Автор второй картины" maxLength={120} placeholder="Автор" value={form.secondImageAuthor} onChange={(event) => setForm({ ...form, secondImageAuthor: event.target.value })} />
+              <Input aria-label="Год второй картины" maxLength={20} placeholder="Год" value={form.secondImageYear} onChange={(event) => setForm({ ...form, secondImageYear: event.target.value })} />
+            </div>
             <p className="text-xs text-muted-foreground">Две фотографии можно переключать на странице мастер-класса.</p>
-            {form.secondImagePath ? <Button type="button" variant="outline" onClick={() => setForm({ ...form, secondImagePath: null, secondFile: null })}>Убрать вторую фотографию</Button> : null}
+            {form.secondImagePath ? <Button type="button" variant="outline" onClick={() => setForm({ ...form, secondImagePath: null, secondFile: null, secondImageTitle: "", secondImageAuthor: "", secondImageYear: "" })}>Убрать вторую фотографию</Button> : null}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="type-description">Описание в карточке</Label>
@@ -235,7 +250,9 @@ export function AdminTypes() {
                       setForm({ isNew: false, goal: type.goal, note: type.note, description: type.description, details: type.details,
                         steps: type.steps, capacity: type.capacity_text, price: type.price_rub ? String(type.price_rub) : "",
                         tags: type.tags, published: type.is_published, imagePath: type.image_path, file: null,
-                        secondImagePath: type.second_image_path, secondFile: null });
+                        imageTitle: type.image_title ?? "", imageAuthor: type.image_author ?? "", imageYear: type.image_year ?? "",
+                        secondImagePath: type.second_image_path, secondFile: null,
+                        secondImageTitle: type.second_image_title ?? "", secondImageAuthor: type.second_image_author ?? "", secondImageYear: type.second_image_year ?? "" });
                     }}>Изменить</Button>
                     {isBuiltInType(type.goal) ? null : (
                       <AlertDialog>

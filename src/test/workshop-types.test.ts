@@ -1,12 +1,24 @@
 import { describe, expect, it } from "vitest";
-import { buildWorkshopTypes, isBuiltInType, matchesFilters, matchesSearch, parseSteps, typePrice } from "@/lib/workshop-types";
+import { buildWorkshopTypes, formatArtworkCaption, isBuiltInType, matchesFilters, matchesSearch, parseSteps, typePrice } from "@/lib/workshop-types";
 
 describe("Типы мастер-классов", () => {
   it("возвращает обе фотографии, сохраняя первую для карточки", () => {
     const [type] = buildWorkshopTypes([{ goal: "Картина", note: "", description: "", details: "", steps: "", sort_order: 1,
-      capacity_text: "1", price_rub: null, image_path: "first.webp", second_image_path: "second.webp", tags: [] }],
+      capacity_text: "1", price_rub: null, image_path: "first.webp", image_title: "В отражении", image_author: "Юлия Просецкая", image_year: "2020",
+      second_image_path: "second.webp", second_image_title: "Вечерний покой", second_image_author: "Юлия Просецкая", second_image_year: "2023", tags: [] }],
       35000, new Map([["first.webp", "https://example.com/first.webp"], ["second.webp", "https://example.com/second.webp"]]));
-    expect(type).toMatchObject({ image: "https://example.com/first.webp", secondImage: "https://example.com/second.webp" });
+    expect(type).toMatchObject({
+      image: "https://example.com/first.webp", secondImage: "https://example.com/second.webp",
+      imageCaption: { title: "В отражении", author: "Юлия Просецкая", year: "2020" },
+      secondImageCaption: { title: "Вечерний покой", author: "Юлия Просецкая", year: "2023" },
+    });
+  });
+  it("форматирует подпись картины с названием, автором и годом", () => {
+    expect(formatArtworkCaption({ title: "В отражении", author: "Юлия Просецкая", year: "2020" }))
+      .toEqual({ author: "Юлия Просецкая", work: "«В отражении» · 2020" });
+    expect(formatArtworkCaption({ title: "Юбилейный букет", author: "Юлия Просецкая", year: null }))
+      .toEqual({ author: "Юлия Просецкая", work: "«Юбилейный букет»" });
+    expect(formatArtworkCaption({ title: "", author: " ", year: null })).toBeNull();
   });
   it("задача «Для себя» показывает только мастер-классы с этой отметкой", () => {
     expect(matchesFilters(["Индивидуальный", "Для себя"], ["Для себя"])).toBe(true);

@@ -81,7 +81,7 @@ export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(asy
 export const getWorkshopTypes = createServerFn({ method: "GET" }).handler(async () => {
   const client = publicClient();
   const [types, settings] = await Promise.all([
-    client.from("workshop_types").select("goal, note, description, details, steps, capacity_text, price_rub, image_path, second_image_path, tags, sort_order").limit(100),
+    client.from("workshop_types").select("goal, note, description, details, steps, capacity_text, price_rub, image_path, image_title, image_author, image_year, second_image_path, second_image_title, second_image_author, second_image_year, tags, sort_order").limit(100),
     client.from("workshop_settings").select("price_per_person_rub").maybeSingle(),
   ]);
   if (types.error) console.error("workshop_types read failed", types.error.message);

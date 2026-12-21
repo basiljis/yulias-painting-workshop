@@ -405,11 +405,17 @@ export type Database = {
           description: string
           details: string
           goal: string
+          image_author: string | null
           image_path: string | null
+          image_title: string | null
+          image_year: string | null
           is_published: boolean
           note: string
           price_rub: number | null
+          second_image_author: string | null
           second_image_path: string | null
+          second_image_title: string | null
+          second_image_year: string | null
           sort_order: number
           steps: string
           tags: string[]
@@ -420,11 +426,17 @@ export type Database = {
           description: string
           details: string
           goal: string
+          image_author?: string | null
           image_path?: string | null
+          image_title?: string | null
+          image_year?: string | null
           is_published?: boolean
           note?: string
           price_rub?: number | null
+          second_image_author?: string | null
           second_image_path?: string | null
+          second_image_title?: string | null
+          second_image_year?: string | null
           sort_order: number
           steps?: string
           tags?: string[]
@@ -434,11 +446,17 @@ export type Database = {
           description?: string
           details?: string
           goal?: string
+          image_author?: string | null
           image_path?: string | null
+          image_title?: string | null
+          image_year?: string | null
           is_published?: boolean
           note?: string
           price_rub?: number | null
+          second_image_author?: string | null
           second_image_path?: string | null
+          second_image_title?: string | null
+          second_image_year?: string | null
           sort_order?: number
           steps?: string
           tags?: string[]

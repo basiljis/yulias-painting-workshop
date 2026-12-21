@@ -8,6 +8,7 @@ import { WorkshopForm } from "@/components/WorkshopForm";
 import { legalHead } from "@/components/LegalPage";
 import { getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { workshopCardPrice } from "@/lib/workshop-pricing";
+import { formatArtworkCaption, type ArtworkCaption } from "@/lib/workshop-types";
 import fallbackImage from "@/assets/anniversary-bouquet.webp";
 
 export const Route = createFileRoute("/workshops/$goal")({
@@ -32,7 +33,14 @@ function WorkshopPage() {
     <main className="page-shell workshop-detail">
       <Link to="/" hash="possibilities" className="secondary-action">← Все мастер-классы</Link>
       <div className="workshop-detail-layout">
-        <WorkshopArtwork key={workshop.goal} goal={workshop.goal} image={workshop.image ?? fallbackImage} secondImage={workshop.secondImage} />
+        <WorkshopArtwork
+          key={workshop.goal}
+          goal={workshop.goal}
+          image={workshop.image ?? fallbackImage}
+          caption={workshop.image || formatArtworkCaption(workshop.imageCaption) ? workshop.imageCaption : { title: "Юбилейный букет", author: "Юлия Просецкая", year: null }}
+          secondImage={workshop.secondImage}
+          secondCaption={workshop.secondImageCaption}
+        />
         <div className="workshop-detail-copy">
           <p className="section-kicker">{workshop.note}</p>
           <h1>{workshop.goal}</h1>
@@ -55,14 +63,22 @@ function WorkshopPage() {
   </div>;
 }
 
-function WorkshopArtwork({ goal, image, secondImage }: { goal: string; image: string; secondImage: string | null }) {
+function WorkshopArtwork({ goal, image, caption, secondImage, secondCaption }: {
+  goal: string; image: string; caption: ArtworkCaption; secondImage: string | null; secondCaption: ArtworkCaption;
+}) {
   const [active, setActive] = useState(0);
-  const images = secondImage ? [image, secondImage] : [image];
+  const items = secondImage ? [{ src: image, caption }, { src: secondImage, caption: secondCaption }] : [{ src: image, caption }];
+  const current = items[active] ?? items[0]!;
+  const formatted = formatArtworkCaption(current.caption);
   return <figure className="workshop-artwork" aria-label="Картины мастер-класса">
-    <img src={images[active] ?? image} alt={`${goal} — фотография ${active + 1}`} width={800} height={800} fetchPriority="high" />
+    <img src={current.src} alt={formatted ? [formatted.work, formatted.author].filter(Boolean).join(" — ") : `${goal} — фотография ${active + 1}`} width={800} height={800} fetchPriority="high" />
+    {formatted ? <figcaption className="workshop-artwork-caption">
+      {formatted.author ? <span>{formatted.author}</span> : null}
+      {formatted.work ? <span>{formatted.work}</span> : null}
+    </figcaption> : null}
     {secondImage ? <div className="workshop-artwork-switch" aria-label="Переключить фотографию">
-      {images.map((src, index) => <button key={src} type="button" aria-label={`Фотография ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)}>
-        <img src={src} alt="" width={64} height={64} loading="lazy" />
+      {items.map((item, index) => <button key={item.src} type="button" aria-label={`Фотография ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)}>
+        <img src={item.src} alt="" width={64} height={64} loading="lazy" />
         <span>{index + 1} / 2</span>
       </button>)}
     </div> : null}
