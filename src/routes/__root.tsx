@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { supabase } from "@/integrations/supabase/client";
 import { CookieBanner } from "@/components/CookieConsent";
+import { YandexMetrika, metrikaHeadScript } from "@/components/YandexMetrika";
 import { PageViewTracker } from "@/components/PageViewTracker";
 import { consentDefaultsScript } from "@/lib/consent-defaults-script";
 import { getWorkshopSettings } from "@/lib/workshop-dates.functions";
@@ -107,7 +108,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    scripts: [{ children: consentDefaultsScript }],
+    scripts: [{ children: consentDefaultsScript }, { children: metrikaHeadScript }],
     links: [
       {
         rel: "stylesheet",
@@ -164,6 +165,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+      <YandexMetrika />
       <Outlet />
       <CookieBanner />
       <PageViewTracker />

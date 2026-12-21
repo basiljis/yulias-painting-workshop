@@ -47,4 +47,6 @@ use the editor.
 
 - Self-hosting (Timeweb) lives only in `Dockerfile`, `docker-compose.yml` and `edge/`: the image builds with `NITRO_PRESET=node-server` and rewrites the browser Supabase URL to the site's own API domain at build time, so `vite.config.ts` and the generated Supabase client stay untouched and the Lovable build keeps working. Browsers must never be pointed at `*.supabase.co` directly because it is unreliable for Russian visitors.
 
-- Every email is rendered by `renderEmail` (`src/lib/email-templates.ts`) and sent through `sendTimewebMail`; sign-up and password-reset links are created server-side with `auth.admin.generateLink` and verified in the browser with `verifyOtp` on a button press, so Supabase's own mailer and `*.supabase.co` links are never used. Links use `currentSiteOrigin()`, which only returns the site's own addresses.
+- Every email is rendered by `renderEmail` (`src/lib/email-templates.ts`) and sent through `sendTimewebMail`; sign-up and password-reset links are created server-side with `auth.admin.generateLink` and verified in the browser with `verifyOtp` on a button press, so Supabase's own mailer and `*.supabase.co` links are never used. Links use `currentSiteOrigin()` and `renderEmail` canonicalization, which always return the published domain to prevent local or preview links in mail.
+
+- Yandex Metrika is initialized only after analytics consent; never record private account or payment pages, URL query tokens or session replay, to protect participant data.

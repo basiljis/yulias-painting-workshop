@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { matchesFilters, matchesSearch, workshopFilterGroups } from "@/lib/workshop-types";
 import { getWorkshopTypes } from "@/lib/workshop-dates.functions";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { formatWorkshopPrice, workshopCardPrice } from "@/lib/workshop-pricing";
-import { createFileRoute, useLoaderData } from "@tanstack/react-router";
+import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Gift, GraduationCap, Image as ImageIcon, type LucideIcon, Plus, Search,
@@ -83,11 +82,9 @@ function Index() {
   const possibilities = types.map((type, index) => ({
     ...type, title: type.goal, number: String(index + 1).padStart(2, "0"), image: type.image ?? scenarioImages[index % scenarioImages.length],
   }));
-  const [detail, setDetail] = useState<(typeof possibilities)[number] | null>(null);
   const [filters, setFilters] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const shown = possibilities.filter((item) => matchesFilters(item.tags, filters) && matchesSearch(item, search));
-  const choosing = useRef(false);
   const [selection, setSelection] = useState<{ goal: string; version: number }>();
   const bookingRef = useRef<HTMLAnchorElement>(null);
 
@@ -253,7 +250,7 @@ function Index() {
 
           <div className="possibility-grid">
             {shown.map((item) => (
-              <article key={item.number} className="possibility-card" aria-labelledby={`scenario-${item.number}`}>
+              <article key={item.number} className={`possibility-card${item.title === "Записаться в группу" ? " possibility-group-banner" : item.title === "Мастер-класс в подарок" ? " possibility-certificate" : ""}`} aria-labelledby={`scenario-${item.number}`}>
                 <a href="#request" aria-label={`${item.title} — перейти к заявке`}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
                   <div className="possibility-image">
@@ -268,10 +265,10 @@ function Index() {
                   <p>{workshopCardPrice(item.price)}</p>
                   <span>{item.capacityText}</span>
                 </div>
-                <button type="button" className="scenario-details-trigger" aria-haspopup="dialog"
-                    aria-label={`${item.title} — подробнее`} onClick={() => setDetail(item)}>
-                  Подробнее <Plus aria-hidden="true" />
-                </button>
+                <Link to="/workshops/$goal" params={{ goal: item.goal }} className="scenario-details-trigger"
+                    aria-label={`${item.title} — подробнее`}>
+                  Подробнее <ArrowUpRight aria-hidden="true" />
+                </Link>
                 <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
                   {item.title === "Записаться в группу" ? "Записаться в группу" : "Выбрать этот сценарий"}
@@ -281,39 +278,6 @@ function Index() {
             ))}
           </div>
 
-          <Dialog open={detail !== null} onOpenChange={(open) => { if (!open) setDetail(null); }}>
-            {detail ? (
-              <DialogContent className="scenario-dialog"
-                onCloseAutoFocus={(event) => { if (choosing.current) { event.preventDefault(); choosing.current = false; } }}>
-                <div className="scenario-dialog-image"><img src={detail.image} alt="" /></div>
-                <div className="scenario-dialog-body">
-                  <p className="card-note">{detail.note}</p>
-                  <DialogTitle className="scenario-dialog-title">{detail.title}</DialogTitle>
-                  <DialogDescription className="scenario-dialog-text">{detail.details}</DialogDescription>
-                  <p className="scenario-dialog-text">{detail.description}</p>
-                  <div className="card-pricing">
-                    <p>{workshopCardPrice(detail.price)}</p>
-                    <span>{detail.capacityText}</span>
-                  </div>
-                  {detail.steps.length ? (
-                    <>
-                      <h4>Как это проходит</h4>
-                      <ul>{detail.steps.map((step) => <li key={step}>{step}</li>)}</ul>
-                    </>
-                  ) : null}
-                  <a href="#request" className="primary-action"
-                      onClick={() => {
-                        choosing.current = true;
-                        setSelection((current) => ({ goal: detail.title, version: (current?.version ?? 0) + 1 }));
-                        setDetail(null);
-                      }}>
-                    {detail.title === "Записаться в группу" ? "Записаться в группу" : "Выбрать этот сценарий"}
-                    <ArrowUpRight aria-hidden="true" />
-                  </a>
-                </div>
-              </DialogContent>
-            ) : null}
-          </Dialog>
         </section>
 
         <section className="workshop-preparation-section page-shell" aria-labelledby="details-preparation-title">

@@ -1,5 +1,8 @@
 import { createFileRoute, useLoaderData } from "@tanstack/react-router";
 
+import { Instagram, MessageCircle, Phone, Send } from "lucide-react";
+import { ContactMessageDialog } from "@/components/ContactMessageDialog";
+
 import { LegalPage, legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/contacts")({
@@ -8,7 +11,7 @@ export const Route = createFileRoute("/contacts")({
 });
 
 function ContactsPage() {
-  const { directions } = useLoaderData({ from: "__root__" });
+  const { directions, socialLinks } = useLoaderData({ from: "__root__" });
   return (
     <LegalPage kicker="Мастерская" title="Контакты">
       <h2>Мастерская Юлии Просецкой</h2>
@@ -23,13 +26,14 @@ function ContactsPage() {
         allowFullScreen
       />
       <p><a href="https://yandex.ru/maps/?text=Москва%2C%20Малый%20Каковинский%20переулок%2C%203" target="_blank" rel="noreferrer">Открыть адрес в Яндекс Картах</a></p>
-      <ul>
-        <li>Telegram: <a href="https://t.me/Pro_yuliaaa" target="_blank" rel="noreferrer">@Pro_yuliaaa</a></li>
-        <li>Instagram: <a href="https://www.instagram.com/yulia_prosetskaya/" target="_blank" rel="noreferrer">@yulia_prosetskaya</a></li>
-        <li>WhatsApp: <a href="https://wa.me/79091565640" target="_blank" rel="noreferrer">+7 909 156-56-40</a></li>
-        <li>Почта: <a href="mailto:prosetskaya.juliya@gmail.com">prosetskaya.juliya@gmail.com</a></li>
-        <li>Галерея художника: <a href="https://prosetskaya.ru/" target="_blank" rel="noreferrer">prosetskaya.ru</a></li>
-      </ul>
+      <nav className="contact-icons" aria-label="Связаться с Юлией">
+        <a href="tel:+79091565640" aria-label="Позвонить Юлии" title="Позвонить Юлии"><Phone aria-hidden="true" /></a>
+        {socialLinks.telegram ? <a href={socialLinks.telegram} target="_blank" rel="noreferrer" aria-label="Telegram" title="Telegram"><Send aria-hidden="true" /></a> : null}
+        {socialLinks.instagram ? <a href={socialLinks.instagram} target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram"><Instagram aria-hidden="true" /></a> : null}
+        {socialLinks.whatsapp ? <a href={socialLinks.whatsapp} target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp"><MessageCircle aria-hidden="true" /></a> : null}
+      </nav>
+      <ContactMessageDialog inline />
+      <p><a href="https://prosetskaya.ru/" target="_blank" rel="noreferrer">Галерея художника</a></p>
       {directions.trim() ? <section aria-label="Как пройти на мастер-класс">
         <h2>Как пройти на мастер-класс</h2>
         <p className="whitespace-pre-line">{directions}</p>

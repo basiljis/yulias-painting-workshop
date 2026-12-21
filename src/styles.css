@@ -2451,5 +2451,28 @@
 .payment-problem { margin-top: 1rem !important; color: var(--color-destructive); }
 .request-success .primary-action { margin-bottom: 1rem; }
 
-.header-signin { padding: 0.85rem 1.35rem; }
+.header-signin { padding: 0.55rem 1.2rem; min-height: 0; }
 @media (max-width: 767px) { .artist-section { padding-top: 2rem; } }
+
+.contact-icons { display: flex; gap: 1.25rem; margin: 2rem 0; }
+.legal-content .contact-icons a { display: grid; place-items: center; min-width: 44px; min-height: 44px; color: var(--color-primary); text-decoration: none; }
+.contact-icons svg { width: 24px; height: 24px; }
+.contact-inline { border-block: 1px solid var(--color-border); padding-block: 2rem; margin-block: 2rem; }
+.contact-inline .contact-form { max-width: 38rem; }
+.possibility-group-banner { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); column-gap: 2rem; padding: 2rem; border: 1px solid var(--color-primary); background: var(--color-secondary); }
+.possibility-group-banner { order: -2; border-top: 4px solid var(--color-primary); }
+.possibility-certificate { border: 1px solid var(--color-primary); padding: 1.25rem; background: var(--color-secondary); }
+.possibility-group-banner > a:first-child { grid-row: 1 / 7; }
+.possibility-group-banner .possibility-image { height: 100%; min-height: 280px; aspect-ratio: auto; }
+.possibility-card > .scenario-details-trigger { text-decoration: none; }
+.workshop-detail { padding-block: 4rem; }
+.workshop-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3rem; margin-block: 2rem 4rem; }
+.workshop-detail-layout img { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.workshop-detail h1 { font-family: var(--font-display); font-size: clamp(2.75rem, 5vw, 5rem); line-height: 1.05; }
+.workshop-detail h2 { font-family: var(--font-display); font-size: 2.5rem; margin-block: 2rem 1rem; }
+.workshop-detail-copy p, .workshop-detail-copy li { color: var(--color-muted-foreground); line-height: 1.8; margin-block: 1rem; white-space: pre-line; }
+@media (max-width: 640px) {
+ .possibility-group-banner { display: block; padding: 1.25rem; }
+ .possibility-group-banner .possibility-image { min-height: 0; height: auto; aspect-ratio: 1.4; }
+ .workshop-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+}

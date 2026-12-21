@@ -4,13 +4,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { contactMessageSchema, type ContactMessageInput } from "@/lib/contact-message-schema";
 import { submitContactMessage } from "@/lib/contact-message.functions";
 
 const initialForm: ContactMessageInput = { name: "", contact: "", message: "", consent: false, trap: "" };
 
-export function ContactMessageDialog() {
+export function ContactMessageDialog({ inline = false }: { inline?: boolean }) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState<ContactMessageInput>(initialForm);
   const [problem, setProblem] = useState("");
@@ -53,23 +53,18 @@ export function ContactMessageDialog() {
     }
   }
 
-  return (
-    <Dialog open={open} onOpenChange={changeOpen}>
-      <DialogTrigger asChild>
-        <button type="button" className="footer-contact-button">Написать Юлии <Send aria-hidden="true" /></button>
-      </DialogTrigger>
-      <DialogContent className="contact-dialog">
-        <DialogHeader>
+  const body = (<>
+        <div>
           <p className="section-kicker">Связаться с мастерской</p>
-          <DialogTitle className="font-display text-4xl font-normal">Написать Юлии</DialogTitle>
-          <DialogDescription>Расскажите о своём вопросе или идее и оставьте контакт для ответа.</DialogDescription>
-        </DialogHeader>
+          <h2 className="font-display text-4xl font-normal">Написать Юлии</h2>
+          <p className="text-sm text-muted-foreground">Расскажите о своём вопросе или идее и оставьте контакт для ответа.</p>
+        </div>
         {sent ? (
           <div className="contact-success" role="status">
             <Check aria-hidden="true" />
             <h3>Сообщение отправлено</h3>
             <p>Спасибо! Ваше сообщение сохранено и передано Юлии.</p>
-            <button type="button" className="primary-action" onClick={() => changeOpen(false)}>Закрыть</button>
+            <button type="button" className="primary-action" onClick={() => { setSent(false); changeOpen(false); }}>Написать ещё</button>
           </div>
         ) : (
           <form className="contact-form" onSubmit={submit}>
@@ -97,7 +92,10 @@ export function ContactMessageDialog() {
             </button>
           </form>
         )}
-      </DialogContent>
-    </Dialog>
-  );
+    </>);
+  if (inline) return <section className="contact-inline" aria-label="Написать Юлии">{body}</section>;
+  return <Dialog open={open} onOpenChange={changeOpen}>
+    <DialogTrigger asChild><button type="button" className="footer-contact-button">Написать Юлии <Send aria-hidden="true" /></button></DialogTrigger>
+    <DialogContent className="contact-dialog"><DialogTitle className="sr-only">Сообщение Юлии</DialogTitle><DialogDescription className="sr-only">Форма обратной связи</DialogDescription>{body}</DialogContent>
+  </Dialog>;
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { passwordResetEmail, paymentReceivedEmail, requestReceivedEmail, requestStatusEmail } from "@/lib/email-content";
+import { ownerNoticeEmail, signupConfirmationEmail, passwordResetEmail, paymentReceivedEmail, requestReceivedEmail, requestStatusEmail } from "@/lib/email-content";
 import { renderEmail } from "@/lib/email-templates";
 import { paymentPlan } from "@/lib/payment-plan";
 import { defaultSiteOrigin, resolveSiteOrigin } from "@/lib/site-url";
@@ -46,6 +46,24 @@ describe("Письма мастерской", () => {
       expect(message.text).toContain(`${site}/${path}`);
       expect(message.html).not.toContain(`${preview}/${path}`);
       expect(message.text).not.toContain(`${preview}/${path}`);
+    }
+  });
+
+  it("заменяет localhost и предпросмотр во всех кнопках, сохраняя код нового пароля", () => {
+    for (const origin of ["http://localhost:8080", "https://yulias-painting-workshop.lovable.app", "https://evil.example"]) {
+      expect(resolveSiteOrigin(origin, origin)).toBe(site);
+      const messages = [
+        ownerNoticeEmail({ subject: "Тест", kicker: "Тест", title: "Тест", intro: "Тест", rows: [], siteUrl: origin }),
+        passwordResetEmail(`${origin}/reset-password?token_hash=abc&type=recovery`, origin),
+        signupConfirmationEmail(`${origin}/auth?token_hash=abc&type=email`, origin),
+        requestReceivedEmail(request, plan("new", 0, "on_booking"), origin),
+      ];
+      for (const message of messages) {
+        expect(message.html).not.toContain(origin);
+        expect(message.text).not.toContain(origin);
+      }
+      expect(messages[1]?.text).toContain(`${site}/reset-password?token_hash=abc&type=recovery`);
+      expect(messages[0]?.html).toContain(`${site}/admin`);
     }
   });
 

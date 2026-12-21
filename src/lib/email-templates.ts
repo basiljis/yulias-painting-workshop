@@ -1,4 +1,4 @@
-import { defaultSiteOrigin } from "@/lib/site-url";
+import { canonicalEmailUrl, defaultSiteOrigin } from "@/lib/site-url";
 
 /**
  * Единое оформление писем мастерской. Цвета повторяют палитру сайта (src/styles.css);
@@ -50,7 +50,8 @@ export function formatEmailDate(isoDate: string) {
 }
 
 /** Собирает письмо в оформлении сайта: HTML и текстовую копию для программ без HTML. */
-export function renderEmail(content: EmailContent) {
+export function renderEmail(input: EmailContent) {
+  const content = { ...input, siteUrl: defaultSiteOrigin, ...(input.button ? { button: { ...input.button, url: canonicalEmailUrl(input.button.url) } } : {}) };
   const siteHost = content.siteUrl.replace(/^https?:\/\//, "");
   const rows = content.rows?.filter(([, value]) => value.trim() !== "") ?? [];
   const paragraphs = content.paragraphs
