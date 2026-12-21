@@ -21,6 +21,7 @@ const imageExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["
 
 type TypeForm = {
   isNew: boolean; goal: string; note: string; description: string; details: string; steps: string; capacity: string;
+  seoTitle: string; metaDescription: string; h1: string;
   price: string; tags: string[]; published: boolean; imagePath: string | null; file: File | null;
   imageTitle: string; imageAuthor: string; imageYear: string;
   secondImagePath: string | null; secondFile: File | null;
@@ -29,6 +30,7 @@ type TypeForm = {
 
 const emptyType: TypeForm = {
   isNew: true, goal: "", note: "", description: "", details: "", steps: "", capacity: "Рассчитано на 1–5 человек",
+  seoTitle: "", metaDescription: "", h1: "",
   price: "", tags: [], published: true, imagePath: null, file: null, secondImagePath: null, secondFile: null,
   imageTitle: "", imageAuthor: "", imageYear: "", secondImageTitle: "", secondImageAuthor: "", secondImageYear: "",
 };
@@ -43,7 +45,7 @@ export function AdminTypes() {
     queryKey: ["admin-types"],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_types")
-        .select("goal, note, description, details, steps, capacity_text, price_rub, image_path, image_title, image_author, image_year, second_image_path, second_image_title, second_image_author, second_image_year, tags, is_published, sort_order")
+        .select("goal, note, description, details, steps, seo_title, meta_description, h1, capacity_text, price_rub, image_path, image_title, image_author, image_year, second_image_path, second_image_title, second_image_author, second_image_year, tags, is_published, sort_order")
         .order("sort_order").order("goal").limit(100);
       if (error) throw error;
       const paths = data.flatMap((row) => (row.image_path ? [row.image_path] : []));
@@ -66,6 +68,9 @@ export function AdminTypes() {
       if (goal.length < 2) throw new Error("Укажите название мастер-класса.");
       if (!input.description.trim()) throw new Error("Заполните описание в карточке.");
       if (!input.details.trim()) throw new Error("Заполните текст «Подробнее».");
+      if (input.seoTitle.trim().length < 2) throw new Error("Заполните SEO title.");
+      if (input.metaDescription.trim().length < 20) throw new Error("Meta description должно содержать не меньше 20 символов.");
+      if (input.h1.trim().length < 2) throw new Error("Заполните H1 страницы.");
       if (!input.capacity.trim()) throw new Error("Укажите, на сколько человек рассчитан мастер-класс.");
       if (price !== null && (!Number.isInteger(price) || price < 1)) throw new Error("Цена — целое число рублей больше нуля или пустое поле.");
       let imagePath = input.imagePath;
@@ -88,6 +93,7 @@ export function AdminTypes() {
       }
       const row = {
         note: input.note.trim(), description: input.description.trim(), details: input.details.trim(), steps: input.steps.trim(),
+        seo_title: input.seoTitle.trim(), meta_description: input.metaDescription.trim(), h1: input.h1.trim(),
         capacity_text: input.capacity.trim(), price_rub: price, image_path: imagePath, second_image_path: secondImagePath, tags: input.tags, is_published: input.published,
         image_title: input.imageTitle.trim() || null, image_author: input.imageAuthor.trim() || null, image_year: input.imageYear.trim() || null,
         second_image_title: input.secondImageTitle.trim() || null, second_image_author: input.secondImageAuthor.trim() || null, second_image_year: input.secondImageYear.trim() || null,
@@ -134,7 +140,7 @@ export function AdminTypes() {
       <h2 id="admin-types-title" className="font-display text-3xl">Типы мастер-классов</h2>
       <p className="account-section-description">
         Карточки раздела «Возможности» на главной странице. У каждого типа можно задать картину, описание, число участников,
-        стоимость, текст окна «Подробнее» и отметки, по которым посетители отбирают мастер-классы.
+        стоимость, подробный текст, отдельные SEO title, meta description и H1, а также отметки фильтров.
       </p>
       {saved ? <p role="status" className="mt-6 text-sm">{saved}</p> : null}
       {!form && problem ? <p role="alert" className="mt-6 text-sm text-destructive">{problem}</p> : null}
@@ -181,6 +187,24 @@ export function AdminTypes() {
             <Label htmlFor="type-description">Описание в карточке</Label>
             <Textarea id="type-description" rows={3} maxLength={600} value={form.description}
               onChange={(event) => setForm({ ...form, description: event.target.value })} />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="type-seo-title">SEO title</Label>
+            <Input id="type-seo-title" maxLength={160} value={form.seoTitle}
+              onChange={(event) => setForm({ ...form, seoTitle: event.target.value })} />
+            <p className="text-xs text-muted-foreground">Заголовок страницы в поиске и на вкладке браузера.</p>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="type-meta-description">Meta description</Label>
+            <Textarea id="type-meta-description" rows={3} minLength={20} maxLength={320} value={form.metaDescription}
+              onChange={(event) => setForm({ ...form, metaDescription: event.target.value })} />
+            <p className="text-xs text-muted-foreground">Самостоятельное описание для поисковой выдачи, от 20 до 320 символов.</p>
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="type-h1">H1 на странице мастер-класса</Label>
+            <Input id="type-h1" maxLength={160} value={form.h1}
+              onChange={(event) => setForm({ ...form, h1: event.target.value })} />
+            <p className="text-xs text-muted-foreground">Видимый главный заголовок страницы, отдельный от названия карточки.</p>
           </div>
           <div className="grid gap-2">
             <Label htmlFor="type-capacity">На сколько человек рассчитано</Label>
@@ -249,7 +273,8 @@ export function AdminTypes() {
                     <Button variant="outline" size="sm" aria-label={`Изменить: ${type.goal}`} onClick={() => {
                       setSaved(""); setProblem("");
                       setForm({ isNew: false, goal: type.goal, note: type.note, description: type.description, details: type.details,
-                        steps: type.steps, capacity: type.capacity_text, price: type.price_rub ? String(type.price_rub) : "",
+                        steps: type.steps, seoTitle: type.seo_title, metaDescription: type.meta_description, h1: type.h1,
+                        capacity: type.capacity_text, price: type.price_rub ? String(type.price_rub) : "",
                         tags: type.tags, published: type.is_published, imagePath: type.image_path, file: null,
                         imageTitle: type.image_title ?? "", imageAuthor: type.image_author ?? "", imageYear: type.image_year ?? "",
                         secondImagePath: type.second_image_path, secondFile: null,

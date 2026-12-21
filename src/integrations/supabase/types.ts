@@ -405,17 +405,20 @@ export type Database = {
           description: string
           details: string
           goal: string
+          h1: string
           image_author: string | null
           image_path: string | null
           image_title: string | null
           image_year: string | null
           is_published: boolean
+          meta_description: string
           note: string
           price_rub: number | null
           second_image_author: string | null
           second_image_path: string | null
           second_image_title: string | null
           second_image_year: string | null
+          seo_title: string
           slug: string
           sort_order: number
           steps: string
@@ -427,17 +430,20 @@ export type Database = {
           description: string
           details: string
           goal: string
+          h1: string
           image_author?: string | null
           image_path?: string | null
           image_title?: string | null
           image_year?: string | null
           is_published?: boolean
+          meta_description: string
           note?: string
           price_rub?: number | null
           second_image_author?: string | null
           second_image_path?: string | null
           second_image_title?: string | null
           second_image_year?: string | null
+          seo_title: string
           slug: string
           sort_order: number
           steps?: string
@@ -448,17 +454,20 @@ export type Database = {
           description?: string
           details?: string
           goal?: string
+          h1?: string
           image_author?: string | null
           image_path?: string | null
           image_title?: string | null
           image_year?: string | null
           is_published?: boolean
+          meta_description?: string
           note?: string
           price_rub?: number | null
           second_image_author?: string | null
           second_image_path?: string | null
           second_image_title?: string | null
           second_image_year?: string | null
+          seo_title?: string
           slug?: string
           sort_order?: number
           steps?: string

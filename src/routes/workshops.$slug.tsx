@@ -25,8 +25,8 @@ export const Route = createFileRoute("/workshops/$slug")({
   },
   head: ({ loaderData }) => loaderData
     ? pageHead({
-        title: `${loaderData.workshop.goal} — ${siteName}`,
-        description: loaderData.workshop.description,
+        title: loaderData.workshop.seoTitle,
+        description: loaderData.workshop.metaDescription,
         path: workshopPath(loaderData.workshop.slug),
         jsonLd: workshopJsonLd(loaderData.workshop),
       })
@@ -55,7 +55,7 @@ function WorkshopPage() {
         />
         <div className="workshop-detail-copy">
           <p className="section-kicker">{workshop.note}</p>
-          <h1>{workshop.goal}</h1>
+          <h1>{workshop.h1}</h1>
           <p>{workshop.description}</p>
           <div className="card-pricing"><p>{workshopCardPrice(workshop.price)}</p><span>{workshop.capacityText}</span></div>
           <h2>О мастер-классе</h2>

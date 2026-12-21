@@ -14,6 +14,7 @@ export type ArtworkCaption = { title: string | null; author: string | null; year
 
 export type WorkshopTypeRow = {
   goal: string; slug?: string | null; note: string; description: string; details: string; steps: string; sort_order: number;
+  seo_title?: string | null; meta_description?: string | null; h1?: string | null;
   capacity_text: string; price_rub: number | null; image_path: string | null; tags: string[]; second_image_path?: string | null;
   image_title?: string | null; image_author?: string | null; image_year?: string | null;
   second_image_title?: string | null; second_image_author?: string | null; second_image_year?: string | null;
@@ -21,6 +22,7 @@ export type WorkshopTypeRow = {
 
 export type WorkshopType = {
   goal: string; slug: string; note: string; description: string; details: string; steps: string[];
+  seoTitle: string; metaDescription: string; h1: string;
   capacityText: string; price: number; image: string | null; secondImage: string | null; tags: string[];
   imageCaption: ArtworkCaption; secondImageCaption: ArtworkCaption;
 };
@@ -84,6 +86,9 @@ export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, i
     const emptyCaption: ArtworkCaption = { title: null, author: null, year: null };
     return workshopScenarios.map((scenario) => ({
       goal: scenario.title, slug: workshopSlug(scenario.title), note: scenario.note, description: scenario.hint, details: scenario.text,
+      seoTitle: `${scenario.title} — мастер-класс с Юлией Просецкой`,
+      metaDescription: `Запишитесь на мастер-класс с Юлией Просецкой. ${scenario.hint}`,
+      h1: `${scenario.title}: ваш замысел на холсте`,
       steps: [...("steps" in scenario ? scenario.steps : scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
       capacityText: workshopCardCapacity(scenario.title), price: basePrice, image: null, secondImage: null, tags: [],
       imageCaption: emptyCaption, secondImageCaption: emptyCaption,
@@ -91,6 +96,9 @@ export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, i
   }
   return [...rows].sort((a, b) => a.sort_order - b.sort_order || a.goal.localeCompare(b.goal)).map((row) => ({
     goal: row.goal, slug: row.slug || workshopSlug(row.goal), note: row.note, description: row.description, details: row.details, steps: parseSteps(row.steps),
+    seoTitle: row.seo_title || `${row.goal} — мастер-класс с Юлией Просецкой`,
+    metaDescription: row.meta_description || `Запишитесь на мастер-класс с Юлией Просецкой. ${row.description}`,
+    h1: row.h1 || `${row.goal}: ваш замысел на холсте`,
     capacityText: row.capacity_text, price: typePrice(row.price_rub, basePrice),
     image: (row.image_path ? images.get(row.image_path) : undefined) ?? null, tags: row.tags,
     secondImage: (row.second_image_path ? images.get(row.second_image_path) : undefined) ?? null,

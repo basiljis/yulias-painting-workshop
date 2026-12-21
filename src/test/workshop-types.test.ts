@@ -4,11 +4,13 @@ import { buildWorkshopTypes, formatArtworkCaption, isBuiltInType, matchesFilters
 describe("Типы мастер-классов", () => {
   it("возвращает обе фотографии, сохраняя первую для карточки", () => {
     const [type] = buildWorkshopTypes([{ goal: "Картина", note: "", description: "", details: "", steps: "", sort_order: 1,
+      seo_title: "Мастер-класс по живописи — запись", meta_description: "Создайте картину с художником и запишитесь на мастер-класс.", h1: "Ваш замысел на холсте",
       capacity_text: "1", price_rub: null, image_path: "first.webp", image_title: "В отражении", image_author: "Юлия Просецкая", image_year: "2020",
       second_image_path: "second.webp", second_image_title: "Вечерний покой", second_image_author: "Юлия Просецкая", second_image_year: "2023", tags: [] }],
       35000, new Map([["first.webp", "https://example.com/first.webp"], ["second.webp", "https://example.com/second.webp"]]));
     expect(type).toMatchObject({
       image: "https://example.com/first.webp", secondImage: "https://example.com/second.webp",
+      seoTitle: "Мастер-класс по живописи — запись", metaDescription: "Создайте картину с художником и запишитесь на мастер-класс.", h1: "Ваш замысел на холсте",
       imageCaption: { title: "В отражении", author: "Юлия Просецкая", year: "2020" },
       secondImageCaption: { title: "Вечерний покой", author: "Юлия Просецкая", year: "2023" },
     });
