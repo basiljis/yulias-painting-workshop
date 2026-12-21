@@ -2506,7 +2506,7 @@
 .workshop-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 3rem; margin-block: 2rem 4rem; }
 .workshop-detail-layout img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .workshop-artwork { position: sticky; top: calc(var(--site-header-height) + 1rem); align-self: start; margin: 0; }
-.workshop-artwork > img { max-height: calc(100dvh - var(--site-header-height) - 7rem); object-fit: contain; background: var(--color-secondary); }
+.workshop-artwork > img { max-height: calc(100dvh - var(--site-header-height) - 7rem); object-fit: cover; display: block; }
 .workshop-artwork-switch { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
 .workshop-artwork-switch button { display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--color-border); padding: 0.25rem 0.75rem 0.25rem 0.25rem; font-size: 0.75rem; }
 .workshop-artwork-switch button[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary); }
