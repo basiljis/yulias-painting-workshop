@@ -11,12 +11,12 @@ export const workshopFilterGroups = [
 
 export type WorkshopTypeRow = {
   goal: string; note: string; description: string; details: string; steps: string; sort_order: number;
-  capacity_text: string; price_rub: number | null; image_path: string | null; tags: string[];
+  capacity_text: string; price_rub: number | null; image_path: string | null; tags: string[]; second_image_path?: string | null;
 };
 
 export type WorkshopType = {
   goal: string; note: string; description: string; details: string; steps: string[];
-  capacityText: string; price: number; image: string | null; tags: string[];
+  capacityText: string; price: number; image: string | null; secondImage: string | null; tags: string[];
 };
 
 const personalSteps = [
@@ -69,12 +69,13 @@ export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, i
     return workshopScenarios.map((scenario) => ({
       goal: scenario.title, note: scenario.note, description: scenario.hint, details: scenario.text,
       steps: [...("steps" in scenario ? scenario.steps : scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
-      capacityText: workshopCardCapacity(scenario.title), price: basePrice, image: null, tags: [],
+      capacityText: workshopCardCapacity(scenario.title), price: basePrice, image: null, secondImage: null, tags: [],
     }));
   }
   return [...rows].sort((a, b) => a.sort_order - b.sort_order || a.goal.localeCompare(b.goal)).map((row) => ({
     goal: row.goal, note: row.note, description: row.description, details: row.details, steps: parseSteps(row.steps),
     capacityText: row.capacity_text, price: typePrice(row.price_rub, basePrice),
     image: (row.image_path ? images.get(row.image_path) : undefined) ?? null, tags: row.tags,
+    secondImage: (row.second_image_path ? images.get(row.second_image_path) : undefined) ?? null,
   }));
 }

@@ -1,0 +1,2 @@
+ALTER TABLE public.workshop_types ADD COLUMN second_image_path text;
+ALTER TABLE public.workshop_types ADD CONSTRAINT workshop_types_second_image_path_length CHECK (second_image_path IS NULL OR length(second_image_path) <= 500);

@@ -113,7 +113,7 @@ export function SiteHeader() {
             aria-current={accountActive ? "page" : undefined}>
             {account.label}
           </Link>
-          <Link to="/" hash="request" onClick={() => { setScrollTarget("request"); setOpen(false); }} className="primary-action">
+          <Link to="/" hash="request" onClick={() => { setScrollTarget("request"); setOpen(false); }} className="primary-action header-signin">
             Оставить заявку
             <ArrowUpRight aria-hidden="true" />
           </Link>

@@ -81,12 +81,12 @@ export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(asy
 export const getWorkshopTypes = createServerFn({ method: "GET" }).handler(async () => {
   const client = publicClient();
   const [types, settings] = await Promise.all([
-    client.from("workshop_types").select("goal, note, description, details, steps, capacity_text, price_rub, image_path, tags, sort_order").limit(100),
+    client.from("workshop_types").select("goal, note, description, details, steps, capacity_text, price_rub, image_path, second_image_path, tags, sort_order").limit(100),
     client.from("workshop_settings").select("price_per_person_rub").maybeSingle(),
   ]);
   if (types.error) console.error("workshop_types read failed", types.error.message);
   const rows = types.data ?? [];
-  const paths = rows.flatMap((row) => (row.image_path ? [row.image_path] : []));
+  const paths = rows.flatMap((row) => [row.image_path, row.second_image_path].filter((path): path is string => Boolean(path)));
   const images = new Map<string, string>();
   if (paths.length) {
     // Картинки закрыты от прямого чтения; ссылки выдаются только для картин типов, показанных на сайте.

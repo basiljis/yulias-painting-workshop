@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { buildWorkshopTypes, isBuiltInType, matchesFilters, matchesSearch, parseSteps, typePrice } from "@/lib/workshop-types";
 
 describe("Типы мастер-классов", () => {
+  it("возвращает обе фотографии, сохраняя первую для карточки", () => {
+    const [type] = buildWorkshopTypes([{ goal: "Картина", note: "", description: "", details: "", steps: "", sort_order: 1,
+      capacity_text: "1", price_rub: null, image_path: "first.webp", second_image_path: "second.webp", tags: [] }],
+      35000, new Map([["first.webp", "https://example.com/first.webp"], ["second.webp", "https://example.com/second.webp"]]));
+    expect(type).toMatchObject({ image: "https://example.com/first.webp", secondImage: "https://example.com/second.webp" });
+  });
   it("задача «Для себя» показывает только мастер-классы с этой отметкой", () => {
     expect(matchesFilters(["Индивидуальный", "Для себя"], ["Для себя"])).toBe(true);
     expect(matchesFilters(["Индивидуальный", "В подарок"], ["Для себя"])).toBe(false);

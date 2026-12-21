@@ -21,11 +21,12 @@ const imageExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["
 type TypeForm = {
   isNew: boolean; goal: string; note: string; description: string; details: string; steps: string; capacity: string;
   price: string; tags: string[]; published: boolean; imagePath: string | null; file: File | null;
+  secondImagePath: string | null; secondFile: File | null;
 };
 
 const emptyType: TypeForm = {
   isNew: true, goal: "", note: "", description: "", details: "", steps: "", capacity: "Рассчитано на 1–5 человек",
-  price: "", tags: [], published: true, imagePath: null, file: null,
+  price: "", tags: [], published: true, imagePath: null, file: null, secondImagePath: null, secondFile: null,
 };
 
 export function AdminTypes() {
@@ -38,7 +39,7 @@ export function AdminTypes() {
     queryKey: ["admin-types"],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_types")
-        .select("goal, note, description, details, steps, capacity_text, price_rub, image_path, tags, is_published, sort_order")
+        .select("goal, note, description, details, steps, capacity_text, price_rub, image_path, second_image_path, tags, is_published, sort_order")
         .order("sort_order").order("goal").limit(100);
       if (error) throw error;
       const paths = data.flatMap((row) => (row.image_path ? [row.image_path] : []));
@@ -72,9 +73,18 @@ export function AdminTypes() {
         if (upload.error) throw new Error("Не удалось загрузить картину. Попробуйте файл меньшего размера.");
         imagePath = path;
       }
+      let secondImagePath = input.secondImagePath;
+      if (input.secondFile) {
+        const extension = imageExtensions.get(input.secondFile.type);
+        if (!extension) throw new Error("Вторая фотография должна быть в формате JPG, PNG или WebP.");
+        const path = `types/${crypto.randomUUID()}.${extension}`;
+        const upload = await supabase.storage.from("workshop-themes").upload(path, input.secondFile, { contentType: input.secondFile.type });
+        if (upload.error) throw new Error("Не удалось загрузить вторую фотографию. Попробуйте файл меньшего размера.");
+        secondImagePath = path;
+      }
       const row = {
         note: input.note.trim(), description: input.description.trim(), details: input.details.trim(), steps: input.steps.trim(),
-        capacity_text: input.capacity.trim(), price_rub: price, image_path: imagePath, tags: input.tags, is_published: input.published,
+        capacity_text: input.capacity.trim(), price_rub: price, image_path: imagePath, second_image_path: secondImagePath, tags: input.tags, is_published: input.published,
       };
       if (input.isNew) {
         const sortOrder = Math.max(0, ...(types.data?.map((type) => type.sort_order) ?? [])) + 1;
@@ -143,6 +153,13 @@ export function AdminTypes() {
             <Label htmlFor="type-image">Картина {form.imagePath ? "(заменить)" : "(пока показывается картина по умолчанию)"}</Label>
             <Input id="type-image" type="file" accept="image/jpeg,image/png,image/webp"
               onChange={(event) => setForm({ ...form, file: event.target.files?.[0] ?? null })} />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="type-second-image">Вторая фотография {form.secondImagePath ? "(заменить)" : "(необязательно)"}</Label>
+            <Input id="type-second-image" type="file" accept="image/jpeg,image/png,image/webp"
+              onChange={(event) => setForm({ ...form, secondFile: event.target.files?.[0] ?? null })} />
+            <p className="text-xs text-muted-foreground">Две фотографии можно переключать на странице мастер-класса.</p>
+            {form.secondImagePath ? <Button type="button" variant="outline" onClick={() => setForm({ ...form, secondImagePath: null, secondFile: null })}>Убрать вторую фотографию</Button> : null}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="type-description">Описание в карточке</Label>
@@ -217,7 +234,8 @@ export function AdminTypes() {
                       setSaved(""); setProblem("");
                       setForm({ isNew: false, goal: type.goal, note: type.note, description: type.description, details: type.details,
                         steps: type.steps, capacity: type.capacity_text, price: type.price_rub ? String(type.price_rub) : "",
-                        tags: type.tags, published: type.is_published, imagePath: type.image_path, file: null });
+                        tags: type.tags, published: type.is_published, imagePath: type.image_path, file: null,
+                        secondImagePath: type.second_image_path, secondFile: null });
                     }}>Изменить</Button>
                     {isBuiltInType(type.goal) ? null : (
                       <AlertDialog>

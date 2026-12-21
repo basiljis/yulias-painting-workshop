@@ -19,6 +19,9 @@ import portrait from "@/assets/yulia-prosetskaya.jpg";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WorkshopForm } from "@/components/WorkshopForm";
+import { UpcomingGroupSessions } from "@/components/UpcomingGroupSessions";
+import { groupLast } from "@/lib/group-calendar";
+import { groupGoal } from "@/lib/workshop-schema";
 
 export const Route = createFileRoute("/")({
   loader: () => getWorkshopTypes(),
@@ -79,7 +82,7 @@ const filterTagIcons: Record<string, LucideIcon> = {
 function Index() {
   const { pricePerPerson } = useLoaderData({ from: "__root__" });
   const types = Route.useLoaderData();
-  const possibilities = types.map((type, index) => ({
+  const possibilities = groupLast(groupLast(types, groupGoal), "Мастер-класс в подарок").map((type, index) => ({
     ...type, title: type.goal, number: String(index + 1).padStart(2, "0"), image: type.image ?? scenarioImages[index % scenarioImages.length],
   }));
   const [filters, setFilters] = useState<string[]>([]);
@@ -249,7 +252,28 @@ function Index() {
           ) : null}
 
           <div className="possibility-grid">
-            {shown.map((item) => (
+            {shown.map((item) => item.goal === "Мастер-класс в подарок" ? (
+              <article key={item.number} className="possibility-card possibility-certificate" aria-labelledby={`scenario-${item.number}`}>
+                <div className="certificate-title">
+                  <Gift aria-hidden="true" />
+                  <p className="card-note">Подарочный сертификат</p>
+                  <h3 id={`scenario-${item.number}`}>{item.title}</h3>
+                </div>
+                <div className="certificate-copy">
+                  <p className="card-description">{item.description}</p>
+                  <div className="card-pricing"><p>{workshopCardPrice(item.price)}</p><span>{item.capacityText}</span></div>
+                </div>
+                <div className="certificate-actions">
+                  <Link to="/workshops/$goal" params={{ goal: item.goal }} className="scenario-details-trigger" aria-label={`${item.title} — подробнее`}>
+                    Подробнее <ArrowUpRight aria-hidden="true" />
+                  </Link>
+                  <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
+                    onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
+                    Подарить мастер-класс <Gift aria-hidden="true" />
+                  </a>
+                </div>
+              </article>
+            ) : (
               <article key={item.number} className={`possibility-card${item.title === "Записаться в группу" ? " possibility-group-banner" : item.title === "Мастер-класс в подарок" ? " possibility-certificate" : ""}`} aria-labelledby={`scenario-${item.number}`}>
                 <a href="#request" aria-label={`${item.title} — перейти к заявке`}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
@@ -265,6 +289,7 @@ function Index() {
                   <p>{workshopCardPrice(item.price)}</p>
                   <span>{item.capacityText}</span>
                 </div>
+                {item.goal === groupGoal ? <UpcomingGroupSessions /> : null}
                 <Link to="/workshops/$goal" params={{ goal: item.goal }} className="scenario-details-trigger"
                     aria-label={`${item.title} — подробнее`}>
                   Подробнее <ArrowUpRight aria-hidden="true" />

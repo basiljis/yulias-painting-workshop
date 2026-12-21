@@ -32,7 +32,7 @@ function WorkshopPage() {
     <main className="page-shell workshop-detail">
       <Link to="/" hash="possibilities" className="secondary-action">← Все мастер-классы</Link>
       <div className="workshop-detail-layout">
-        <img src={workshop.image ?? fallbackImage} alt={workshop.goal} width={800} height={800} fetchPriority="high" />
+        <WorkshopArtwork key={workshop.goal} goal={workshop.goal} image={workshop.image ?? fallbackImage} secondImage={workshop.secondImage} />
         <div className="workshop-detail-copy">
           <p className="section-kicker">{workshop.note}</p>
           <h1>{workshop.goal}</h1>
@@ -53,4 +53,18 @@ function WorkshopPage() {
     </main>
     <SiteFooter />
   </div>;
+}
+
+function WorkshopArtwork({ goal, image, secondImage }: { goal: string; image: string; secondImage: string | null }) {
+  const [active, setActive] = useState(0);
+  const images = secondImage ? [image, secondImage] : [image];
+  return <figure className="workshop-artwork" aria-label="Картины мастер-класса">
+    <img src={images[active] ?? image} alt={`${goal} — фотография ${active + 1}`} width={800} height={800} fetchPriority="high" />
+    {secondImage ? <div className="workshop-artwork-switch" aria-label="Переключить фотографию">
+      {images.map((src, index) => <button key={src} type="button" aria-label={`Фотография ${index + 1}`} aria-pressed={active === index} onClick={() => setActive(index)}>
+        <img src={src} alt="" width={64} height={64} loading="lazy" />
+        <span>{index + 1} / 2</span>
+      </button>)}
+    </div> : null}
+  </figure>;
 }

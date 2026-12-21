@@ -409,6 +409,7 @@ export type Database = {
           is_published: boolean
           note: string
           price_rub: number | null
+          second_image_path: string | null
           sort_order: number
           steps: string
           tags: string[]
@@ -423,6 +424,7 @@ export type Database = {
           is_published?: boolean
           note?: string
           price_rub?: number | null
+          second_image_path?: string | null
           sort_order: number
           steps?: string
           tags?: string[]
@@ -436,6 +438,7 @@ export type Database = {
           is_published?: boolean
           note?: string
           price_rub?: number | null
+          second_image_path?: string | null
           sort_order?: number
           steps?: string
           tags?: string[]
