@@ -2476,3 +2476,53 @@
  .possibility-group-banner .possibility-image { min-height: 0; height: auto; aspect-ratio: 1.4; }
  .workshop-detail-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
 }
+
+/* Contacts: separate location, conversation and billing instead of a legal-text column. */
+.contacts-page { padding-block: clamp(2.5rem, 5vw, 5rem) 5rem; }
+.contacts-heading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 3rem; }
+.contacts-page h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 6vw, 6rem); line-height: 1; }
+.contacts-heading > p { color: var(--color-muted-foreground); font-size: .85rem; line-height: 1.8; }
+.contacts-page h2 { font-family: var(--font-display); font-size: clamp(2.5rem, 4vw, 4rem); line-height: 1.08; font-weight: 400; }
+.contacts-location { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); border: 1px solid var(--color-border); background: var(--color-secondary); }
+.contacts-location-copy { padding: clamp(1.5rem, 3vw, 3rem); }
+.contacts-location iframe { width: 100%; height: 100%; min-height: 420px; border: 0; background: var(--color-muted); }
+.contacts-address { display: flex; gap: .9rem; align-items: start; margin-block: 2rem 1.25rem; }
+.contacts-address svg { width: 20px; height: 20px; flex-shrink: 0; color: var(--color-primary); margin-top: .2rem; }
+.contacts-address p { line-height: 1.7; font-size: .95rem; }
+.contacts-address strong { font-weight: 500; }
+.contacts-muted { color: var(--color-muted-foreground); font-size: .85rem; line-height: 1.8; max-width: 30rem; }
+.contacts-text-link { display: inline-flex; align-items: center; gap: .75rem; margin-top: 1.5rem; color: var(--color-primary); font-size: .8rem; text-decoration: underline; text-underline-offset: 5px; }
+.contacts-text-link svg { width: 17px; height: 17px; }
+.contacts-directions { border-top: 1px solid var(--color-border); margin-top: 1.75rem; padding-top: 1.25rem; }
+.contacts-directions h3 { font-family: var(--font-display); font-size: 1.5rem; }
+.contacts-directions p { white-space: pre-line; font-size: .85rem; line-height: 1.8; margin-top: .75rem; }
+.contacts-conversation { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 4rem; margin-block: 4rem; align-items: start; }
+.contacts-connect { padding-top: 2rem; }
+.contacts-connect .contacts-muted { margin-top: 1.5rem; }
+.contacts-page .contact-icons { gap: 1rem; }
+.contacts-page .contact-icons a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-primary); border-bottom: 1px solid var(--color-border); transition: border-color 150ms ease; }
+.contacts-page .contact-icons a:hover { border-color: var(--color-primary); }
+.contacts-page .contact-icons a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.contacts-page .contact-inline { margin: 0; padding: 2rem; border: 1px solid var(--color-border); background: var(--color-card); }
+.contacts-page .contact-inline h2 { font-size: 2.5rem; margin-bottom: .75rem; }
+.contacts-page .contact-form { max-width: none; }
+.contacts-requisites { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: 3rem; border-top: 1px solid var(--color-border); padding-top: 2.5rem; }
+.contacts-requisites > div > .contacts-muted { margin-top: 1rem; }
+.contacts-requisites-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
+.contacts-requisites h3 { margin-bottom: 1rem; font-size: .8rem; font-weight: 600; color: var(--color-primary); }
+.contacts-requisites dl > div { margin-bottom: 1rem; }
+.contacts-requisites dt { color: var(--color-muted-foreground); font-size: .65rem; letter-spacing: .05em; text-transform: uppercase; }
+.contacts-requisites dd { margin-top: .3rem; font-size: .8rem; line-height: 1.65; overflow-wrap: anywhere; }
+@media (max-width: 800px) {
+ .contacts-heading { display: block; margin-bottom: 2rem; }
+ .contacts-heading > p { margin-top: 1rem; }
+ .contacts-location, .contacts-conversation, .contacts-requisites { grid-template-columns: minmax(0, 1fr); }
+ .contacts-location iframe { min-height: 300px; height: 300px; }
+ .contacts-conversation { gap: 2rem; margin-block: 2.5rem; }
+ .contacts-connect { padding-top: 0; }
+ .contacts-page .contact-inline { padding: 1.5rem; }
+ .contacts-requisites { gap: 2rem; }
+}
+@media (max-width: 480px) {
+ .contacts-requisites-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+}
