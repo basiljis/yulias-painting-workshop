@@ -1,8 +1,15 @@
 import { siteOrigin, siteUrl } from "@/lib/site-url";
+import { workshopCardPrice } from "@/lib/workshop-pricing";
 
 export const siteName = "Мастерская Юлии Просецкой";
+const artistName = "Юлия Просецкая";
+/** Адрес и телефон мастерской, показанные на странице «Контакты». */
+const studioAddress = { streetAddress: "Малый Каковинский переулок, 3", addressLocality: "Москва", addressCountry: "RU" };
+const studioPhone = "+79091565640";
 
 type JsonLd = Record<string, unknown>;
+export type SocialLinks = { telegram: string; instagram: string; whatsapp: string };
+type ServiceInfo = { goal: string; slug: string; description: string; price: number; capacityText?: string };
 
 /** JSON-LD внутри <script>: символ «<» экранируется, чтобы текст не мог закрыть тег. */
 function jsonLdScript(data: JsonLd) {
@@ -42,53 +49,90 @@ export function noindexHead(title: string, description: string) {
   };
 }
 
-export function workshopPath(goal: string) {
-  return `/workshops/${encodeURIComponent(goal)}`;
+export function workshopPath(slug: string) {
+  return `/workshops/${slug}`;
 }
 
-export function organizationJsonLd(): JsonLd {
-  const origin = siteOrigin();
-  return {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    "@id": `${origin}/#organization`,
-    name: siteName,
-    description: "Персональные и групповые мастер-классы по живописи с художником Юлией Просецкой.",
-    url: `${origin}/`,
-    telephone: "+79091565640",
-    email: "info@prosetskaya.ru",
-    address: { "@type": "PostalAddress", streetAddress: "Малый Каковинский переулок, 3", addressLocality: "Москва", addressCountry: "RU" },
-    founder: { "@type": "Person", name: "Юлия Просецкая" },
-  };
+/** Ссылки на соцсети из опубликованных настроек; пустые и не https пропускаются. */
+export function socialProfiles(links: Partial<SocialLinks> | null | undefined): string[] {
+  return [links?.telegram, links?.instagram, links?.whatsapp].filter((url): url is string => typeof url === "string" && url.startsWith("https://"));
+}
+
+/** Настройки сайта, загруженные корневым маршрутом, — для JSON-LD в head(). */
+export function socialLinksFromMatches(matches: ReadonlyArray<{ routeId: string; loaderData?: unknown }>): Partial<SocialLinks> | undefined {
+  const data = matches.find((match) => match.routeId === "__root__")?.loaderData;
+  if (!data || typeof data !== "object" || !("socialLinks" in data)) return undefined;
+  const links = data.socialLinks;
+  return links && typeof links === "object" ? (links as Partial<SocialLinks>) : undefined;
 }
 
 export function websiteJsonLd(): JsonLd {
   const origin = siteOrigin();
-  return { "@context": "https://schema.org", "@type": "WebSite", "@id": `${origin}/#website`, name: siteName, url: `${origin}/`, inLanguage: "ru" };
+  return { "@context": "https://schema.org", "@type": "WebSite", "@id": `${origin}/#website`, name: siteName, url: `${origin}/`, inLanguage: "ru", publisher: { "@id": `${origin}/#organization` } };
 }
 
-export function workshopJsonLd(workshop: { goal: string; description: string; price: number }): JsonLd[] {
+export function personJsonLd(links?: Partial<SocialLinks>): JsonLd {
   const origin = siteOrigin();
-  const url = siteUrl(workshopPath(workshop.goal));
-  return [
-    {
-      "@context": "https://schema.org",
-      "@type": "Service",
-      name: workshop.goal,
-      description: workshop.description,
-      url,
-      serviceType: "Мастер-класс по живописи",
-      areaServed: "Москва",
-      provider: { "@id": `${origin}/#organization` },
-      ...(workshop.price > 0 ? { offers: { "@type": "Offer", price: workshop.price, priceCurrency: "RUB", url } } : {}),
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Мастер-классы", item: `${origin}/` },
-        { "@type": "ListItem", position: 2, name: workshop.goal, item: url },
-      ],
-    },
-  ];
+  const sameAs = socialProfiles(links);
+  return { "@context": "https://schema.org", "@type": "Person", "@id": `${origin}/#artist`, name: artistName, jobTitle: "Художник", url: `${origin}/`, ...(sameAs.length ? { sameAs } : {}) };
+}
+
+/** Мастерская как организация; с адресом и телефоном — только там, где они показаны на странице. */
+export function organizationJsonLd(links?: Partial<SocialLinks>, options: { withAddress?: boolean } = {}): JsonLd {
+  const origin = siteOrigin();
+  const sameAs = socialProfiles(links);
+  return {
+    "@context": "https://schema.org",
+    "@type": options.withAddress ? "LocalBusiness" : "Organization",
+    "@id": `${origin}/#organization`,
+    name: siteName,
+    url: `${origin}/`,
+    founder: { "@type": "Person", "@id": `${origin}/#artist`, name: artistName },
+    ...(options.withAddress ? { address: { "@type": "PostalAddress", ...studioAddress }, telephone: studioPhone } : {}),
+    ...(sameAs.length ? { sameAs } : {}),
+  };
+}
+
+export function breadcrumbJsonLd(name: string, path: string): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: siteName, item: siteUrl("/") },
+      { "@type": "ListItem", position: 2, name, item: siteUrl(path) },
+    ],
+  };
+}
+
+export function serviceJsonLd(service: ServiceInfo): JsonLd {
+  const origin = siteOrigin();
+  const url = siteUrl(workshopPath(service.slug));
+  // Цена — та же «от … ₽ за участника», что видна на странице; без цены предложение не добавляется.
+  const offer = { "@type": "Offer", url, priceCurrency: "RUB", price: service.price, description: [workshopCardPrice(service.price), service.capacityText].filter(Boolean).join(". ") };
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name: service.goal,
+    description: service.description,
+    url,
+    provider: { "@type": "Organization", "@id": `${origin}/#organization`, name: siteName },
+    ...(service.price > 0 ? { offers: offer } : {}),
+  };
+}
+
+/** Список опубликованных мастер-классов главной страницы. */
+export function serviceListJsonLd(services: ServiceInfo[]): JsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Мастер-классы",
+    itemListElement: services.map((service, index) => ({
+      "@type": "ListItem", position: index + 1, name: service.goal, url: siteUrl(workshopPath(service.slug)),
+    })),
+  };
+}
+
+export function workshopJsonLd(service: ServiceInfo): JsonLd[] {
+  return [serviceJsonLd(service), breadcrumbJsonLd(service.goal, workshopPath(service.slug))];
 }

@@ -164,3 +164,9 @@
 - [x] Один источник адреса сайта PUBLIC_SITE_URL=https://prosetskaya.pro для sitemap.xml, robots.txt, canonical, og:url, JSON-LD и писем.
 - [x] В карте сайта только открытые опубликованные страницы; /auth, /account, /admin, /api/, оплата и noindex исключены.
 - [ ] После публикации проверить https://prosetskaya.pro/robots.txt и /sitemap.xml на самом домене.
+
+## Служебные страницы и адреса мастер-классов (21 декабря, вечер)
+- [x] /account и /admin: X-Robots-Tag noindex, nofollow, noarchive и meta robots в исходном HTML; без приватных данных без входа.
+- [x] Поле slug у типов мастер-классов; адреса /workshops/<latin-slug>; 301 со старых кириллических адресов; 404 для неизвестных; sitemap, canonical и внутренние ссылки на новые адреса; тесты маршрутизации.
+- [x] JSON-LD в исходном HTML: WebSite + Person/Organization на сайте, Service + Offer на страницах услуг, BreadcrumbList для вложенных страниц, LocalBusiness только с подтверждённым адресом; данные из опубликованных записей, без вымышленных отзывов, часов и цен.
+- [ ] После публикации проверить на prosetskaya.pro: 301 со старых адресов мастер-классов, заголовок X-Robots-Tag на /account и /admin.

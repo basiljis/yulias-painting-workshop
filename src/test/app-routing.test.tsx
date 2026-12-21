@@ -9,7 +9,7 @@ import { routeTree } from "@/routeTree.gen";
 describe("App routing", () => {
   it("matches a separate workshop page", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
-    expect(router.matchRoutes("/workshops/Для%20интерьера").at(-1)?.routeId).toBe("/workshops/$goal");
+    expect(router.matchRoutes("/workshops/dlya-interera").at(-1)?.routeId).toBe("/workshops/$slug");
   });
   it("matches a page for / instead of falling back to not found", () => {
     const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });

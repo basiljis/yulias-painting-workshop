@@ -15,6 +15,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { isBuiltInType, workshopFilterGroups } from "@/lib/workshop-types";
+import { workshopSlug } from "@/lib/workshop-slug";
 
 const imageExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
 
@@ -93,7 +94,7 @@ export function AdminTypes() {
       };
       if (input.isNew) {
         const sortOrder = Math.max(0, ...(types.data?.map((type) => type.sort_order) ?? [])) + 1;
-        const { error } = await supabase.from("workshop_types").insert({ ...row, goal, sort_order: sortOrder });
+        const { error } = await supabase.from("workshop_types").insert({ ...row, goal, slug: workshopSlug(goal), sort_order: sortOrder });
         if (error) throw new Error(error.code === "23505" ? "Мастер-класс с таким названием уже есть." : "Не удалось добавить мастер-класс.");
       } else {
         const { data, error } = await supabase.from("workshop_types").update(row).eq("goal", goal).select("goal");

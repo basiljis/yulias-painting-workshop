@@ -1,4 +1,4 @@
-import { Link, createFileRoute, notFound, useLoaderData } from "@tanstack/react-router";
+import { Link, createFileRoute, notFound, redirect, useLoaderData } from "@tanstack/react-router";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 
@@ -7,15 +7,19 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { WorkshopForm } from "@/components/WorkshopForm";
 import { noindexHead, pageHead, siteName, workshopJsonLd, workshopPath } from "@/lib/seo";
 import { getWorkshopTypes } from "@/lib/workshop-dates.functions";
+import { resolveWorkshopAddress } from "@/lib/workshop-slug";
 import { workshopCardPrice } from "@/lib/workshop-pricing";
 import { formatArtworkCaption, type ArtworkCaption } from "@/lib/workshop-types";
 import fallbackImage from "@/assets/anniversary-bouquet.webp";
 
-export const Route = createFileRoute("/workshops/$goal")({
+export const Route = createFileRoute("/workshops/$slug")({
   staticData: { sitemap: true },
   loader: async ({ params }) => {
     const types = await getWorkshopTypes();
-    const workshop = types.find((item) => item.goal === params.goal);
+    const address = resolveWorkshopAddress(types, params.slug);
+    // Прежние кириллические адреса переадресуются сервером навсегда, без JavaScript.
+    if (address.kind === "redirect") throw redirect({ to: "/workshops/$slug", params: { slug: address.slug }, statusCode: 301 });
+    const workshop = address.kind === "page" ? types.find((item) => item.slug === address.slug) : undefined;
     if (!workshop) throw notFound();
     return { workshop, types };
   },
@@ -23,7 +27,7 @@ export const Route = createFileRoute("/workshops/$goal")({
     ? pageHead({
         title: `${loaderData.workshop.goal} — ${siteName}`,
         description: loaderData.workshop.description,
-        path: workshopPath(loaderData.workshop.goal),
+        path: workshopPath(loaderData.workshop.slug),
         jsonLd: workshopJsonLd(loaderData.workshop),
       })
     : noindexHead(`Мастер-класс — ${siteName}`, "Мастер-классы с Юлией Просецкой."),

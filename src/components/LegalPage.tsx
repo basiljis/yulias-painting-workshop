@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import { pageHead, siteName } from "@/lib/seo";
+import { breadcrumbJsonLd, pageHead, siteName } from "@/lib/seo";
 
 export function LegalPage({ kicker, title, children }: { kicker: string; title: string; children: ReactNode }) {
   return (
@@ -18,6 +18,6 @@ export function LegalPage({ kicker, title, children }: { kicker: string; title: 
   );
 }
 
-export function legalHead(title: string, description: string, path: string) {
-  return pageHead({ title: `${title} — ${siteName}`, description, path });
+export function legalHead(title: string, description: string, path: string, extraJsonLd: Record<string, unknown>[] = []) {
+  return pageHead({ title: `${title} — ${siteName}`, description, path, jsonLd: [breadcrumbJsonLd(title, path), ...extraJsonLd] });
 }

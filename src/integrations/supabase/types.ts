@@ -416,6 +416,7 @@ export type Database = {
           second_image_path: string | null
           second_image_title: string | null
           second_image_year: string | null
+          slug: string
           sort_order: number
           steps: string
           tags: string[]
@@ -437,6 +438,7 @@ export type Database = {
           second_image_path?: string | null
           second_image_title?: string | null
           second_image_year?: string | null
+          slug: string
           sort_order: number
           steps?: string
           tags?: string[]
@@ -457,6 +459,7 @@ export type Database = {
           second_image_path?: string | null
           second_image_title?: string | null
           second_image_year?: string | null
+          slug?: string
           sort_order?: number
           steps?: string
           tags?: string[]
@@ -476,6 +479,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      workshop_slug: { Args: { _name: string }; Returns: string }
     }
     Enums: {
       app_role: "admin" | "user"

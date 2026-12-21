@@ -25,7 +25,7 @@ import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as PayRequestIdRouteImport } from './routes/pay.$requestId'
-import { Route as WorkshopsGoalRouteImport } from './routes/workshops.$goal'
+import { Route as WorkshopsSlugRouteImport } from './routes/workshops.$slug'
 import { Route as ApiPublicYookassaWebhookRouteImport } from './routes/api/public/yookassa-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -107,9 +107,9 @@ const PayRequestIdRoute = PayRequestIdRouteImport.update({
   path: '/pay/$requestId',
   getParentRoute: () => rootRouteImport,
 } as any)
-const WorkshopsGoalRoute = WorkshopsGoalRouteImport.update({
-  id: '/workshops/$goal',
-  path: '/workshops/$goal',
+const WorkshopsSlugRoute = WorkshopsSlugRouteImport.update({
+  id: '/workshops/$slug',
+  path: '/workshops/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicYookassaWebhookRoute =
@@ -135,7 +135,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/pay/$requestId': typeof PayRequestIdRoute
-  '/workshops/$goal': typeof WorkshopsGoalRoute
+  '/workshops/$slug': typeof WorkshopsSlugRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -154,7 +154,7 @@ export interface FileRoutesByTo {
   '/account': typeof AuthenticatedAccountRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/pay/$requestId': typeof PayRequestIdRoute
-  '/workshops/$goal': typeof WorkshopsGoalRoute
+  '/workshops/$slug': typeof WorkshopsSlugRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
 }
 export interface FileRoutesById {
@@ -175,7 +175,7 @@ export interface FileRoutesById {
   '/_authenticated/account': typeof AuthenticatedAccountRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/pay/$requestId': typeof PayRequestIdRoute
-  '/workshops/$goal': typeof WorkshopsGoalRoute
+  '/workshops/$slug': typeof WorkshopsSlugRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
 }
 export interface FileRouteTypes {
@@ -196,7 +196,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/pay/$requestId'
-    | '/workshops/$goal'
+    | '/workshops/$slug'
     | '/api/public/yookassa-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -215,7 +215,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/pay/$requestId'
-    | '/workshops/$goal'
+    | '/workshops/$slug'
     | '/api/public/yookassa-webhook'
   id:
     | '__root__'
@@ -235,7 +235,7 @@ export interface FileRouteTypes {
     | '/_authenticated/account'
     | '/_authenticated/admin'
     | '/pay/$requestId'
-    | '/workshops/$goal'
+    | '/workshops/$slug'
     | '/api/public/yookassa-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -254,7 +254,7 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
   PayRequestIdRoute: typeof PayRequestIdRoute
-  WorkshopsGoalRoute: typeof WorkshopsGoalRoute
+  WorkshopsSlugRoute: typeof WorkshopsSlugRoute
   ApiPublicYookassaWebhookRoute: typeof ApiPublicYookassaWebhookRoute
 }
 
@@ -372,11 +372,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PayRequestIdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/workshops/$goal': {
-      id: '/workshops/$goal'
-      path: '/workshops/$goal'
-      fullPath: '/workshops/$goal'
-      preLoaderRoute: typeof WorkshopsGoalRouteImport
+    '/workshops/$slug': {
+      id: '/workshops/$slug'
+      path: '/workshops/$slug'
+      fullPath: '/workshops/$slug'
+      preLoaderRoute: typeof WorkshopsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/yookassa-webhook': {
@@ -417,7 +417,7 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
   PayRequestIdRoute: PayRequestIdRoute,
-  WorkshopsGoalRoute: WorkshopsGoalRoute,
+  WorkshopsSlugRoute: WorkshopsSlugRoute,
   ApiPublicYookassaWebhookRoute: ApiPublicYookassaWebhookRoute,
 }
 export const routeTree = rootRouteImport

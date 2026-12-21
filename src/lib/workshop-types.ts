@@ -1,6 +1,7 @@
 import { workshopCardCapacity } from "@/lib/workshop-pricing";
 import { groupGoal, workshopGoals } from "@/lib/workshop-schema";
 import { workshopScenarios } from "@/lib/workshop-scenarios";
+import { workshopSlug } from "@/lib/workshop-slug";
 
 /** Фильтры блока «Возможности»: внутри группы — «или», между группами — «и». */
 export const workshopFilterGroups = [
@@ -12,14 +13,14 @@ export const workshopFilterGroups = [
 export type ArtworkCaption = { title: string | null; author: string | null; year: string | null };
 
 export type WorkshopTypeRow = {
-  goal: string; note: string; description: string; details: string; steps: string; sort_order: number;
+  goal: string; slug?: string | null; note: string; description: string; details: string; steps: string; sort_order: number;
   capacity_text: string; price_rub: number | null; image_path: string | null; tags: string[]; second_image_path?: string | null;
   image_title?: string | null; image_author?: string | null; image_year?: string | null;
   second_image_title?: string | null; second_image_author?: string | null; second_image_year?: string | null;
 };
 
 export type WorkshopType = {
-  goal: string; note: string; description: string; details: string; steps: string[];
+  goal: string; slug: string; note: string; description: string; details: string; steps: string[];
   capacityText: string; price: number; image: string | null; secondImage: string | null; tags: string[];
   imageCaption: ArtworkCaption; secondImageCaption: ArtworkCaption;
 };
@@ -82,14 +83,14 @@ export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, i
   if (useDefaults) {
     const emptyCaption: ArtworkCaption = { title: null, author: null, year: null };
     return workshopScenarios.map((scenario) => ({
-      goal: scenario.title, note: scenario.note, description: scenario.hint, details: scenario.text,
+      goal: scenario.title, slug: workshopSlug(scenario.title), note: scenario.note, description: scenario.hint, details: scenario.text,
       steps: [...("steps" in scenario ? scenario.steps : scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
       capacityText: workshopCardCapacity(scenario.title), price: basePrice, image: null, secondImage: null, tags: [],
       imageCaption: emptyCaption, secondImageCaption: emptyCaption,
     }));
   }
   return [...rows].sort((a, b) => a.sort_order - b.sort_order || a.goal.localeCompare(b.goal)).map((row) => ({
-    goal: row.goal, note: row.note, description: row.description, details: row.details, steps: parseSteps(row.steps),
+    goal: row.goal, slug: row.slug || workshopSlug(row.goal), note: row.note, description: row.description, details: row.details, steps: parseSteps(row.steps),
     capacityText: row.capacity_text, price: typePrice(row.price_rub, basePrice),
     image: (row.image_path ? images.get(row.image_path) : undefined) ?? null, tags: row.tags,
     secondImage: (row.second_image_path ? images.get(row.second_image_path) : undefined) ?? null,

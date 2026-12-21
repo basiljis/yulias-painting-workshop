@@ -52,3 +52,9 @@ use the editor.
 - Yandex Metrika is initialized only after analytics consent; never record private account or payment pages, URL query tokens or session replay, to protect participant data.
 
 - The site's public origin comes only from `siteOrigin()` in `src/lib/site-url.ts` (env `PUBLIC_SITE_URL`, technical hosts rejected); canonical, og:url, JSON-LD, `/sitemap.xml`, `/robots.txt` (a server route, no `public/robots.txt`) and email links use it and never the request host, so preview and hosting domains cannot leak into search results.
+
+- Workshop pages live at `/workshops/$slug`; `workshop_types.slug` is filled and kept immutable by a database trigger (same transliteration as `workshopSlug`), and the route loader 301-redirects a legacy name segment via `resolveWorkshopAddress`, so published links never break.
+
+- JSON-LD is built only by `src/lib/seo.ts` from loader data shown on the page; never add ratings, reviews, hours or prices that are not in published data, and keep the postal address to the contacts page's LocalBusiness.
+
+- `/account` and `/admin` get `X-Robots-Tag` and `no-store` from `privatePagesMiddleware` in `src/start.ts` and render client-only (`ssr: false`), so no private data reaches unauthenticated HTML.

@@ -7,10 +7,11 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 
 import { legalHead } from "@/components/LegalPage";
+import { organizationJsonLd, socialLinksFromMatches } from "@/lib/seo";
 
 export const Route = createFileRoute("/contacts")({
   staticData: { sitemap: true },
-  head: () => legalHead("Контакты и реквизиты", "Как связаться с Юлией Просецкой и реквизиты для оплаты мастер-класса.", "/contacts"),
+  head: ({ matches }) => legalHead("Контакты и реквизиты", "Как связаться с Юлией Просецкой и реквизиты для оплаты мастер-класса.", "/contacts", [organizationJsonLd(socialLinksFromMatches(matches), { withAddress: true })]),
   component: ContactsPage,
 });
 

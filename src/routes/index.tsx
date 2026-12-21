@@ -22,19 +22,24 @@ import { WorkshopForm } from "@/components/WorkshopForm";
 import { UpcomingGroupSessions } from "@/components/UpcomingGroupSessions";
 import { groupLast } from "@/lib/group-calendar";
 import { groupGoal } from "@/lib/workshop-schema";
-import { organizationJsonLd, pageHead, websiteJsonLd } from "@/lib/seo";
+import { organizationJsonLd, pageHead, personJsonLd, serviceListJsonLd, socialLinksFromMatches, websiteJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   loader: () => getWorkshopTypes(),
-  head: () => pageHead({
+  head: ({ loaderData, matches }) => pageHead({
     title: "Мастерская Юлии Просецкой — ваша картина с художником",
     description:
       "Создайте картину для себя, интерьера или в подарок на персональном мастер-классе с художником Юлией Просецкой. Выберите жанр, направление и референсы.",
     ogDescription: "От первого эскиза до собственной картины — в творческой мастерской с профессиональным художником.",
     path: "/",
     card: "summary_large_image",
-    jsonLd: [organizationJsonLd(), websiteJsonLd()],
+    jsonLd: [
+      websiteJsonLd(),
+      organizationJsonLd(socialLinksFromMatches(matches)),
+      personJsonLd(socialLinksFromMatches(matches)),
+      ...(loaderData?.length ? [serviceListJsonLd(loaderData)] : []),
+    ],
   }),
   component: Index,
 });
@@ -254,7 +259,7 @@ function Index() {
                   <div className="card-pricing"><p>{workshopCardPrice(item.price)}</p><span>{item.capacityText}</span></div>
                 </div>
                 <div className="certificate-actions">
-                  <Link to="/workshops/$goal" params={{ goal: item.goal }} className="scenario-details-trigger" aria-label={`${item.title} — подробнее`}>
+                  <Link to="/workshops/$slug" params={{ slug: item.slug }} className="scenario-details-trigger" aria-label={`${item.title} — подробнее`}>
                     Подробнее <ArrowUpRight aria-hidden="true" />
                   </Link>
                   <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
@@ -279,8 +284,8 @@ function Index() {
                   <p>{workshopCardPrice(item.price)}</p>
                   <span>{item.capacityText}</span>
                 </div>
-                {item.goal === groupGoal ? <UpcomingGroupSessions /> : null}
-                <Link to="/workshops/$goal" params={{ goal: item.goal }} className="scenario-details-trigger"
+                {item.goal === groupGoal ? <UpcomingGroupSessions slug={item.slug} /> : null}
+                <Link to="/workshops/$slug" params={{ slug: item.slug }} className="scenario-details-trigger"
                     aria-label={`${item.title} — подробнее`}>
                   Подробнее <ArrowUpRight aria-hidden="true" />
                 </Link>

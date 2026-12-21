@@ -11,7 +11,7 @@ import {
 import { siteOrigin } from "@/lib/site-url";
 import type { Database } from "@/integrations/supabase/types";
 
-const workshopRouteId = "/workshops/$goal";
+const workshopRouteId = "/workshops/$slug";
 
 export const Route = createFileRoute("/sitemap.xml")({
   staticData: { sitemap: false },
@@ -37,14 +37,14 @@ export const Route = createFileRoute("/sitemap.xml")({
 
           const pageSize = 1000;
           for (let offset = 0; ; ) {
-            const { data, error } = await supabase.from("workshop_types").select("goal")
-              .eq("is_published", true).order("goal")
+            const { data, error } = await supabase.from("workshop_types").select("slug")
+              .eq("is_published", true).order("slug")
               .range(offset, offset + pageSize - 1);
             if (error) throw error;
             if (data.length === 0) break;
             for (const row of data) {
               const location = router.buildLocation({
-                to: "/workshops/$goal", params: { goal: row.goal }, search: () => ({}), hash: "",
+                to: "/workshops/$slug", params: { slug: row.slug }, search: () => ({}), hash: "",
               });
               const path = sitemapPathForLocation(router, location, workshopRouteId);
               if (path) entries.push({ path });
