@@ -64,10 +64,11 @@ const defaultSocialLinks = {
 
 export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await publicClient().from("workshop_settings")
-    .select("price_per_person_rub, telegram_url, instagram_url, whatsapp_url").maybeSingle();
+    .select("price_per_person_rub, telegram_url, instagram_url, whatsapp_url, directions").maybeSingle();
   if (error) console.error("workshop_settings read failed", error.message);
   return {
     pricePerPerson: data?.price_per_person_rub ?? defaultPricePerPerson,
+    directions: data?.directions ?? "",
     socialLinks: {
       telegram: data?.telegram_url ?? defaultSocialLinks.telegram,
       instagram: data?.instagram_url ?? defaultSocialLinks.instagram,

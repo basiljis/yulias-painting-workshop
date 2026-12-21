@@ -373,6 +373,7 @@ export type Database = {
       }
       workshop_settings: {
         Row: {
+          directions: string
           id: boolean
           instagram_url: string
           price_per_person_rub: number
@@ -381,6 +382,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          directions?: string
           id?: boolean
           instagram_url?: string
           price_per_person_rub?: number
@@ -388,6 +390,7 @@ export type Database = {
           whatsapp_url?: string
         }
         Update: {
+          directions?: string
           id?: boolean
           instagram_url?: string
           price_per_person_rub?: number

@@ -555,3 +555,48 @@ export function AdminSocialLinks() {
     </section>
   );
 }
+
+/* ---------- Контакты ---------- */
+export function AdminDirections() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [directions, setDirections] = useState("");
+  const current = useQuery({
+    queryKey: ["admin-directions"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("workshop_settings").select("directions").eq("id", true).single();
+      if (error) throw error;
+      return data.directions;
+    },
+  });
+  useEffect(() => { if (current.data !== undefined) setDirections(current.data); }, [current.data]);
+  const save = useMutation({
+    mutationFn: async () => {
+      const { data, error } = await supabase.from("workshop_settings")
+        .update({ directions: directions.trim() }).eq("id", true).select("id").single();
+      if (error || !data) throw new Error("Не удалось сохранить инструкцию.");
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin-directions"] });
+      await router.invalidate({ sync: true });
+    },
+  });
+  return (
+    <section aria-label="Контакты и проход" className="max-w-xl">
+      <h2 className="font-display text-3xl">Контакты и проход</h2>
+      <p className="mt-3 text-sm text-muted-foreground">Москва, Малый Каковинский переулок, 3. Инструкция публикуется на странице «Контакты». Пустое поле скрывает этот раздел.</p>
+      <form className="mt-6 grid gap-5 border border-border bg-card p-6" onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
+        <div className="grid gap-2">
+          <Label htmlFor="workshop-directions">Как пройти на мастер-класс</Label>
+          <Textarea id="workshop-directions" rows={8} maxLength={5000} value={directions}
+            onChange={(event) => { setDirections(event.target.value); save.reset(); }} />
+          <p className="text-xs text-muted-foreground">Укажите ближайшее метро, вход, этаж и ориентиры.</p>
+        </div>
+        {current.isError ? <p role="alert">Не удалось загрузить инструкцию.</p> : null}
+        {save.isError ? <p role="alert">{save.error.message}</p> : null}
+        {save.isSuccess ? <p role="status">Инструкция сохранена.</p> : null}
+        <Button type="submit" disabled={save.isPending || current.isPending || current.isError}>{save.isPending ? "Сохраняем…" : "Сохранить инструкцию"}</Button>
+      </form>
+    </section>
+  );
+}
