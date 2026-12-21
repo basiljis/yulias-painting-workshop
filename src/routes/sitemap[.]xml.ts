@@ -8,9 +8,9 @@ import {
   sitemapXML,
   type SitemapEntry,
 } from "@/lib/sitemap";
+import { siteOrigin } from "@/lib/site-url";
 import type { Database } from "@/integrations/supabase/types";
 
-const BASE_URL = "https://yulias-painting-workshop.lovable.app";
 const workshopRouteId = "/workshops/$goal";
 
 export const Route = createFileRoute("/sitemap.xml")({
@@ -59,7 +59,7 @@ export const Route = createFileRoute("/sitemap.xml")({
             headers: { "Cache-Control": "no-store" },
           });
         }
-        return new Response(sitemapXML(BASE_URL, entries), {
+        return new Response(sitemapXML(siteOrigin(), entries), {
           headers: { "Content-Type": "application/xml", "Cache-Control": "public, max-age=3600" },
         });
       },

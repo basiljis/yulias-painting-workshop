@@ -1,4 +1,4 @@
-import { canonicalEmailUrl, defaultSiteOrigin } from "@/lib/site-url";
+import { canonicalEmailUrl, siteOrigin } from "@/lib/site-url";
 
 /**
  * Единое оформление писем мастерской. Цвета повторяют палитру сайта (src/styles.css);
@@ -51,7 +51,7 @@ export function formatEmailDate(isoDate: string) {
 
 /** Собирает письмо в оформлении сайта: HTML и текстовую копию для программ без HTML. */
 export function renderEmail(input: EmailContent) {
-  const content = { ...input, siteUrl: defaultSiteOrigin, ...(input.button ? { button: { ...input.button, url: canonicalEmailUrl(input.button.url) } } : {}) };
+  const content = { ...input, siteUrl: siteOrigin(), ...(input.button ? { button: { ...input.button, url: canonicalEmailUrl(input.button.url) } } : {}) };
   const siteHost = content.siteUrl.replace(/^https?:\/\//, "");
   const rows = content.rows?.filter(([, value]) => value.trim() !== "") ?? [];
   const paragraphs = content.paragraphs
@@ -95,7 +95,7 @@ ${paragraphs}${table}${button}${note}
 </td></tr>
 <tr><td align="center" style="padding:22px 12px 0;font-family:${sans};font-size:12px;line-height:1.7;color:${colors.muted};">
 Живопись и мастер-классы с художником Юлией Просецкой<br>
-<a href="${defaultSiteOrigin}/rules" style="color:${colors.muted};">Правила посещения</a> &nbsp;·&nbsp; <a href="${defaultSiteOrigin}/privacy" style="color:${colors.muted};">Политика конфиденциальности</a> &nbsp;·&nbsp; <a href="${defaultSiteOrigin}/payment" style="color:${colors.muted};">Оплата и возврат</a><br>
+<a href="${siteOrigin()}/rules" style="color:${colors.muted};">Правила посещения</a> &nbsp;·&nbsp; <a href="${siteOrigin()}/privacy" style="color:${colors.muted};">Политика конфиденциальности</a> &nbsp;·&nbsp; <a href="${siteOrigin()}/payment" style="color:${colors.muted};">Оплата и возврат</a><br>
 <a href="${escapeHtml(content.siteUrl)}" style="color:${colors.muted};">${escapeHtml(siteHost)}</a> &nbsp;·&nbsp; <a href="mailto:info@prosetskaya.ru" style="color:${colors.muted};">info@prosetskaya.ru</a>
 </td></tr>
 </table>
@@ -112,9 +112,9 @@ ${paragraphs}${table}${button}${note}
     ...(content.button ? ["", `${content.button.label}: ${content.button.url}`] : []),
     ...(content.note ? ["", content.note] : []),
     "",
-    `Правила посещения: ${defaultSiteOrigin}/rules`,
-    `Политика конфиденциальности: ${defaultSiteOrigin}/privacy`,
-    `Оплата и возврат: ${defaultSiteOrigin}/payment`,
+    `Правила посещения: ${siteOrigin()}/rules`,
+    `Политика конфиденциальности: ${siteOrigin()}/privacy`,
+    `Оплата и возврат: ${siteOrigin()}/payment`,
     `${emailBrandName} — ${siteHost}`,
   ].join("\n");
 

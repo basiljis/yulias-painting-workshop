@@ -10,7 +10,7 @@ import { legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/contacts")({
   staticData: { sitemap: true },
-  head: () => legalHead("Контакты и реквизиты", "Как связаться с Юлией Просецкой и реквизиты для оплаты мастер-класса."),
+  head: () => legalHead("Контакты и реквизиты", "Как связаться с Юлией Просецкой и реквизиты для оплаты мастер-класса.", "/contacts"),
   component: ContactsPage,
 });
 

@@ -4,7 +4,7 @@ import { LegalPage, legalHead } from "@/components/LegalPage";
 
 export const Route = createFileRoute("/terms")({
   staticData: { sitemap: true },
-  head: () => legalHead("Пользовательское соглашение", "Условия использования сайта мастерской Юлии Просецкой и личного кабинета."),
+  head: () => legalHead("Пользовательское соглашение", "Условия использования сайта мастерской Юлии Просецкой и личного кабинета.", "/terms"),
   component: TermsPage,
 });
 

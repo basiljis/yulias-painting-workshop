@@ -24,8 +24,8 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
       YOOKASSA_SECRET_KEY: ${YOOKASSA_SECRET_KEY:-}
       TIMEWEB_SMTP_PASSWORD: ${TIMEWEB_SMTP_PASSWORD:-}
-      # Адрес сайта для ссылок в письмах (оплата, новый пароль, подтверждение почты).
-      SITE_URL: ${SITE_URL:-https://prosetskaya.pro}
+      # Единственный адрес сайта: canonical, og:url, sitemap, robots.txt и ссылки в письмах.
+      PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://prosetskaya.pro}
 
 volumes:
   maintenance_flags:

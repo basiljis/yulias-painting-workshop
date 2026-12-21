@@ -5,7 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { WorkshopForm } from "@/components/WorkshopForm";
-import { legalHead } from "@/components/LegalPage";
+import { noindexHead, pageHead, siteName, workshopJsonLd, workshopPath } from "@/lib/seo";
 import { getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { workshopCardPrice } from "@/lib/workshop-pricing";
 import { formatArtworkCaption, type ArtworkCaption } from "@/lib/workshop-types";
@@ -19,7 +19,14 @@ export const Route = createFileRoute("/workshops/$goal")({
     if (!workshop) throw notFound();
     return { workshop, types };
   },
-  head: ({ loaderData }) => legalHead(loaderData?.workshop.goal ?? "Мастер-класс", loaderData?.workshop.description ?? "Мастер-классы с Юлией Просецкой."),
+  head: ({ loaderData }) => loaderData
+    ? pageHead({
+        title: `${loaderData.workshop.goal} — ${siteName}`,
+        description: loaderData.workshop.description,
+        path: workshopPath(loaderData.workshop.goal),
+        jsonLd: workshopJsonLd(loaderData.workshop),
+      })
+    : noindexHead(`Мастер-класс — ${siteName}`, "Мастер-классы с Юлией Просецкой."),
   errorComponent: () => <main className="page-shell legal-page"><h1>Не удалось открыть мастер-класс</h1><Link to="/">Вернуться на сайт</Link></main>,
   notFoundComponent: () => <main className="page-shell legal-page"><h1>Мастер-класс не найден</h1><Link to="/" hash="possibilities">Все мастер-классы</Link></main>,
   component: WorkshopPage,

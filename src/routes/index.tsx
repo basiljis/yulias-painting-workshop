@@ -22,30 +22,19 @@ import { WorkshopForm } from "@/components/WorkshopForm";
 import { UpcomingGroupSessions } from "@/components/UpcomingGroupSessions";
 import { groupLast } from "@/lib/group-calendar";
 import { groupGoal } from "@/lib/workshop-schema";
+import { organizationJsonLd, pageHead, websiteJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
   loader: () => getWorkshopTypes(),
-  head: () => ({
-    meta: [
-      { title: "Мастерская Юлии Просецкой — ваша картина с художником" },
-      {
-        name: "description",
-        content:
-          "Создайте картину для себя, интерьера или в подарок на персональном мастер-классе с художником Юлией Просецкой. Выберите жанр, направление и референсы.",
-      },
-      {
-        property: "og:title",
-        content: "Мастерская Юлии Просецкой — ваша картина с художником",
-      },
-      {
-        property: "og:description",
-        content:
-          "От первого эскиза до собственной картины — в творческой мастерской с профессиональным художником.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
+  head: () => pageHead({
+    title: "Мастерская Юлии Просецкой — ваша картина с художником",
+    description:
+      "Создайте картину для себя, интерьера или в подарок на персональном мастер-классе с художником Юлией Просецкой. Выберите жанр, направление и референсы.",
+    ogDescription: "От первого эскиза до собственной картины — в творческой мастерской с профессиональным художником.",
+    path: "/",
+    card: "summary_large_image",
+    jsonLd: [organizationJsonLd(), websiteJsonLd()],
   }),
   component: Index,
 });
