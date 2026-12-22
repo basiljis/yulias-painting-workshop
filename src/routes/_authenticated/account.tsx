@@ -6,6 +6,7 @@ import { CalendarDays, UserRound, Settings2, ArrowUpRight, Paintbrush } from "lu
 
 import { CabinetShell } from "@/components/CabinetShell";
 import { CookieSettingsForm } from "@/components/CookieConsent";
+import { TelegramSignIn } from "@/components/TelegramSignIn";
 import { formatGroupDate } from "@/components/GroupSessionPicker";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
@@ -19,6 +20,8 @@ import { useIsAdmin } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyRequestStatus } from "@/lib/request-emails.functions";
 import { canCancelRequest, requestStatusLabel } from "@/lib/request-status";
+import { visibleEmail } from "@/lib/telegram-auth";
+import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
 export const Route = createFileRoute("/_authenticated/account")({
@@ -50,7 +53,7 @@ function AccountPage() {
     { id: "settings", label: "Настройки", icon: Settings2 },
   ];
   return (
-    <CabinetShell kicker="Ваше творческое пространство" title="Личный кабинет" email={user.email} isAdmin={isAdmin}>
+    <CabinetShell kicker="Ваше творческое пространство" title="Личный кабинет" email={visibleEmail(user.email) || "Вход через Telegram"} isAdmin={isAdmin}>
       <div className="account-layout">
         <aside className="account-sidebar">
           <nav aria-label="Разделы личного кабинета" className="account-navigation">
@@ -71,8 +74,9 @@ function AccountPage() {
         <div className="account-content" key={active}>
           {active === "requests" ? <MyRequests userId={user.id} /> : null}
           {active === "profile" ? <ProfileForm userId={user.id} /> : null}
+          {active === "settings" ? <TelegramSettings userId={user.id} /> : null}
           {active === "settings" ? (
-            <section aria-labelledby="account-cookies-title">
+            <section aria-labelledby="account-cookies-title" className="mt-12">
               <p className="account-section-kicker">Ваши предпочтения</p>
               <h2 id="account-cookies-title" className="font-display text-3xl">Настройки cookies</h2>
               <p className="account-section-description">Управляйте использованием cookies на сайте. Выбор можно изменить в любое время.</p>
@@ -82,6 +86,40 @@ function AccountPage() {
         </div>
       </div>
     </CabinetShell>
+  );
+}
+
+function TelegramSettings({ userId }: { userId: string }) {
+  const queryClient = useQueryClient();
+  const loadEnabled = useServerFn(getTelegramEnabled);
+  const enabled = useQuery({ queryKey: ["telegram-enabled"], queryFn: () => loadEnabled(), staleTime: 300_000 });
+  const linked = useQuery({
+    queryKey: ["telegram-account", userId],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("telegram_accounts").select("username, first_name").eq("user_id", userId).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  if (!linked.data && !enabled.data?.enabled) return null;
+  return (
+    <section aria-labelledby="account-telegram-title">
+      <p className="account-section-kicker">Уведомления</p>
+      <h2 id="account-telegram-title" className="font-display text-3xl">Telegram</h2>
+      <p className="account-section-description">
+        Получайте в Telegram сообщения о заявке, подтверждении записи и оплате и входите в кабинет без пароля.
+      </p>
+      <div className="account-panel">
+        {linked.data ? (
+          <p role="status" className="text-sm">
+            Telegram привязан{linked.data.username ? `: @${linked.data.username}` : linked.data.first_name ? `: ${linked.data.first_name}` : ""}. Уведомления приходят в чат с ботом.
+          </p>
+        ) : (
+          <TelegramSignIn mode="link" label="Привязать Telegram"
+            onDone={() => void queryClient.invalidateQueries({ queryKey: ["telegram-account", userId] })} />
+        )}
+      </div>
+    </section>
   );
 }
 

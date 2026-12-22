@@ -171,18 +171,20 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
         ["Референсы", referenceText],
         ["Комментарий", submission.comment || "—"],
       ];
-      await sendTimewebMail({
-        ...ownerNoticeEmail({
-          subject: "Новая заявка на мастер-класс",
-          kicker: "Заявка с сайта",
-          title: "Новая заявка",
-          intro: `${submission.name} оставил(а) заявку на мастер-класс.`,
-          rows,
-          siteUrl: currentSiteOrigin(),
-        }),
-        notificationId: `workshop-request-${id}`,
-        ...(isEmail ? { replyTo: submission.contact } : {}),
+      const notice = ownerNoticeEmail({
+        subject: "Новая заявка на мастер-класс",
+        kicker: "Заявка с сайта",
+        title: "Новая заявка",
+        intro: `${submission.name} оставил(а) заявку на мастер-класс.`,
+        rows,
+        siteUrl: currentSiteOrigin(),
       });
+      const { notifyTelegramAdmins } = await import("@/lib/telegram.server");
+      const { mailTextForTelegram } = await import("@/lib/telegram-auth");
+      await Promise.all([
+        sendTimewebMail({ ...notice, notificationId: `workshop-request-${id}`, ...(isEmail ? { replyTo: submission.contact } : {}) }),
+        notifyTelegramAdmins(mailTextForTelegram(notice.text)),
+      ]);
       const { sendRequestReceivedEmail } = await import("@/lib/request-emails.server");
       await sendRequestReceivedEmail(id);
       })());

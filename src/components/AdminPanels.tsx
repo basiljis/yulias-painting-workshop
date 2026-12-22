@@ -1,24 +1,18 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useServerFn } from "@tanstack/react-start";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
-import { AdminRequestPayments } from "@/components/AdminRequestPayments";
 import { formatGroupDate } from "@/components/GroupSessionPicker";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
-import { notifyRequestStatus } from "@/lib/request-emails.functions";
-import { requestStatusLabel, requestStatuses } from "@/lib/request-status";
 import { isOptionalHttpsUrl } from "@/lib/social-links";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
@@ -43,133 +37,6 @@ function ConfirmDelete({ title, text, onConfirm }: { title: string; text: string
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
-  );
-}
-
-/* ---------- Заявки ---------- */
-
-export function AdminRequests() {
-  const queryClient = useQueryClient();
-  const [files, setFiles] = useState<Record<string, string[]>>({});
-  const [problem, setProblem] = useState("");
-  const requests = useQuery({
-    queryKey: ["admin-requests"],
-    queryFn: async () => {
-      const { data, error } = await supabase.from("workshop_requests")
-        .select("*, group_sessions(session_date, theme), workshop_payments(id, amount_rub, kind, method, status, paid_at, note)")
-        .order("created_at", { ascending: false }).order("id").limit(200);
-      if (error) throw error;
-      return data;
-    },
-  });
-  const refresh = () => Promise.all([
-    queryClient.invalidateQueries({ queryKey: ["admin-requests"] }),
-    queryClient.invalidateQueries({ queryKey: ["admin-groups"] }),
-    queryClient.invalidateQueries({ queryKey: ["admin-dates"] }),
-    queryClient.invalidateQueries({ queryKey: ["group-sessions"] }),
-    queryClient.invalidateQueries({ queryKey: ["workshop-dates"] }),
-  ]);
-  const sendStatusEmail = useServerFn(notifyRequestStatus);
-  const setStatus = useMutation({
-    mutationFn: async (input: { id: string; status: string }) => {
-      const { error } = await supabase.from("workshop_requests").update({ status: input.status }).eq("id", input.id);
-      if (error) throw error;
-      // Письмо участнику не должно мешать самой смене статуса.
-      await sendStatusEmail({ data: { requestId: input.id } }).catch(() => undefined);
-    },
-    onMutate: () => setProblem(""),
-    onError: () => setProblem("Не удалось изменить статус."),
-    onSuccess: refresh,
-  });
-  const remove = useMutation({
-    mutationFn: async (id: string) => {
-      const { error } = await supabase.from("workshop_requests").delete().eq("id", id);
-      if (error) throw error;
-    },
-    onMutate: () => setProblem(""),
-    onError: () => setProblem("Не удалось удалить заявку."),
-    onSuccess: refresh,
-  });
-
-  const objectUrls = useRef<string[]>([]);
-  useEffect(() => () => { for (const url of objectUrls.current) URL.revokeObjectURL(url); }, []);
-
-  async function openFiles(id: string, paths: string[]) {
-    // Файлы скачиваются от имени администратора при каждом открытии: ссылок, действующих без проверки прав, не создаётся.
-    const bucket = supabase.storage.from("workshop-references");
-    const results = await Promise.all(paths.map((path) => bucket.download(path)));
-    const urls = results.flatMap((result) => (result.data ? [URL.createObjectURL(result.data)] : []));
-    objectUrls.current.push(...urls);
-    if (urls.length === 0) {
-      setProblem("Не удалось открыть файлы заявки.");
-      return;
-    }
-    setFiles((current) => ({ ...current, [id]: urls }));
-  }
-
-  return (
-    <section aria-label="Заявки">
-      <p className="text-sm text-muted-foreground">Показаны последние 200 заявок, новые сверху.</p>
-      {requests.isPending ? <p role="status" className="mt-6 text-sm">Загружаем заявки…</p> : null}
-      {requests.isError ? <p role="alert" className="mt-6 text-sm text-destructive">Не удалось загрузить заявки.</p> : null}
-      {problem ? <p role="alert" className="mt-6 text-sm text-destructive">{problem}</p> : null}
-      {requests.data?.length === 0 ? <p className="mt-6 text-sm">Заявок пока нет.</p> : null}
-      <ul className="mt-6 grid gap-4">
-        {requests.data?.map((request) => {
-          const paths = [...request.reference_paths, ...request.interior_paths];
-          const opened = files[request.id];
-          return (
-            <li key={request.id} className="border border-border bg-card p-6" data-testid="admin-request">
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="min-w-0">
-                  <h3 className="font-display text-2xl">{request.name}</h3>
-                  <p className="text-sm text-muted-foreground">{request.contact} · {new Date(request.created_at).toLocaleString("ru-RU")}</p>
-                </div>
-                <div className="flex flex-wrap items-center gap-3">
-                  {request.user_id ? <Badge variant="secondary">Есть кабинет</Badge> : null}
-                  <Select value={request.status} disabled={request.status === "cancelled"}
-                    onValueChange={(status) => setStatus.mutate({ id: request.id, status })}>
-                    <SelectTrigger className="w-44" aria-label="Статус заявки"><SelectValue /></SelectTrigger>
-                    <SelectContent>
-                      {requestStatuses.map((status) => <SelectItem key={status} value={status}>{requestStatusLabel(status)}</SelectItem>)}
-                    </SelectContent>
-                  </Select>
-                  <ConfirmDelete title="Удалить заявку?" onConfirm={() => remove.mutate(request.id)}
-                    text="Заявка исчезнет без возможности восстановления. Место или дата освободятся." />
-                </div>
-              </div>
-              <dl className="mt-5 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                <div><dt className="text-muted-foreground">Сценарий</dt><dd>{request.goal}</dd></div>
-                <div><dt className="text-muted-foreground">Дата</dt><dd>{
-                  request.group_sessions ? `${request.group_sessions.theme}, ${formatGroupDate(request.group_sessions.session_date)}`
-                    : request.booking_date ? formatGroupDate(request.booking_date) : "Согласовать"}</dd></div>
-                <div><dt className="text-muted-foreground">Участие</dt><dd>{request.participants} · {request.participant_count ?? 1} чел.</dd></div>
-                <div><dt className="text-muted-foreground">Стоимость</dt><dd>{request.estimated_price_rub ? formatWorkshopPrice(request.estimated_price_rub) : "—"}</dd></div>
-                <div><dt className="text-muted-foreground">Направление и жанр</dt><dd>{request.direction} · {request.genre}</dd></div>
-                <div><dt className="text-muted-foreground">Материалы</dt><dd>{request.materials ?? "—"}</dd></div>
-                {request.artwork_title ? <div><dt className="text-muted-foreground">Картина Юлии</dt><dd>{request.artwork_title}</dd></div> : null}
-              </dl>
-              {request.comment ? <p className="mt-4 text-sm"><span className="text-muted-foreground">Комментарий: </span>{request.comment}</p> : null}
-              <AdminRequestPayments request={request} />
-              {paths.length && !opened ? (
-                <Button variant="link" className="mt-3 h-auto p-0" onClick={() => void openFiles(request.id, paths)}>
-                  Показать файлы ({paths.length})
-                </Button>
-              ) : null}
-              {opened ? (
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {opened.map((url, index) => (
-                    <a key={url} href={url} target="_blank" rel="noreferrer">
-                      <img src={url} alt={`Файл ${index + 1} из заявки`} className="h-28 w-28 border border-border object-cover" />
-                    </a>
-                  ))}
-                </div>
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
-    </section>
   );
 }
 

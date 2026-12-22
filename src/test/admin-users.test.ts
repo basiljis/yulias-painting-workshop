@@ -19,9 +19,9 @@ describe("управление пользователями", () => {
   it("выгружает в Excel имя, почту, роль и число заявок", () => {
     const row = userExportRow({
       id: "1", email: "anna@example.com", name: "Анна", contact: "anna@example.com",
-      createdAt: "2026-12-22T06:00:00Z", lastSignInAt: null, confirmed: true, isAdmin: true, requestCount: 2,
+      createdAt: "2026-12-22T06:00:00Z", lastSignInAt: null, confirmed: true, isAdmin: true, requestCount: 2, telegram: "@anna",
     });
     expect(row).toHaveLength(userExportHeader.length);
-    expect(row).toEqual(["Анна", "anna@example.com", "", "Администратор", "Да", "22.12.2026", "", 2]);
+    expect(row).toEqual(["Анна", "anna@example.com", "", "Администратор", "Да", "22.12.2026", "", 2, "@anna"]);
   });
 });

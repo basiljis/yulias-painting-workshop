@@ -1,13 +1,16 @@
 import { Link, Navigate, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState, type FormEvent } from "react";
 
+import { TelegramSignIn } from "@/components/TelegramSignIn";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuthUser } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { registerAccount, requestPasswordReset } from "@/lib/auth-email.functions";
+import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 
 export const Route = createFileRoute("/auth")({
   staticData: { sitemap: false },
@@ -51,6 +54,8 @@ function AuthPage() {
   const { token_hash: confirmationToken } = Route.useSearch();
   const register = useServerFn(registerAccount);
   const resetPassword = useServerFn(requestPasswordReset);
+  const loadTelegram = useServerFn(getTelegramEnabled);
+  const telegram = useQuery({ queryKey: ["telegram-enabled"], queryFn: () => loadTelegram(), staleTime: 300_000 });
 
   if (user) return <Navigate to="/account" replace />;
 
@@ -149,6 +154,13 @@ function AuthPage() {
             {busy ? "Подождите…" : mode === "signin" ? "Войти" : mode === "signup" ? "Зарегистрироваться" : "Отправить ссылку"}
           </Button>
         </form>
+        {telegram.data?.enabled && mode !== "forgot" ? (
+          <div className="mt-6 grid gap-4">
+            <p className="auth-divider"><span>или</span></p>
+            <TelegramSignIn mode="login" label={mode === "signup" ? "Зарегистрироваться через Telegram" : "Войти через Telegram"}
+              onDone={() => void navigate({ to: "/account" })} />
+          </div>
+        ) : null}
         <div className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm">
           {mode !== "signin" ? <Button variant="link" className="h-auto p-0" onClick={() => switchMode("signin")}>У меня есть аккаунт</Button> : null}
           {mode !== "signup" ? <Button variant="link" className="h-auto p-0" onClick={() => switchMode("signup")}>Зарегистрироваться</Button> : null}

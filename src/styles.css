@@ -2581,3 +2581,45 @@
 @media (max-width: 480px) {
  .contacts-requisites-grid { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
+
+/* Вход через Telegram */
+.auth-divider { display: flex; align-items: center; gap: 0.9rem; color: var(--color-muted-foreground); font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; }
+.auth-divider::before, .auth-divider::after { content: ""; flex: 1; height: 1px; background: var(--color-border); }
+
+/* Заявки в панели администратора */
+.request-filters { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+.request-search { position: relative; }
+.request-search > svg { position: absolute; left: 0.75rem; top: 50%; width: 1rem; height: 1rem; transform: translateY(-50%); color: var(--color-muted-foreground); pointer-events: none; }
+.request-search input { padding-left: 2.3rem; }
+.request-list { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
+.request-row { border: 1px solid var(--color-border); background: var(--color-card); }
+.request-row[data-expanded] { border-color: var(--color-primary); }
+.request-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem 1rem; padding: 1rem 1.15rem; }
+.request-kind { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid var(--color-border); color: var(--color-primary); background: var(--color-background); }
+.request-kind svg { width: 1.15rem; height: 1.15rem; }
+.request-name { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; overflow-wrap: anywhere; }
+.request-goal { margin-top: 0.15rem; font-size: 0.85rem; overflow-wrap: anywhere; }
+.request-meta { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin-top: 0.35rem; color: var(--color-muted-foreground); font-size: 0.78rem; }
+.request-meta span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.request-meta svg { width: 0.85rem; height: 0.85rem; flex-shrink: 0; }
+.request-chips { display: flex; flex-wrap: wrap; gap: 0.4rem; grid-column: 1 / -1; }
+.request-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.3rem 0.65rem; border: 1px solid var(--color-border); font-size: 0.75rem; line-height: 1.2; color: var(--color-foreground); background: var(--color-background); }
+.request-chip svg { width: 0.9rem; height: 0.9rem; flex-shrink: 0; }
+.request-chip[data-tone="new"], .request-chip[data-tone="pay-prepaid"] { border-color: var(--color-primary); color: var(--color-primary); }
+.request-chip[data-tone="confirmed"], .request-chip[data-tone="pay-paid"] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-primary-foreground); }
+.request-chip[data-tone="cancelled"], .request-chip[data-tone="pay-cancelled"], .request-chip[data-tone="pay-no_price"], .request-chip[data-tone="done"] { color: var(--color-muted-foreground); }
+.request-toggle { grid-column: 1 / -1; justify-self: start; }
+.request-toggle svg { transition: transform 0.2s ease; }
+.request-toggle svg[data-open] { transform: rotate(180deg); }
+.request-details { padding: 1.15rem; border-top: 1px solid var(--color-border); }
+@media (min-width: 640px) {
+  .request-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .request-search { grid-column: 1 / -1; }
+}
+@media (min-width: 1100px) {
+  .request-filters { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
+  .request-search { grid-column: auto; }
+  .request-summary { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .request-chips { grid-column: auto; flex-direction: column; align-items: flex-end; }
+  .request-toggle { grid-column: auto; justify-self: end; }
+}

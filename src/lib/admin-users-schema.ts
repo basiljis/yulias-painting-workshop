@@ -1,9 +1,12 @@
 import { z } from "zod";
 
+import { isTelegramEmail } from "@/lib/telegram-auth";
+
 /** Ручное добавление пользователя администратором. Пустой пароль — человек задаст его сам по ссылке из письма. */
 export const createUserSchema = z.object({
   name: z.string().trim().min(1, "Укажите имя").max(120),
-  email: z.string().trim().toLowerCase().email("Укажите корректную почту").max(254),
+  email: z.string().trim().toLowerCase().email("Укажите корректную почту").max(254)
+    .refine((value) => !isTelegramEmail(value), "Укажите корректную почту"),
   contact: z.string().trim().max(200).default(""),
   password: z.union([
     z.literal(""),
@@ -19,6 +22,8 @@ export type AdminUser = {
   email: string;
   name: string;
   contact: string;
+  /** Имя пользователя в Telegram, «Telegram» без имени или пустая строка, если Telegram не привязан. */
+  telegram: string;
   createdAt: string;
   lastSignInAt: string | null;
   confirmed: boolean;
@@ -30,14 +35,14 @@ function day(value: string | null) {
   return value ? new Date(value).toLocaleDateString("ru-RU", { timeZone: "Europe/Moscow" }) : "";
 }
 
-export const userExportHeader = ["Имя", "Почта", "Контакт", "Роль", "Почта подтверждена", "Зарегистрирован", "Последний вход", "Заявок"] as const;
+export const userExportHeader = ["Имя", "Почта", "Контакт", "Роль", "Почта подтверждена", "Зарегистрирован", "Последний вход", "Заявок", "Telegram"] as const;
 
 /** Строка выгрузки в Excel: тот же порядок, что и в заголовке. */
-export function userExportRow(user: AdminUser): [string, string, string, string, string, string, string, number] {
+export function userExportRow(user: AdminUser): [string, string, string, string, string, string, string, number, string] {
   return [
     user.name, user.email, user.contact === user.email ? "" : user.contact,
     user.isAdmin ? "Администратор" : "Участник", user.confirmed ? "Да" : "Нет",
-    day(user.createdAt), day(user.lastSignInAt), user.requestCount,
+    day(user.createdAt), day(user.lastSignInAt), user.requestCount, user.telegram,
   ];
 }
 

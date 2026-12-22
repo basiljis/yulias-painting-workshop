@@ -1,6 +1,10 @@
 import { z } from "zod";
 
-const email = z.string().trim().toLowerCase().email("Укажите корректную почту").max(254);
+import { isTelegramEmail } from "@/lib/telegram-auth";
+
+// Служебные адреса Telegram-кабинетов нельзя занять или запросить через формы входа.
+const email = z.string().trim().toLowerCase().email("Укажите корректную почту").max(254)
+  .refine((value) => !isTelegramEmail(value), "Укажите корректную почту");
 
 export const signupSchema = z.object({
   name: z.string().trim().min(1, "Укажите имя").max(120),

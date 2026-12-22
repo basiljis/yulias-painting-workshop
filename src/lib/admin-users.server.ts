@@ -1,6 +1,7 @@
 import type { z } from "zod";
 
 import type { AdminUser, createUserSchema } from "@/lib/admin-users-schema";
+import { visibleEmail } from "@/lib/telegram-auth";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -17,11 +18,13 @@ export async function listAdminUsers(): Promise<AdminUser[]> {
     accounts.push(...data.users);
     if (data.users.length < 1000) break;
   }
-  const [profiles, roles, requests] = await Promise.all([
+  const [profiles, roles, requests, telegram] = await Promise.all([
     db.from("profiles").select("id, full_name, contact").limit(10_000),
     db.from("user_roles").select("user_id").eq("role", "admin").limit(1000),
     db.from("workshop_requests").select("user_id").not("user_id", "is", null).limit(10_000),
+    db.from("telegram_accounts").select("user_id, username").limit(10_000),
   ]);
+  const telegramById = new Map((telegram.data ?? []).map((row) => [row.user_id, row.username ? `@${row.username}` : "Telegram"]));
   const profileById = new Map((profiles.data ?? []).map((row) => [row.id, row]));
   const admins = new Set((roles.data ?? []).map((row) => row.user_id));
   const counts = new Map<string, number>();
@@ -33,9 +36,10 @@ export async function listAdminUsers(): Promise<AdminUser[]> {
       const profile = profileById.get(account.id);
       return {
         id: account.id,
-        email: account.email ?? "",
+        email: visibleEmail(account.email ?? ""),
         name: profile?.full_name ?? "",
         contact: profile?.contact ?? "",
+        telegram: telegramById.get(account.id) ?? "",
         createdAt: account.created_at,
         lastSignInAt: account.last_sign_in_at ?? null,
         confirmed: Boolean(account.email_confirmed_at),

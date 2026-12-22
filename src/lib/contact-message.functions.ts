@@ -26,18 +26,20 @@ export const submitContactMessage = createServerFn({ method: "POST" })
     const { ownerNoticeEmail } = await import("@/lib/email-content");
     const { currentSiteOrigin } = await import("@/lib/site-url.server");
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact);
-    await settleWithin(sendTimewebMail({
-      ...ownerNoticeEmail({
-        subject: "Новое сообщение для Юлии",
-        kicker: "Сообщение с сайта",
-        title: "Новое сообщение",
-        intro: `${data.name} написал(а) вам через форму «Написать Юлии».`,
-        rows: [["Имя", data.name], ["Контакт", data.contact], ["Сообщение", data.message]],
-        siteUrl: currentSiteOrigin(),
-      }),
-      notificationId: `contact-message-${id}`,
-      ...(isEmail ? { replyTo: data.contact } : {}),
-    }));
+    const notice = ownerNoticeEmail({
+      subject: "Новое сообщение для Юлии",
+      kicker: "Сообщение с сайта",
+      title: "Новое сообщение",
+      intro: `${data.name} написал(а) вам через форму «Написать Юлии».`,
+      rows: [["Имя", data.name], ["Контакт", data.contact], ["Сообщение", data.message]],
+      siteUrl: currentSiteOrigin(),
+    });
+    const { notifyTelegramAdmins } = await import("@/lib/telegram.server");
+    const { mailTextForTelegram } = await import("@/lib/telegram-auth");
+    await settleWithin(Promise.all([
+      sendTimewebMail({ ...notice, notificationId: `contact-message-${id}`, ...(isEmail ? { replyTo: data.contact } : {}) }),
+      notifyTelegramAdmins(mailTextForTelegram(notice.text)),
+    ]));
 
     return { ok: true as const, id };
   });

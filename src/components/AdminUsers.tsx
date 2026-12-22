@@ -22,7 +22,7 @@ async function downloadUsers(users: AdminUser[]) {
   const header = userExportHeader.map((value) => ({ value, fontWeight: "bold" as const }));
   const blob = await writeExcelFile([header, ...users.map(userExportRow)], {
     sheet: "Пользователи",
-    columns: [{ width: 28 }, { width: 32 }, { width: 24 }, { width: 16 }, { width: 20 }, { width: 16 }, { width: 16 }, { width: 10 }],
+    columns: [{ width: 28 }, { width: 32 }, { width: 24 }, { width: 16 }, { width: 20 }, { width: 16 }, { width: 16 }, { width: 10 }, { width: 20 }],
   }).toBlob();
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
@@ -142,7 +142,7 @@ export function AdminUsers({ currentUserId }: { currentUserId: string }) {
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
               <div className="min-w-0">
                 <h3 className="font-display text-2xl break-words">{user.name || "Без имени"}</h3>
-                <p className="break-words text-sm text-muted-foreground">{user.email}</p>
+                <p className="break-words text-sm text-muted-foreground">{user.email || "Вход через Telegram"}{user.telegram ? ` · Telegram ${user.telegram}` : ""}</p>
                 {user.contact && user.contact !== user.email
                   ? <p className="break-words text-sm text-muted-foreground">{user.contact}</p> : null}
               </div>
