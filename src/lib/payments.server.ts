@@ -1,4 +1,5 @@
 import { paymentPlan, type PaymentPlan } from "@/lib/payment-plan";
+import { buildWorkshopReceipt } from "@/lib/yookassa-receipt";
 import { createYookassaPayment, fetchYookassaPayment, yookassaAmount, type YookassaCredentials, type YookassaPayment } from "@/lib/yookassa.server";
 
 async function admin() {
@@ -62,7 +63,7 @@ export type PaymentSummary = {
 async function loadState(requestId: string) {
   const db = await admin();
   const { data: request } = await db.from("workshop_requests")
-    .select("id, goal, status, estimated_price_rub, group_sessions(theme)").eq("id", requestId).maybeSingle();
+    .select("id, name, contact, user_id, goal, status, estimated_price_rub, group_sessions(theme)").eq("id", requestId).maybeSingle();
   if (!request) return null;
   const settings = await loadSettings();
   const read = () => db.from("workshop_payments")
@@ -114,14 +115,35 @@ export async function startPayment(requestId: string, returnUrl: string) {
   if (reusable?.confirmation_url) return { ok: true as const, url: reusable.confirmation_url };
 
   const db = await admin();
+  let accountEmail: string | null = null;
+  if (state.request.user_id) {
+    const { data: account, error: accountError } = await db.auth.admin.getUserById(state.request.user_id);
+    if (accountError) console.error("Payment receipt account lookup failed", accountError.message);
+    accountEmail = account.user?.email ?? null;
+  }
+  const description = `${due.kind === "prepayment" ? "Предоплата" : "Доплата"} за мастер-класс «${state.request.group_sessions?.theme ?? state.request.goal}»`;
+  let receipt: ReturnType<typeof buildWorkshopReceipt>;
+  try {
+    receipt = buildWorkshopReceipt({
+      name: state.request.name,
+      accountEmail,
+      contact: state.request.contact,
+      description,
+      amountRub: due.amountRub,
+      kind: due.kind,
+    });
+  } catch (error) {
+    return { ok: false as const, message: error instanceof Error ? error.message : "Не удалось подготовить данные для чека." };
+  }
   const { data: row, error } = await db.from("workshop_payments")
     .insert({ request_id: requestId, amount_rub: due.amountRub, kind: due.kind, method: "yookassa" }).select("id").single();
   if (error || !row) return { ok: false as const, message: "Не удалось начать оплату. Попробуйте ещё раз." };
   const remote = await createYookassaPayment(settings.credentials, {
     idempotenceKey: row.id,
     amountRub: due.amountRub,
-    description: `${due.kind === "prepayment" ? "Предоплата" : "Доплата"} за мастер-класс «${state.request.goal}»`,
+    description,
     returnUrl,
+    receipt,
   });
   const url = remote?.confirmation?.confirmation_url;
   if (!remote || !url) {

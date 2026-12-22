@@ -1,10 +1,13 @@
 import { z } from "zod";
 
+import type { WorkshopReceipt } from "@/lib/yookassa-receipt";
+
 const paymentSchema = z.object({
   id: z.string().min(1),
   status: z.enum(["pending", "waiting_for_capture", "succeeded", "canceled"]),
   amount: z.object({ value: z.string(), currency: z.string() }),
   confirmation: z.object({ confirmation_url: z.string().url().optional() }).optional(),
+  receipt_registration: z.enum(["pending", "succeeded", "canceled"]).nullable().optional(),
 });
 
 export type YookassaPayment = z.infer<typeof paymentSchema>;
@@ -22,7 +25,7 @@ export function yookassaAmount(amountRub: number) {
 }
 
 export async function createYookassaPayment(credentials: YookassaCredentials, input: {
-  idempotenceKey: string; amountRub: number; description: string; returnUrl: string;
+  idempotenceKey: string; amountRub: number; description: string; returnUrl: string; receipt: WorkshopReceipt;
 }): Promise<YookassaPayment | null> {
   const response = await fetch(api, {
     method: "POST",
@@ -37,6 +40,7 @@ export async function createYookassaPayment(credentials: YookassaCredentials, in
       confirmation: { type: "redirect", return_url: input.returnUrl },
       description: input.description.slice(0, 128),
       metadata: { payment_id: input.idempotenceKey },
+      receipt: input.receipt,
     }),
   });
   if (!response.ok) {

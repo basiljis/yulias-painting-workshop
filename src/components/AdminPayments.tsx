@@ -105,6 +105,13 @@ export function AdminPayments() {
             {webhookUrl} — укажите его в кабинете ЮKassa («Интеграция» → «HTTP-уведомления») и отметьте события payment.succeeded и payment.canceled.
           </span>
         </div>
+        <div className="grid gap-1 text-sm">
+          <span className="font-medium">Данные для кассового чека</span>
+          <span className="text-muted-foreground">
+            При онлайн-оплате сайт передаёт название мастер-класса, сумму, контакт покупателя, УСН «Доходы» и ставку «Без НДС».
+            Чтобы ЮKassa зарегистрировала чек, в кабинете боевого магазина должны быть включены «Чеки от ЮKassa» или подключена ваша онлайн-касса.
+          </span>
+        </div>
         {current.isError ? <p role="alert" className="text-sm text-destructive">Не удалось загрузить настройки.</p> : null}
         {problem ? <p role="alert" className="text-sm text-destructive">{problem}</p> : null}
         {save.isSuccess ? <p role="status" className="text-sm">Настройки сохранены.</p> : null}
