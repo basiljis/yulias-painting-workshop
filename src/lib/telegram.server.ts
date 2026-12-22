@@ -3,8 +3,22 @@ import { createHash } from "node:crypto";
 
 type TelegramResult = { ok: boolean; result?: unknown; description?: string };
 
+const BOT_TOKEN = /^\d+:[\w-]{30,}$/;
+
+/**
+ * Откуда сайт обращается к Telegram. На своём сервере (Timeweb) — напрямую по токену BotFather
+ * из TELEGRAM_BOT_TOKEN; в предпросмотре Lovable — через защищённое подключение (TELEGRAM_API_KEY).
+ * Токен BotFather, записанный в TELEGRAM_API_KEY, тоже распознаётся и работает напрямую.
+ */
+function telegramAccess() {
+  const direct = (process.env["TELEGRAM_BOT_TOKEN"] ?? "").trim();
+  if (direct) return { token: direct, direct: true };
+  const key = (process.env["TELEGRAM_API_KEY"] ?? "").trim();
+  return { token: key, direct: BOT_TOKEN.test(key) };
+}
+
 export function telegramToken() {
-  return process.env["TELEGRAM_API_KEY"] ?? "";
+  return telegramAccess().token;
 }
 
 /** Секрет, по которому сайт узнаёт настоящие запросы Telegram; выводится из токена бота. */
@@ -14,12 +28,16 @@ export function telegramWebhookSecret(token: string) {
 
 /** Обращение к Telegram; токен никогда не попадает в журнал. */
 export async function callTelegram(method: string, body: Record<string, unknown>): Promise<TelegramResult> {
-  const token = telegramToken();
+  const { token, direct } = telegramAccess();
   if (!token) return { ok: false, description: "Telegram is not configured" };
+  const url = direct ? `https://api.telegram.org/bot${token}/${method}` : `https://connector-gateway.lovable.dev/telegram/${method}`;
+  const headers: Record<string, string> = direct
+    ? { "Content-Type": "application/json" }
+    : { "Content-Type": "application/json", Authorization: `Bearer ${process.env["LOVABLE_API_KEY"] ?? ""}`, "X-Connection-Api-Key": token };
   try {
-    const response = await fetch(`https://connector-gateway.lovable.dev/telegram/${method}`, {
+    const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env["LOVABLE_API_KEY"] ?? ""}`, "X-Connection-Api-Key": token },
+      headers,
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(6000),
     });
@@ -43,7 +61,8 @@ export async function botUsername() {
   if (cachedUsername && cachedFor === token) return cachedUsername;
   const answer = await callTelegram("getMe", {});
   const result = answer.result as { username?: string } | undefined;
-  if (!answer.ok || !result?.username) return "";
+  // Запасное имя из настроек: ссылка на бота откроется, даже если сервер не дозвонился до Telegram.
+  if (!answer.ok || !result?.username) return (process.env["TELEGRAM_BOT_USERNAME"] ?? "").trim().replace(/^@/, "");
   cachedUsername = result.username;
   cachedFor = token;
   return cachedUsername;

@@ -69,3 +69,4 @@ use the editor.
 
 - Telegram authentication uses one-time server-stored browser/bot challenges with explicit bot confirmation; server-issued Supabase magic links establish existing sessions, and verified Telegram IDs never come from editable profiles.
 - Telegram notification credentials stay server-only; admins explicitly activate the webhook after deployment so preview work cannot redirect the live bot.
+- All Telegram calls go through `callTelegram` in `src/lib/telegram.server.ts`: a BotFather token (`TELEGRAM_BOT_TOKEN`) means direct `api.telegram.org`, otherwise the Lovable connector gateway, because the self-hosted server has no gateway key.
