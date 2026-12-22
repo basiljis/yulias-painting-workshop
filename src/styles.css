@@ -2493,7 +2493,8 @@
 .upcoming-group-sessions { min-width: 0; margin-block: 1rem; }
 .upcoming-group-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.4rem 1rem; border-top: 1px solid var(--color-border); padding-block: 0.8rem; text-decoration: none; }
 .upcoming-group-row span, .upcoming-group-row small { font-size: 0.75rem; color: var(--color-muted-foreground); }
-.upcoming-group-row strong { font-weight: 500; }
+.upcoming-group-row .upcoming-group-date { grid-column: 1 / -1; padding: 0.55rem 0.7rem; background: var(--color-primary); color: var(--color-primary-foreground); font-size: 0.9rem; font-weight: 600; line-height: 1.45; }
+.upcoming-group-row strong { grid-column: 1 / -1; font-weight: 500; }
 .upcoming-group-row small { grid-column: 1 / -1; color: var(--color-primary); }
 .upcoming-group-row:hover strong { color: var(--color-primary); }
 .group-calendar-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.5rem; margin-top: 1rem; align-items: start; }

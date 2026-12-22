@@ -121,6 +121,13 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   const [completed, setCompleted] = useState<number[]>(initialGoal ? [1] : []);
   const [selectedGroup, setSelectedGroup] = useState<GroupSession | null>(null);
   const isGroup = form.goal === groupGoal;
+  const isGift = form.goal === "Мастер-класс в подарок";
+  const commentLabel = isGift ? "Пожелания к сертификату" : isGroup ? "Пожелания к участию" : "Пожелания к мастер-классу";
+  const commentPlaceholder = isGift
+    ? "Например: сертификат для мамы, добавить тёплое поздравление…"
+    : isGroup
+      ? "Например: участвую впервые, хочу уточнить уровень подготовки…"
+      : "Например: расскажите о своём опыте и ожиданиях от занятия…";
   const stepIds = workshopStepIds(form.goal);
   const displayStep = stepIds.indexOf(step) + 1;
   const stepCount = stepIds.length;
@@ -309,10 +316,11 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           <Check aria-hidden="true" />
         </span>
         <p className="section-kicker">Заявка сохранена</p>
-        <h3>Спасибо за вашу идею.</h3>
+        <h3>{isGroup ? "Заявка в группу отправлена." : "Спасибо за вашу идею."}</h3>
         <p>
-          Мы получили пожелания к мастер-классу и свяжемся с вами по указанному контакту,
-          чтобы обсудить детали.
+          {isGroup
+            ? "Мы получили вашу заявку на мастер-класс по выбранной теме и свяжемся с вами, чтобы подтвердить участие."
+            : "Мы получили пожелания к мастер-классу и свяжемся с вами по указанному контакту, чтобы обсудить детали."}
         </p>
         {isGroup && selectedGroup ? <p>Группа «{selectedGroup.theme}» · {formatGroupDates(selectedGroup.date, selectedGroup.secondDate)} · Мест в заявке: {form.participantCount}</p> : null}
         {selectedArtwork ? (
@@ -632,11 +640,11 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                   />
                 </label>
                 <label className="field-group">
-                  <span>Расскажите об идее <small>необязательно</small></span>
+                  <span>{commentLabel} <small>необязательно</small></span>
                   <textarea
                     value={form.comment}
                     onChange={(event) => update("comment", event.target.value)}
-                    placeholder="Например: хочу написать спокойный пейзаж для гостиной в тёплых оттенках…"
+                    placeholder={commentPlaceholder}
                     rows={5}
                     maxLength={2000}
                   />
@@ -705,7 +713,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
       </form>
 
       <aside className="request-summary">
-        <p className="section-kicker">Ваш замысел</p>
+        <p className="section-kicker">{isGift ? "Детали сертификата" : "Детали записи"}</p>
         {isGroup ? <>
           <div className="summary-preview" data-empty={!selectedGroup?.image}>
             {selectedGroup?.image ? <img src={selectedGroup.image} alt={`Пример картины: ${selectedGroup.theme}`} /> : <span>Здесь появится пример картины выбранной группы</span>}
