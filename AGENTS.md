@@ -72,5 +72,4 @@ use the editor.
 - All Telegram calls go through `callTelegram` in `src/lib/telegram.server.ts`: a BotFather token (`TELEGRAM_BOT_TOKEN`) means direct `api.telegram.org`, otherwise the Lovable connector gateway, because the self-hosted server has no gateway key.
 - Bell notifications are rows in `notifications` written only by database triggers on the source tables, so every writer (browser, server, webhook) is covered; the app only reads them and sets `read_at`, and the actor never gets a notice about their own change.
 - Every booking belongs to an account: `submitWorkshopRequest` uses the verified caller or creates one via `booking-account.server.ts` and refuses guests. Browser checks stub `/_serverFn/` POSTs by body: hashed URLs make unmatched stubs submit real requests.
-- Admin and account lists use `ListFilters` with URL state (`q`, `f`): the owner needs filters.
-- Participant limit is `workshop_types.max_participants`; the server re-checks it.
+- Admin and account lists use `ListFilters` (URL `q`, `f`): the owner needs filters.
