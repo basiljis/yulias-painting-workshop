@@ -13,7 +13,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { ListFilters } from "@/components/ListFilters";
+import { useAdminListFilters } from "@/hooks/use-admin-list-filters";
 import { supabase } from "@/integrations/supabase/client";
+import { matchesText } from "@/lib/list-filters";
+import { participantsCeiling } from "@/lib/workshop-types";
 import { isOptionalHttpsUrl } from "@/lib/social-links";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
@@ -50,13 +54,15 @@ type GroupForm = {
   theme: string;
   description: string;
   price: string;
+  capacity: string;
+  seatsTaken: number;
   published: boolean;
   imagePath: string | null;
   image: string | null;
   file: File | null;
 };
 
-const emptyGroup: GroupForm = { id: null, date: "", secondDate: "", theme: "", description: "", price: "35000", published: true, imagePath: null, image: null, file: null };
+const emptyGroup: GroupForm = { id: null, date: "", secondDate: "", theme: "", description: "", price: "35000", capacity: "5", seatsTaken: 0, published: true, imagePath: null, image: null, file: null };
 
 export function AdminGroups() {
   const queryClient = useQueryClient();
@@ -102,6 +108,9 @@ export function AdminGroups() {
       if (form.secondDate && form.secondDate <= form.date) throw new Error("Второй день должен быть позже первого.");
       if (!form.theme.trim()) throw new Error("Укажите тему.");
       if (!Number.isInteger(price) || price < 1) throw new Error("Цена — целое число рублей больше нуля.");
+      const capacity = Number(form.capacity);
+      if (!Number.isInteger(capacity) || capacity < 1 || capacity > participantsCeiling) throw new Error(`Мест в группе — от 1 до ${participantsCeiling}.`);
+      if (capacity < form.seatsTaken) throw new Error(`В группе уже занято мест: ${form.seatsTaken}. Меньше этого числа указать нельзя.`);
       let imagePath = form.imagePath;
       if (form.file) {
         const extension = imageExtensions.get(form.file.type);
@@ -113,7 +122,7 @@ export function AdminGroups() {
       }
       const row = {
         session_date: form.date, second_session_date: form.secondDate || null, theme: form.theme.trim(), description: form.description.trim(),
-        price_rub: price, is_published: form.published, image_path: imagePath,
+        price_rub: price, capacity, is_published: form.published, image_path: imagePath,
       };
       const result = form.id
         ? await supabase.from("group_sessions").update(row).eq("id", form.id)
@@ -144,7 +153,11 @@ export function AdminGroups() {
   }
 
   const today = moscowToday();
-  const all = groups.data ?? [];
+  const filters = useAdminListFilters();
+  const everything = groups.data ?? [];
+  const all = everything.filter((group) => (filters.f === "shown" ? group.is_published : filters.f === "hidden" ? !group.is_published
+    : filters.f === "free" ? group.seats_taken < group.capacity : filters.f === "full" ? group.seats_taken >= group.capacity : true)
+    && matchesText([group.theme, group.description, formatGroupDates(group.session_date, group.second_session_date)], filters.q));
   const isPast = (group: (typeof all)[number]) => (group.second_session_date ?? group.session_date) < today;
   const upcoming = all.filter((group) => !isPast(group)).reverse();
   const past = all.filter(isPast);
@@ -163,7 +176,7 @@ export function AdminGroups() {
         <div className="mt-3 flex flex-wrap gap-3">
           <Button variant="outline" size="sm" onClick={() => {
             setForm({ id: group.id, date: group.session_date, secondDate: group.second_session_date ?? "", theme: group.theme, description: group.description,
-              price: String(group.price_rub), published: group.is_published, imagePath: group.image_path, image: group.image, file: null });
+              price: String(group.price_rub), capacity: String(group.capacity), seatsTaken: group.seats_taken, published: group.is_published, imagePath: group.image_path, image: group.image, file: null });
             setFileKey((key) => key + 1);
             formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
           }}>Изменить</Button>
@@ -178,7 +191,7 @@ export function AdminGroups() {
     <section aria-labelledby="admin-groups-title">
       <h2 id="admin-groups-title" className="font-display text-3xl">Группы</h2>
       <p className="account-section-description">
-        Групповые мастер-классы на заданную тему: один или два дня, до пяти участников. Опубликованные группы видны в записи на сайте.
+        Групповые мастер-классы на заданную тему: один или два дня, число мест задаётся для каждой группы. Опубликованные группы видны в записи на сайте.
       </p>
       <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <form ref={formRef} className="grid scroll-mt-6 content-start gap-5 border border-border bg-card p-6" onSubmit={submit}>
@@ -202,9 +215,16 @@ export function AdminGroups() {
           <Textarea id="group-description" rows={4} value={form.description} maxLength={1000}
             onChange={(event) => setForm({ ...form, description: event.target.value })} />
         </div>
-        <div className="grid gap-2">
-          <Label htmlFor="group-price">Цена за участника, ₽</Label>
-          <Input id="group-price" type="number" min={1} step={1} value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} />
+        <div className="grid items-end gap-4 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <Label htmlFor="group-price">Цена за участника, ₽</Label>
+            <Input id="group-price" type="number" min={1} step={1} value={form.price} onChange={(event) => setForm({ ...form, price: event.target.value })} />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="group-capacity">Мест в группе</Label>
+            <Input id="group-capacity" type="number" min={1} max={participantsCeiling} step={1} value={form.capacity}
+              onChange={(event) => setForm({ ...form, capacity: event.target.value })} />
+          </div>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="group-image">Пример картины {form.imagePath ? "(заменить)" : ""}</Label>
@@ -223,6 +243,14 @@ export function AdminGroups() {
         </div>
       </form>
       <div className="min-w-0">
+        <div className="-mt-5 mb-6">
+          <ListFilters label="Поиск по группам" placeholder="Тема, описание или дата" query={filters.q} onQuery={(value) => filters.set("q", value)}
+            select={{ label: "Фильтр по группам", all: "Все группы", value: filters.f, onChange: (value) => filters.set("f", value), options: [
+              { value: "shown", label: "Показаны на сайте" }, { value: "hidden", label: "Скрытые" },
+              { value: "free", label: "Есть свободные места" }, { value: "full", label: "Мест нет" },
+            ] }}
+            shown={all.length} total={everything.length} onReset={filters.reset} />
+        </div>
         <h3 className="font-display text-2xl">Предстоящие{upcoming.length ? ` · ${upcoming.length}` : ""}</h3>
         {groups.isPending ? <p role="status" className="mt-4 text-sm">Загружаем группы…</p> : null}
         {groups.isError ? <p role="alert" className="mt-4 text-sm text-destructive">Не удалось загрузить группы.</p> : null}
@@ -251,7 +279,7 @@ export function AdminGroups() {
               <strong>{form.theme.trim() || "Тема группы"}</strong>
               <span className="group-session-text">{form.description.trim() || "Описание мастер-класса появится здесь."}</span>
               <span className="group-session-seats">{formatWorkshopPrice(Number(form.price) || 0)} за участника</span>
-              <span className="group-session-seats">Свободно мест: 5 из 5</span>
+              <span className="group-session-seats">Свободно мест: {Math.max(0, (Number(form.capacity) || 0) - form.seatsTaken)} из {Number(form.capacity) || 0}</span>
             </span>
           </article>
         </DialogContent>

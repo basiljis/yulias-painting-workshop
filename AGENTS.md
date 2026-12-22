@@ -31,7 +31,7 @@ use the editor.
 
 - Public masterclass enquiries are validated in a TanStack server function and written through the server-side privileged client; uploaded references stay in private storage because visitors must never read other people's submissions.
 
-- Group session availability is managed in Lovable Cloud `group_sessions`; reserve and release its five seats transactionally via request triggers to prevent overbooking.
+- Group session availability is managed in Lovable Cloud `group_sessions`; reserve and release its `capacity` seats transactionally via request triggers to prevent overbooking.
 
 - Roles live in `user_roles` and are checked with `has_role()` inside RLS; signed-in pages under `src/routes/_authenticated/` read and write through the browser client so the database, not the UI, enforces who may do what.
 
@@ -72,3 +72,5 @@ use the editor.
 - All Telegram calls go through `callTelegram` in `src/lib/telegram.server.ts`: a BotFather token (`TELEGRAM_BOT_TOKEN`) means direct `api.telegram.org`, otherwise the Lovable connector gateway, because the self-hosted server has no gateway key.
 - Bell notifications are rows in `notifications` written only by database triggers on the source tables, so every writer (browser, server, webhook) is covered; the app only reads them and sets `read_at`, and the actor never gets a notice about their own change.
 - Every booking belongs to an account: `submitWorkshopRequest` uses the verified caller or creates one via `booking-account.server.ts` and refuses guests. Browser checks stub `/_serverFn/` POSTs by body: hashed URLs make unmatched stubs submit real requests.
+- Admin and account lists use `ListFilters` with URL state (`q`, `f`): the owner needs filters.
+- Participant limit is `workshop_types.max_participants`; the server re-checks it.

@@ -2701,3 +2701,12 @@
   .footer-grid > nav a { padding-block: 0.4rem; font-size: 0.84rem; line-height: 1.35; }
   .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.4rem; margin-top: 1.75rem; }
 }
+
+/* Поиск и фильтр над списками панели и кабинета */
+.list-filters-block { margin-top: 1.25rem; }
+.list-filters { display: grid; gap: 0.75rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) {
+  .list-filters[data-select] { grid-template-columns: minmax(0, 1fr) 15rem; }
+}
+.admin-type-table th { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted-foreground); white-space: nowrap; }
+.admin-type-table tr[data-hidden] td:not(:last-child):not([data-keep]) { opacity: 0.55; }

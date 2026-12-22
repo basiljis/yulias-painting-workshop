@@ -16,10 +16,11 @@ import { visibleEmail } from "@/lib/telegram-auth";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
-  // tab — подраздел внутри раздела; rq, rs, rg, rp — поиск и фильтры раздела «Заявки» (текст, статус, мастер-класс, оплата).
-  validateSearch: (search: Record<string, unknown>): { section?: string; tab?: string; rq?: string; rs?: string; rg?: string; rp?: string } => {
-    const result: { section?: string; tab?: string; rq?: string; rs?: string; rg?: string; rp?: string } = {};
-    for (const key of ["section", "tab", "rq", "rs", "rg", "rp"] as const) {
+  // tab — подраздел внутри раздела; rq, rs, rg, rp — поиск и фильтры раздела «Заявки» (текст, статус, мастер-класс, оплата);
+  // q и f — поиск и фильтр открытого списка в остальных разделах, при переходе в другой раздел они сбрасываются.
+  validateSearch: (search: Record<string, unknown>): { section?: string; tab?: string; rq?: string; rs?: string; rg?: string; rp?: string; q?: string; f?: string } => {
+    const result: { section?: string; tab?: string; rq?: string; rs?: string; rg?: string; rp?: string; q?: string; f?: string } = {};
+    for (const key of ["section", "tab", "rq", "rs", "rg", "rp", "q", "f"] as const) {
       const value = search[key];
       if (typeof value === "string" && value) result[key] = value.slice(0, 200);
     }

@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
 import { defaultPricePerPerson, estimateWorkshopPrice } from "@/lib/workshop-pricing";
-import { typePrice } from "@/lib/workshop-types";
+import { typePrice, participantLimitProblem } from "@/lib/workshop-types";
 import { getCallerId } from "@/lib/workshop-caller.server";
 import { bookingAccountSchema, findRepeatBooking, identityRequiredMessage, repeatBookingMessage } from "@/lib/booking-account";
 
@@ -76,8 +76,10 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
         .select("price_per_person_rub").maybeSingle();
       if (settings) pricePerPerson = settings.price_per_person_rub;
       const { data: type } = await supabaseAdmin.from("workshop_types")
-        .select("price_rub, is_published").eq("goal", submission.goal).maybeSingle();
+        .select("price_rub, is_published, max_participants").eq("goal", submission.goal).maybeSingle();
       if (!type?.is_published) return { ok: false as const, kind: "other" as const, message: "Этот мастер-класс больше недоступен. Выберите другой вариант." };
+      const limitProblem = participantLimitProblem(submission.participantCount, type.max_participants);
+      if (limitProblem) return { ok: false as const, kind: "other" as const, message: limitProblem };
       pricePerPerson = typePrice(type.price_rub, pricePerPerson);
     }
     const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount, pricePerPerson);

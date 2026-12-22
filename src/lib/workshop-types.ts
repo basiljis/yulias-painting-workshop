@@ -16,6 +16,7 @@ export type WorkshopTypeRow = {
   goal: string; slug?: string | null; note: string; description: string; details: string; steps: string; sort_order: number;
   seo_title?: string | null; meta_description?: string | null; h1?: string | null;
   capacity_text: string; price_rub: number | null; image_path: string | null; tags: string[]; second_image_path?: string | null;
+  max_participants?: number | null;
   image_title?: string | null; image_author?: string | null; image_year?: string | null;
   second_image_title?: string | null; second_image_author?: string | null; second_image_year?: string | null;
 };
@@ -23,7 +24,7 @@ export type WorkshopTypeRow = {
 export type WorkshopType = {
   goal: string; slug: string; note: string; description: string; details: string; steps: string[];
   seoTitle: string; metaDescription: string; h1: string;
-  capacityText: string; price: number; image: string | null; secondImage: string | null; tags: string[];
+  capacityText: string; maxParticipants: number; price: number; image: string | null; secondImage: string | null; tags: string[];
   imageCaption: ArtworkCaption; secondImageCaption: ArtworkCaption;
 };
 
@@ -39,6 +40,22 @@ const groupSteps = [
   "Можно занять одно или несколько мест, пока они свободны.",
 ];
 const includedStep = "В стоимость входят холст или бумага, краски, кисти, палитра и расходные материалы.";
+
+/** Сколько человек можно указать в одной заявке, пока администратор не задал другое число. */
+export const defaultMaxParticipants = 5;
+/** Верхняя граница, которую администратор может задать для карточки или группы. */
+export const participantsCeiling = 20;
+
+/** Пустая строка, если число участников укладывается в предел карточки; иначе — пояснение для посетителя. */
+export function participantLimitProblem(count: number, max: number) {
+  if (Number.isInteger(count) && count >= 1 && count <= max) return "";
+  return max === 1 ? "Этот мастер-класс рассчитан на одного участника" : `Укажите от 1 до ${max} участников`;
+}
+
+/** Подпись «на сколько человек» в карточке, которая следует за числом участников. */
+export function capacityTextFor(max: number) {
+  return max === 1 ? "Рассчитано на 1 человека" : `Рассчитано на 1–${max} человек`;
+}
 
 /** Каждая непустая строка текста администратора — отдельный пункт «Как это проходит». */
 export function parseSteps(text: string) {
@@ -90,7 +107,7 @@ export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, i
       metaDescription: `Запишитесь на мастер-класс с Юлией Просецкой. ${scenario.hint}`,
       h1: `${scenario.title}: ваш замысел на холсте`,
       steps: [...("steps" in scenario ? scenario.steps : scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
-      capacityText: workshopCardCapacity(scenario.title), price: basePrice, image: null, secondImage: null, tags: [],
+      capacityText: workshopCardCapacity(scenario.title), maxParticipants: defaultMaxParticipants, price: basePrice, image: null, secondImage: null, tags: [],
       imageCaption: emptyCaption, secondImageCaption: emptyCaption,
     }));
   }
@@ -99,7 +116,7 @@ export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, i
     seoTitle: row.seo_title || `${row.goal} — мастер-класс с Юлией Просецкой`,
     metaDescription: row.meta_description || `Запишитесь на мастер-класс с Юлией Просецкой. ${row.description}`,
     h1: row.h1 || `${row.goal}: ваш замысел на холсте`,
-    capacityText: row.capacity_text, price: typePrice(row.price_rub, basePrice),
+    capacityText: row.capacity_text, maxParticipants: row.max_participants ?? defaultMaxParticipants, price: typePrice(row.price_rub, basePrice),
     image: (row.image_path ? images.get(row.image_path) : undefined) ?? null, tags: row.tags,
     secondImage: (row.second_image_path ? images.get(row.second_image_path) : undefined) ?? null,
     imageCaption: { title: row.image_title ?? null, author: row.image_author ?? null, year: row.image_year ?? null },

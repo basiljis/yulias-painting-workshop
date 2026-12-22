@@ -69,7 +69,7 @@ export const workshopSubmissionSchema = z
     direction: z.enum([...workshopDirections, groupThemeValue], "Выберите направление"),
     genre: z.enum([...workshopGenres, groupThemeValue], "Выберите жанр"),
     participants: z.enum([...workshopParticipants, groupParticipants], "Выберите формат участия"),
-    participantCount: z.coerce.number().int().min(1).max(5),
+    participantCount: z.coerce.number().int().min(1).max(20),
     materials: z.enum([...workshopMaterials, groupThemeValue], "Выберите материалы"),
     bookingDate: z.union([z.iso.date(), z.literal("")]).default(""),
     groupSessionId: z.union([z.uuid(), z.literal("")]).default(""),

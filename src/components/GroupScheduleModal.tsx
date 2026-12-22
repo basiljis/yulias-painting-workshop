@@ -17,7 +17,7 @@ export function GroupScheduleModal({ enabled, sessions, slug }: { enabled: boole
         <DialogHeader className="text-left">
           <p className="section-kicker">Запись в группу открыта</p>
           <DialogTitle className="font-display text-3xl font-normal sm:text-4xl">Ближайшие мастер-классы</DialogTitle>
-          <DialogDescription className="leading-relaxed">Выберите тему и день. В группе до пяти участников, материалы включены.</DialogDescription>
+          <DialogDescription className="leading-relaxed">Выберите тему и день. Небольшая группа, материалы включены.</DialogDescription>
         </DialogHeader>
         <ul className="mt-5 grid gap-4">
           {sessions.slice(0, 3).map((session) => (

@@ -41,7 +41,7 @@ import {
   workshopSubmissionSchema,
 } from "@/lib/workshop-schema";
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
-import type { WorkshopType } from "@/lib/workshop-types";
+import { defaultMaxParticipants, participantLimitProblem, type WorkshopType } from "@/lib/workshop-types";
 import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { showGroupFields, workshopInitialStep, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
 
@@ -123,7 +123,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   selection: { goal: string; version: number } | undefined;
   initialGoal?: string;
   basePrice: number;
-  types: Pick<WorkshopType, "goal" | "description" | "price">[];
+  types: Pick<WorkshopType, "goal" | "description" | "price" | "maxParticipants">[];
 }) {
   const [form, setForm] = useState<WorkshopFormState>(() => initialGoal === groupGoal
     ? { ...initialState, goal: initialGoal, participants: groupParticipants, direction: groupThemeValue,
@@ -131,6 +131,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
     : { ...initialState, goal: initialGoal ?? "" });
   const selectedType = types.find((type) => type.goal === form.goal);
   const basePrice = selectedType?.price ?? generalPrice;
+  const maxCount = selectedType?.maxParticipants ?? defaultMaxParticipants;
   const [step, setStep] = useState(() => workshopInitialStep(initialGoal));
   const [completed, setCompleted] = useState<number[]>(initialGoal ? [1] : []);
   const [selectedGroup, setSelectedGroup] = useState<GroupSession | null>(null);
@@ -234,7 +235,8 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
     }
     if (step === 2) {
       if (!form.participants) return "Выберите, кто будет участвовать";
-      if (!Number.isInteger(form.participantCount) || form.participantCount < 1 || form.participantCount > 5) return "Укажите от 1 до 5 участников";
+      const limitProblem = participantLimitProblem(form.participantCount, maxCount);
+      if (limitProblem) return limitProblem;
     }
     if (step === 3) {
       if (!form.direction) return "Выберите направление или пункт «Нужен совет художника»";
@@ -490,7 +492,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               <fieldset className="form-section" data-field="participants">
                 <legend>Кто будет рисовать? <Required /></legend>
                 <div className="choice-grid participant-grid">
-                  {workshopParticipants.filter((participants) => showGroupFields(form.participants) || participants === "Индивидуально").map((participants) => (
+                  {workshopParticipants.filter((participants) => (showGroupFields(form.participants) || participants === "Индивидуально") && (maxCount > 1 || participants === "Индивидуально")).map((participants) => (
                     <button
                       key={participants}
                       type="button"
@@ -511,10 +513,10 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               {form.participants === "Индивидуально" ? <button type="button" className="text-link" onClick={() => update("participants", "")}>Изменить формат участия</button> : null}
               {form.participants && showGroupFields(form.participants) ? <label className="field-group form-section" data-field="count">
                 <span>Количество участников <Required /></span>
-                <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={5}
+                <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={maxCount}
                   value={form.participantCount} disabled={form.participants === "Индивидуально" || form.participants === "С партнёром"}
                   onChange={(event) => update("participantCount", Number(event.target.value))} />
-                <small>Не больше 5 человек. Стоимость за каждого участника — от {formatWorkshopPrice(basePrice)}.</small>
+                <small>Не больше {maxCount} человек. Стоимость за каждого участника — от {formatWorkshopPrice(basePrice)}.</small>
               </label> : null}
             </>
           ) : null}
@@ -672,7 +674,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           {step === 4 ? (
             <><div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
               <h3>{isGroup ? <>Выберите тему и дату <Required /></> : "Когда встретимся?"}</h3>
-              {isGroup ? <p>Группа из пяти человек рисует на заданную тему. Выберите занятие и число мест — от {formatWorkshopPrice(pricePer)} за участника.</p> : null}
+              {isGroup ? <p>Небольшая группа рисует на заданную тему. Выберите занятие и число мест — от {formatWorkshopPrice(pricePer)} за участника.</p> : null}
             </div>
               {isGroup ? <GroupSessionPicker initialSessions={groupSessions ?? null} value={form.groupSessionId} seats={form.participantCount}
                 onSelect={(session) => {
@@ -854,7 +856,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
             {selectedGroup?.image ? <img src={selectedGroup.image} alt={`Пример картины: ${selectedGroup.theme}`} /> : <span>Здесь появится пример картины выбранной группы</span>}
           </div>
           <dl>
-            <div><dt>Формат</dt><dd>Группа из 5 человек</dd></div>
+            <div><dt>Формат</dt><dd>{selectedGroup ? `Группа до ${selectedGroup.capacity} человек` : "Небольшая группа"}</dd></div>
             <div><dt>Тема</dt><dd>{selectedGroup?.theme ?? "Пока не выбрана"}</dd></div>
             <div><dt>Даты</dt><dd>{selectedGroup ? formatGroupDates(selectedGroup.date, selectedGroup.secondDate) : "Пока не выбраны"}</dd></div>
             <div><dt>Мест в заявке</dt><dd>{form.participantCount}</dd></div>
@@ -905,7 +907,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           Это не шаблонное занятие: программа строится вокруг вашего замысла и опыта.
         </p>
         </>}
-        <p className="summary-price" role="status">{form.goal && Number.isInteger(form.participantCount) && form.participantCount >= 1 && form.participantCount <= 5
+        <p className="summary-price" role="status">{form.goal && Number.isInteger(form.participantCount) && form.participantCount >= 1 && form.participantCount <= 20
           ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount, pricePer))}` : `От ${formatWorkshopPrice(pricePer)}`}</p>
       </aside>
     </div>

@@ -555,6 +555,7 @@ export type Database = {
           image_title: string | null
           image_year: string | null
           is_published: boolean
+          max_participants: number
           meta_description: string
           note: string
           price_rub: number | null
@@ -580,6 +581,7 @@ export type Database = {
           image_title?: string | null
           image_year?: string | null
           is_published?: boolean
+          max_participants?: number
           meta_description: string
           note?: string
           price_rub?: number | null
@@ -604,6 +606,7 @@ export type Database = {
           image_title?: string | null
           image_year?: string | null
           is_published?: boolean
+          max_participants?: number
           meta_description?: string
           note?: string
           price_rub?: number | null

@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { ListFilters } from "@/components/ListFilters";
+import { useAdminListFilters } from "@/hooks/use-admin-list-filters";
+import { matchesText } from "@/lib/list-filters";
 import { addUser, changeUserAdmin, getAdminUsers } from "@/lib/admin-users.functions";
 import { userExportHeader, userExportRow, type AdminUser } from "@/lib/admin-users-schema";
 
@@ -79,6 +82,10 @@ export function AdminUsers({ currentUserId }: { currentUserId: string }) {
   }
 
   const list = users.data ?? [];
+  const filters = useAdminListFilters();
+  const shown = list.filter((user) => (filters.f === "admin" ? user.isAdmin : filters.f === "member" ? !user.isAdmin
+    : filters.f === "telegram" ? Boolean(user.telegram) : filters.f === "unconfirmed" ? !user.confirmed : true)
+    && matchesText([user.name, user.email, user.contact, user.telegram], filters.q));
 
   return (
     <section aria-label="Пользователи">
@@ -133,11 +140,18 @@ export function AdminUsers({ currentUserId }: { currentUserId: string }) {
         </form>
       ) : null}
 
+      <ListFilters label="Поиск по пользователям" placeholder="Имя, почта, контакт или Telegram" query={filters.q} onQuery={(value) => filters.set("q", value)}
+        select={{ label: "Фильтр по пользователям", all: "Все пользователи", value: filters.f, onChange: (value) => filters.set("f", value), options: [
+          { value: "admin", label: "Администраторы" }, { value: "member", label: "Участники" },
+          { value: "telegram", label: "С привязанным Telegram" }, { value: "unconfirmed", label: "Почта не подтверждена" },
+        ] }}
+        shown={shown.length} total={list.length} onReset={filters.reset} />
+      {list.length > 0 && shown.length === 0 ? <p className="mt-6 text-sm">Под выбранные фильтры пользователей нет.</p> : null}
       {users.isPending ? <p role="status" className="mt-6 text-sm">Загружаем пользователей…</p> : null}
       {users.isError ? <p role="alert" className="mt-6 text-sm text-destructive">Не удалось загрузить пользователей.</p> : null}
 
       <ul className="mt-6 grid gap-4">
-        {list.map((user) => (
+        {shown.map((user) => (
           <li key={user.id} className="border border-border bg-card p-6" data-testid="admin-user">
             <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4">
               <div className="min-w-0">

@@ -66,8 +66,8 @@ describe("Заявка на мастер-класс", () => {
   it("отклоняет неизвестный материал", () => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, materials: "Неизвестный" }).success).toBe(false);
   });
-  it("не допускает больше пяти участников", () => {
-    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, participants: "С друзьями", participantCount: 6 }).success).toBe(false);
+  it("не допускает больше двадцати участников (предел карточки проверяет сервер)", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, participants: "С друзьями", participantCount: 21 }).success).toBe(false);
   });
   it("не допускает цифровые инструменты", () => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, materials: "Цифровые инструменты" }).success).toBe(false);
@@ -99,8 +99,8 @@ describe("Групповая запись", () => {
   it("требует выбрать конкретную группу", () => {
     expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, groupSessionId: "" }).success).toBe(false);
   });
-  it("не допускает больше пяти мест", () => {
-    expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, participantCount: 6 }).success).toBe(false);
+  it("не допускает больше двадцати мест (свободные места проверяет база)", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, participantCount: 21 }).success).toBe(false);
   });
   it("не допускает ноль мест", () => {
     expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, participantCount: 0 }).success).toBe(false);

@@ -6,7 +6,7 @@ export const defaultPricePerPerson = 35000;
 
 const priceInput = z.object({
   goal: z.string().min(1),
-  participantCount: z.number().int().min(1).max(5),
+  participantCount: z.number().int().min(1).max(20),
   pricePerPerson: z.number().int().min(1),
 });
 

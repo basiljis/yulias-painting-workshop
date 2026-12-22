@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import {
@@ -12,15 +13,21 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ListFilters } from "@/components/ListFilters";
+import { useAdminListFilters } from "@/hooks/use-admin-list-filters";
 import { supabase } from "@/integrations/supabase/client";
+import { matchesText } from "@/lib/list-filters";
+import { groupGoal } from "@/lib/workshop-schema";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
-import { isBuiltInType, workshopFilterGroups } from "@/lib/workshop-types";
+import { capacityTextFor, defaultMaxParticipants, isBuiltInType, participantsCeiling, workshopFilterGroups } from "@/lib/workshop-types";
 import { workshopSlug } from "@/lib/workshop-slug";
 
 const imageExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
 
 type TypeForm = {
-  isNew: boolean; goal: string; note: string; description: string; details: string; steps: string; capacity: string;
+  isNew: boolean; goal: string; note: string; description: string; details: string; steps: string; capacity: string; maxParticipants: string;
+  image: string | null; secondImage: string | null;
   seoTitle: string; metaDescription: string; h1: string;
   price: string; tags: string[]; published: boolean; imagePath: string | null; file: File | null;
   imageTitle: string; imageAuthor: string; imageYear: string;
@@ -29,7 +36,8 @@ type TypeForm = {
 };
 
 const emptyType: TypeForm = {
-  isNew: true, goal: "", note: "", description: "", details: "", steps: "", capacity: "Рассчитано на 1–5 человек",
+  isNew: true, goal: "", note: "", description: "", details: "", steps: "", capacity: capacityTextFor(defaultMaxParticipants), maxParticipants: String(defaultMaxParticipants),
+  image: null, secondImage: null,
   seoTitle: "", metaDescription: "", h1: "",
   price: "", tags: [], published: true, imagePath: null, file: null, secondImagePath: null, secondFile: null,
   imageTitle: "", imageAuthor: "", imageYear: "", secondImageTitle: "", secondImageAuthor: "", secondImageYear: "",
@@ -45,16 +53,17 @@ export function AdminTypes() {
     queryKey: ["admin-types"],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_types")
-        .select("goal, note, description, details, steps, seo_title, meta_description, h1, capacity_text, price_rub, image_path, image_title, image_author, image_year, second_image_path, second_image_title, second_image_author, second_image_year, tags, is_published, sort_order")
+        .select("goal, note, description, details, steps, seo_title, meta_description, h1, capacity_text, max_participants, price_rub, image_path, image_title, image_author, image_year, second_image_path, second_image_title, second_image_author, second_image_year, tags, is_published, sort_order")
         .order("sort_order").order("goal").limit(100);
       if (error) throw error;
-      const paths = data.flatMap((row) => (row.image_path ? [row.image_path] : []));
+      const paths = data.flatMap((row) => [row.image_path, row.second_image_path].filter((path): path is string => Boolean(path)));
       const urls = new Map<string, string>();
       if (paths.length) {
         const signed = await supabase.storage.from("workshop-themes").createSignedUrls(paths, 3600);
         for (const item of signed.data ?? []) if (item.path && item.signedUrl) urls.set(item.path, item.signedUrl);
       }
-      return data.map((row) => ({ ...row, image: row.image_path ? urls.get(row.image_path) ?? null : null }));
+      return data.map((row) => ({ ...row, image: row.image_path ? urls.get(row.image_path) ?? null : null,
+        secondImage: row.second_image_path ? urls.get(row.second_image_path) ?? null : null }));
     },
   });
   const refresh = async () => {
@@ -72,6 +81,8 @@ export function AdminTypes() {
       if (input.metaDescription.trim().length < 20) throw new Error("Meta description должно содержать не меньше 20 символов.");
       if (input.h1.trim().length < 2) throw new Error("Заполните H1 страницы.");
       if (!input.capacity.trim()) throw new Error("Укажите, на сколько человек рассчитан мастер-класс.");
+      const maxParticipants = Number(input.maxParticipants);
+      if (!Number.isInteger(maxParticipants) || maxParticipants < 1 || maxParticipants > participantsCeiling) throw new Error(`Максимум участников — целое число от 1 до ${participantsCeiling}.`);
       if (price !== null && (!Number.isInteger(price) || price < 1)) throw new Error("Цена — целое число рублей больше нуля или пустое поле.");
       let imagePath = input.imagePath;
       if (input.file) {
@@ -94,7 +105,7 @@ export function AdminTypes() {
       const row = {
         note: input.note.trim(), description: input.description.trim(), details: input.details.trim(), steps: input.steps.trim(),
         seo_title: input.seoTitle.trim(), meta_description: input.metaDescription.trim(), h1: input.h1.trim(),
-        capacity_text: input.capacity.trim(), price_rub: price, image_path: imagePath, second_image_path: secondImagePath, tags: input.tags, is_published: input.published,
+        capacity_text: input.capacity.trim(), max_participants: maxParticipants, price_rub: price, image_path: imagePath, second_image_path: secondImagePath, tags: input.tags, is_published: input.published,
         image_title: input.imageTitle.trim() || null, image_author: input.imageAuthor.trim() || null, image_year: input.imageYear.trim() || null,
         second_image_title: input.secondImageTitle.trim() || null, second_image_author: input.secondImageAuthor.trim() || null, second_image_year: input.secondImageYear.trim() || null,
       };
@@ -116,6 +127,24 @@ export function AdminTypes() {
       await refresh();
     },
   });
+  const toggle = useMutation({
+    mutationFn: async (input: { goal: string; published: boolean }) => {
+      const { data, error } = await supabase.from("workshop_types").update({ is_published: input.published }).eq("goal", input.goal).select("goal");
+      if (error || data.length === 0) throw new Error("Не удалось изменить показ на сайте.");
+      return input;
+    },
+    onMutate: () => { setProblem(""); setSaved(""); },
+    onError: (error) => setProblem(error.message),
+    onSuccess: async (input) => {
+      setSaved(input.published ? `«${input.goal}» снова показывается на сайте.` : `«${input.goal}» скрыт с сайта.`);
+      await refresh();
+    },
+  });
+  const filters = useAdminListFilters();
+  const all = types.data ?? [];
+  const shown = all.filter((type) => (filters.f === "shown" ? type.is_published : filters.f === "hidden" ? !type.is_published
+    : filters.f ? type.tags.includes(filters.f) : true)
+    && matchesText([type.goal, type.note, type.description, ...type.tags], filters.q));
   const remove = useMutation({
     mutationFn: async (goal: string) => {
       const { error } = await supabase.from("workshop_types").delete().eq("goal", goal);
@@ -141,6 +170,7 @@ export function AdminTypes() {
       <p className="account-section-description">
         Карточки раздела «Возможности» на главной странице. У каждого типа можно задать картину, описание, число участников,
         стоимость, подробный текст, отдельные SEO title, meta description и H1, а также отметки фильтров.
+        Переключатель в столбце «На сайте» сразу скрывает карточку или возвращает её.
       </p>
       {saved ? <p role="status" className="mt-6 text-sm">{saved}</p> : null}
       {!form && problem ? <p role="alert" className="mt-6 text-sm text-destructive">{problem}</p> : null}
@@ -163,6 +193,7 @@ export function AdminTypes() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="type-image">Картина {form.imagePath ? "(заменить)" : "(пока показывается картина по умолчанию)"}</Label>
+            {form.image && !form.file ? <img src={form.image} alt="Сейчас на сайте: первая картина" className="h-40 w-40 border border-border object-cover" /> : null}
             <Input id="type-image" type="file" accept="image/jpeg,image/png,image/webp"
               onChange={(event) => setForm({ ...form, file: event.target.files?.[0] ?? null })} />
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_6.5rem]">
@@ -173,6 +204,7 @@ export function AdminTypes() {
           </div>
           <div className="grid gap-2">
             <Label htmlFor="type-second-image">Вторая фотография {form.secondImagePath ? "(заменить)" : "(необязательно)"}</Label>
+            {form.secondImage && form.secondImagePath && !form.secondFile ? <img src={form.secondImage} alt="Сейчас на сайте: вторая фотография" className="h-40 w-40 border border-border object-cover" /> : null}
             <Input id="type-second-image" type="file" accept="image/jpeg,image/png,image/webp"
               onChange={(event) => setForm({ ...form, secondFile: event.target.files?.[0] ?? null })} />
             <div className="grid gap-2 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_6.5rem]">
@@ -181,7 +213,7 @@ export function AdminTypes() {
               <Input aria-label="Год второй картины" maxLength={20} placeholder="Год" value={form.secondImageYear} onChange={(event) => setForm({ ...form, secondImageYear: event.target.value })} />
             </div>
             <p className="text-xs text-muted-foreground">Две фотографии можно переключать на странице мастер-класса.</p>
-            {form.secondImagePath ? <Button type="button" variant="outline" onClick={() => setForm({ ...form, secondImagePath: null, secondFile: null, secondImageTitle: "", secondImageAuthor: "", secondImageYear: "" })}>Убрать вторую фотографию</Button> : null}
+            {form.secondImagePath ? <Button type="button" variant="outline" onClick={() => setForm({ ...form, secondImagePath: null, secondImage: null, secondFile: null, secondImageTitle: "", secondImageAuthor: "", secondImageYear: "" })}>Убрать вторую фотографию</Button> : null}
           </div>
           <div className="grid gap-2">
             <Label htmlFor="type-description">Описание в карточке</Label>
@@ -206,8 +238,25 @@ export function AdminTypes() {
               onChange={(event) => setForm({ ...form, h1: event.target.value })} />
             <p className="text-xs text-muted-foreground">Видимый главный заголовок страницы, отдельный от названия карточки.</p>
           </div>
+          {form.goal === groupGoal ? (
+            <p className="text-sm text-muted-foreground">Число мест в группе задаётся отдельно для каждой даты — в подразделе «Группы».</p>
+          ) : (
+            <div className="grid gap-2">
+              <Label htmlFor="type-max">Максимум участников в одной заявке</Label>
+              <Input id="type-max" type="number" min={1} max={participantsCeiling} step={1} className="max-w-40" value={form.maxParticipants}
+                onChange={(event) => {
+                  const next = event.target.value;
+                  const previous = Number(form.maxParticipants);
+                  const followsNumber = Number.isInteger(previous) && form.capacity.trim() === capacityTextFor(previous);
+                  const value = Number(next);
+                  setForm({ ...form, maxParticipants: next,
+                    capacity: followsNumber && Number.isInteger(value) && value >= 1 && value <= participantsCeiling ? capacityTextFor(value) : form.capacity });
+                }} />
+              <p className="text-xs text-muted-foreground">Больше этого числа посетитель не сможет указать в заявке. От 1 до {participantsCeiling}.</p>
+            </div>
+          )}
           <div className="grid gap-2">
-            <Label htmlFor="type-capacity">На сколько человек рассчитано</Label>
+            <Label htmlFor="type-capacity">Подпись в карточке: на сколько человек</Label>
             <Input id="type-capacity" maxLength={120} value={form.capacity}
               onChange={(event) => setForm({ ...form, capacity: event.target.value })} />
           </div>
@@ -256,33 +305,69 @@ export function AdminTypes() {
       ) : (
         <>
           <Button className="mt-6" onClick={() => { setSaved(""); setProblem(""); setForm(emptyType); }}>Добавить мастер-класс</Button>
-          <ul className="mt-6 grid gap-4">
-            {types.data?.map((type) => (
-              <li key={type.goal} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-5 border border-border bg-card p-5 sm:grid-cols-[6rem_minmax(0,1fr)]" data-testid="admin-type">
-                <div className="h-20 w-20 bg-muted sm:h-24 sm:w-24">
-                  {type.image ? <img src={type.image} alt={`Картина: ${type.goal}`} className="h-full w-full object-cover" /> : null}
-                </div>
-                <div className="min-w-0">
-                  <h3 className="font-display text-2xl">{type.goal}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">
-                    {type.capacity_text} · {type.price_rub ? `${formatWorkshopPrice(type.price_rub)} за участника` : "общая цена"}
-                    {type.image_path ? "" : " · картина по умолчанию"}{type.is_published ? "" : " · скрыт"}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">{type.tags.length ? type.tags.join(" · ") : "Без отметок для фильтров"}</p>
-                  <div className="mt-4 flex flex-wrap gap-3">
-                    <Button variant="outline" size="sm" aria-label={`Изменить: ${type.goal}`} onClick={() => {
+          <ListFilters label="Поиск по карточкам" placeholder="Название, описание или отметка" query={filters.q} onQuery={(value) => filters.set("q", value)}
+            select={{ label: "Фильтр по карточкам", all: "Все карточки", value: filters.f, onChange: (value) => filters.set("f", value), options: [
+              { value: "shown", label: "Показаны на сайте" }, { value: "hidden", label: "Скрытые" },
+              ...workshopFilterGroups.flatMap((group) => group.tags.map((tag) => ({ value: tag, label: `${group.label}: ${tag}` }))),
+            ] }}
+            shown={shown.length} total={all.length} onReset={filters.reset} />
+          {all.length > 0 && shown.length === 0 ? <p className="mt-6 text-sm">Под выбранные фильтры карточек нет.</p> : null}
+          {shown.length ? (
+          <div className="mt-4 border border-border bg-card">
+          <Table className="admin-type-table">
+            <TableHeader>
+              <TableRow>
+                <TableHead>Мастер-класс</TableHead>
+                <TableHead className="hidden md:table-cell">Участников</TableHead>
+                <TableHead className="hidden md:table-cell">Цена</TableHead>
+                <TableHead className="hidden xl:table-cell">Отметки</TableHead>
+                <TableHead>На сайте</TableHead>
+                <TableHead className="text-right"><span className="sr-only">Действия</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+            {shown.map((type) => {
+              const people = type.goal === groupGoal ? "по местам группы" : `до ${type.max_participants}`;
+              const price = type.price_rub ? formatWorkshopPrice(type.price_rub) : "общая цена";
+              return (
+              <TableRow key={type.goal} data-testid="admin-type" data-hidden={type.is_published ? undefined : ""}>
+                <TableCell>
+                  <div className="grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-3">
+                    <div className="h-14 w-14 bg-muted">
+                      {type.image ? <img src={type.image} alt={`Картина: ${type.goal}`} className="h-full w-full object-cover" /> : null}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-xl leading-tight">{type.goal}</h3>
+                      <p className="mt-1 text-xs text-muted-foreground md:hidden">{people} · {price}</p>
+                      {type.image_path ? null : <p className="mt-1 text-xs text-muted-foreground">картина по умолчанию</p>}
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell className="hidden whitespace-nowrap md:table-cell">{people}</TableCell>
+                <TableCell className="hidden whitespace-nowrap md:table-cell">{price}</TableCell>
+                <TableCell className="hidden text-xs text-muted-foreground xl:table-cell">{type.tags.length ? type.tags.join(" · ") : "Без отметок"}</TableCell>
+                <TableCell data-keep="">
+                  <span className="flex items-center gap-2">
+                    <Switch aria-label={`Показывать на сайте: ${type.goal}`} checked={type.is_published} disabled={toggle.isPending}
+                      onCheckedChange={(published) => toggle.mutate({ goal: type.goal, published })} />
+                    <span className="hidden text-xs text-muted-foreground sm:inline">{type.is_published ? "Показан" : "Скрыт"}</span>
+                  </span>
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="icon" aria-label={`Изменить: ${type.goal}`} title="Изменить" onClick={() => {
                       setSaved(""); setProblem("");
                       setForm({ isNew: false, goal: type.goal, note: type.note, description: type.description, details: type.details,
                         steps: type.steps, seoTitle: type.seo_title, metaDescription: type.meta_description, h1: type.h1,
-                        capacity: type.capacity_text, price: type.price_rub ? String(type.price_rub) : "",
+                        capacity: type.capacity_text, maxParticipants: String(type.max_participants), image: type.image, secondImage: type.secondImage, price: type.price_rub ? String(type.price_rub) : "",
                         tags: type.tags, published: type.is_published, imagePath: type.image_path, file: null,
                         imageTitle: type.image_title ?? "", imageAuthor: type.image_author ?? "", imageYear: type.image_year ?? "",
                         secondImagePath: type.second_image_path, secondFile: null,
                         secondImageTitle: type.second_image_title ?? "", secondImageAuthor: type.second_image_author ?? "", secondImageYear: type.second_image_year ?? "" });
-                    }}>Изменить</Button>
+                    }}><Pencil aria-hidden="true" /></Button>
                     {isBuiltInType(type.goal) ? null : (
                       <AlertDialog>
-                        <AlertDialogTrigger asChild><Button variant="outline" size="sm">Удалить</Button></AlertDialogTrigger>
+                        <AlertDialogTrigger asChild><Button variant="ghost" size="icon" aria-label={`Удалить: ${type.goal}`} title="Удалить"><Trash2 aria-hidden="true" /></Button></AlertDialogTrigger>
                         <AlertDialogContent>
                           <AlertDialogHeader>
                             <AlertDialogTitle>Удалить мастер-класс?</AlertDialogTitle>
@@ -296,10 +381,14 @@ export function AdminTypes() {
                       </AlertDialog>
                     )}
                   </div>
-                </div>
-              </li>
-            ))}
-          </ul>
+                </TableCell>
+              </TableRow>
+              );
+            })}
+            </TableBody>
+          </Table>
+          </div>
+          ) : null}
         </>
       )}
     </section>

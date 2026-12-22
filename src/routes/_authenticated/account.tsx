@@ -19,15 +19,24 @@ import { Label } from "@/components/ui/label";
 import { useIsAdmin } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { notifyRequestStatus } from "@/lib/request-emails.functions";
-import { canCancelRequest, requestStatusLabel } from "@/lib/request-status";
+import { ListFilters } from "@/components/ListFilters";
+import { matchesText } from "@/lib/list-filters";
+import { canCancelRequest, requestStatusLabel, requestStatuses } from "@/lib/request-status";
 import { visibleEmail } from "@/lib/telegram-auth";
 import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },
-  validateSearch: (search: Record<string, unknown>): { section?: string } =>
-    typeof search["section"] === "string" ? { section: search["section"] } : {},
+  // q и f — поиск и статус в списке «Мои мастер-классы».
+  validateSearch: (search: Record<string, unknown>): { section?: string; q?: string; f?: string } => {
+    const result: { section?: string; q?: string; f?: string } = {};
+    for (const key of ["section", "q", "f"] as const) {
+      const value = search[key];
+      if (typeof value === "string" && value) result[key] = value.slice(0, 200);
+    }
+    return result;
+  },
   head: () => ({
     meta: [
       { title: "Личный кабинет — Мастерская Юлии Просецкой" },
@@ -146,6 +155,18 @@ function MyRequests({ userId }: { userId: string }) {
       return data;
     },
   });
+  const filters = Route.useSearch();
+  const navigate = Route.useNavigate();
+  function setFilter(key: "q" | "f", value: string) {
+    void navigate({ to: ".", replace: true, resetScroll: false, search: (prev) => {
+      const next = { ...prev };
+      if (value) next[key] = value; else delete next[key];
+      return next;
+    } });
+  }
+  const all = requests.data ?? [];
+  const shown = all.filter((request) => (!filters.f || request.status === filters.f)
+    && matchesText([request.goal, request.group_sessions?.theme, requestStatusLabel(request.status)], filters.q ?? ""));
   const sendStatusEmail = useServerFn(notifyRequestStatus);
   const cancel = useMutation({
     mutationFn: async (id: string) => {
@@ -176,8 +197,16 @@ function MyRequests({ userId }: { userId: string }) {
           <Button asChild className="mt-5"><Link to="/" hash="request">Записаться на мастер-класс</Link></Button>
         </div>
       ) : null}
+      {all.length > 1 ? (
+        <ListFilters label="Поиск по моим мастер-классам" placeholder="Название или тема" query={filters.q ?? ""} onQuery={(value) => setFilter("q", value)}
+          select={{ label: "Фильтр по статусу", all: "Все статусы", value: filters.f ?? "", onChange: (value) => setFilter("f", value),
+            options: requestStatuses.map((status) => ({ value: status, label: requestStatusLabel(status) })) }}
+          shown={shown.length} total={all.length}
+          onReset={() => void navigate({ to: ".", replace: true, resetScroll: false, search: { section: "requests" } })} />
+      ) : null}
+      {all.length > 0 && shown.length === 0 ? <p className="mt-6 text-sm">Под выбранные фильтры записей нет.</p> : null}
       <ul className="mt-6 grid gap-4">
-        {requests.data?.map((request) => (
+        {shown.map((request) => (
           <li key={request.id} className="border border-border bg-card p-6" data-testid="my-request">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <h3 className="font-display text-2xl">{request.group_sessions?.theme ?? request.goal}</h3>
