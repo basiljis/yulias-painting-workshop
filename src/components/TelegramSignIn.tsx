@@ -82,10 +82,10 @@ export function TelegramSignIn({ mode, label, onDone }: { mode: "login" | "link"
           <p role="status" className="text-sm text-muted-foreground">
             Нажмите «Запустить» в боте и подтвердите — эта страница обновится сама. Ссылка действует 10 минут.
           </p>
-          <Button variant="link" className="h-auto justify-self-start p-0" onClick={() => setFlow(null)}>Отмена</Button>
+          <Button type="button" variant="link" className="h-auto justify-self-start p-0" onClick={() => setFlow(null)}>Отмена</Button>
         </>
       ) : (
-        <Button variant="outline" size="lg" disabled={busy} onClick={() => void begin()}>
+        <Button type="button" variant="outline" size="lg" disabled={busy} onClick={() => void begin()}>
           <Send aria-hidden="true" />{busy ? "Подождите…" : label}
         </Button>
       )}

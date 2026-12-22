@@ -92,6 +92,8 @@ describe("Письма мастерской", () => {
     const confirmed = requestStatusEmail("confirmed", request, plan("confirmed", 0), site);
     expect(confirmed?.text).toContain("17 500 ₽");
     expect(confirmed?.html).toContain(`${site}/pay/${request.id}`);
+    // Этот же текст уходит в Telegram: ссылка на оплату должна быть и в нём.
+    expect(confirmed?.text).toContain(`${site}/pay/${request.id}`);
     const cancelled = requestStatusEmail("cancelled", request, plan("cancelled", 17500), site);
     expect(cancelled?.text).toContain("предоплата при отмене не возвращается");
     expect(requestStatusEmail("new", request, plan("new", 0), site)).toBeNull();

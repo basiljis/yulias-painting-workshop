@@ -4,6 +4,7 @@ import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
 import { defaultPricePerPerson, estimateWorkshopPrice } from "@/lib/workshop-pricing";
 import { typePrice } from "@/lib/workshop-types";
 import { getCallerId } from "@/lib/workshop-caller.server";
+import { bookingAccountSchema, findRepeatBooking, identityRequiredMessage, repeatBookingMessage } from "@/lib/booking-account";
 
 const MAX_FILES = 3;
 const MAX_FILE_SIZE = 8 * 1024 * 1024;
@@ -47,7 +48,14 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     });
 
     if (!parsed.success) throw new Error(parsed.error.issues[0]?.message ?? "Проверьте поля заявки");
-    return { submission: parsed.data, files: references as File[], interiorFiles: interior as File[] };
+    const accountEmail = textValue(data, "accountEmail");
+    const account = accountEmail
+      ? bookingAccountSchema.safeParse({ email: accountEmail, password: textValue(data, "accountPassword") }) : null;
+    if (account && !account.success) throw new Error(account.error.issues[0]?.message ?? "Проверьте почту и пароль");
+    return {
+      submission: parsed.data, files: references as File[], interiorFiles: interior as File[],
+      account: account?.data ?? null, confirmRepeat: textValue(data, "confirmRepeat") === "true",
+    };
   })
   .handler(async ({ data }) => {
     const { submission } = data;
@@ -55,13 +63,13 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     const files = isGroup ? [] : data.files;
     const interiorFiles = isGroup ? [] : data.interiorFiles;
     const id = crypto.randomUUID();
-    const userId = await getCallerId();
+    let userId = await getCallerId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     let pricePerPerson = defaultPricePerPerson;
     if (isGroup) {
       const { data: session } = await supabaseAdmin.from("group_sessions")
         .select("price_rub").eq("id", submission.groupSessionId).maybeSingle();
-      if (!session) return { ok: false as const, message: "Эта группа больше недоступна. Выберите другую дату." };
+      if (!session) return { ok: false as const, kind: "booking" as const, message: "Эта группа больше недоступна. Выберите другую дату." };
       pricePerPerson = session.price_rub;
     } else {
       const { data: settings } = await supabaseAdmin.from("workshop_settings")
@@ -69,10 +77,35 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       if (settings) pricePerPerson = settings.price_per_person_rub;
       const { data: type } = await supabaseAdmin.from("workshop_types")
         .select("price_rub, is_published").eq("goal", submission.goal).maybeSingle();
-      if (!type?.is_published) return { ok: false as const, message: "Этот мастер-класс больше недоступен. Выберите другой вариант." };
+      if (!type?.is_published) return { ok: false as const, kind: "other" as const, message: "Этот мастер-класс больше недоступен. Выберите другой вариант." };
       pricePerPerson = typePrice(type.price_rub, pricePerPerson);
     }
     const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount, pricePerPerson);
+    const { settleWithin } = await import("@/lib/timeweb-mail.server");
+
+    // Заявка всегда привязана к кабинету: так участник видит статус и получает ссылку на оплату.
+    let confirmationMail: Promise<void> | null = null;
+    if (!userId && !submission.trap) {
+      if (!data.account) return { ok: false as const, kind: "account" as const, message: identityRequiredMessage };
+      const { createBookingAccount, sendBookingConfirmation } = await import("@/lib/booking-account.server");
+      const account = await createBookingAccount(submission.name, data.account.email, data.account.password);
+      if (!account.ok) return { ok: false as const, kind: "account" as const, message: account.message };
+      userId = account.userId;
+      confirmationMail = sendBookingConfirmation(data.account.email, account.token).catch((error: unknown) => {
+        console.error(`[booking account] confirmation failed: ${error instanceof Error ? error.message : "unknown error"}`);
+      });
+    }
+
+    if (userId && !data.confirmRepeat) {
+      const { data: mine } = await supabaseAdmin.from("workshop_requests")
+        .select("group_session_id, booking_date, status, participant_count").eq("user_id", userId).neq("status", "cancelled").limit(200);
+      const repeat = findRepeatBooking(mine ?? [], { groupSessionId: isGroup ? submission.groupSessionId : "", bookingDate: isGroup ? "" : submission.bookingDate });
+      if (repeat) {
+        if (confirmationMail) await settleWithin(confirmationMail);
+        return { ok: false as const, kind: repeat.kind === "group" ? "repeat-group" as const : "repeat-date" as const, message: repeatBookingMessage(repeat) };
+      }
+    }
+
     const uploadedPaths: string[] = [];
     const interiorPaths: string[] = [];
 
@@ -88,8 +121,10 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
         if (uploadedPaths.length) {
           await supabaseAdmin.storage.from("workshop-references").remove(uploadedPaths);
         }
+        if (confirmationMail) await settleWithin(confirmationMail);
         return {
           ok: false as const,
+          kind: "other" as const,
           message: "Не удалось загрузить референсы. Попробуйте ещё раз без них или позже.",
         };
       }
@@ -124,15 +159,17 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       if (uploadedPaths.length) {
         await supabaseAdmin.storage.from("workshop-references").remove(uploadedPaths);
       }
+      if (confirmationMail) await settleWithin(confirmationMail);
       return {
         ok: false as const,
+        kind: isGroup || submission.bookingDate ? "booking" as const : "other" as const,
         message: isGroup ? "В этой группе не осталось нужного числа мест или запись закрыта. Выберите другую дату и отправьте заявку снова."
           : submission.bookingDate ? "Эта дата уже занята или закрыта. Выберите другую дату в календаре и отправьте заявку снова." : "Не удалось сохранить заявку. Пожалуйста, попробуйте ещё раз.",
       };
     }
 
     if (!submission.trap) {
-      const { sendTimewebMail, settleWithin } = await import("@/lib/timeweb-mail.server");
+      const { sendTimewebMail } = await import("@/lib/timeweb-mail.server");
       await settleWithin((async () => {
       const { ownerNoticeEmail } = await import("@/lib/email-content");
       const { formatEmailDate, formatRub } = await import("@/lib/email-templates");
@@ -186,9 +223,15 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
         notifyTelegramAdmins(mailTextForTelegram(notice.text)),
       ]);
       const { sendRequestReceivedEmail } = await import("@/lib/request-emails.server");
-      await sendRequestReceivedEmail(id);
+      await Promise.all([sendRequestReceivedEmail(id), confirmationMail ?? Promise.resolve()]);
       })());
     }
 
-    return { ok: true as const, id };
+    const { data: payment } = await supabaseAdmin.from("payment_settings").select("prepayment_timing").maybeSingle();
+    return {
+      ok: true as const, id,
+      /** Оплата открыта сразу; иначе ссылка придёт после подтверждения записи. */
+      payNow: payment?.prepayment_timing === "on_booking" && estimatedPrice > 0,
+      confirmEmail: confirmationMail !== null,
+    };
   });

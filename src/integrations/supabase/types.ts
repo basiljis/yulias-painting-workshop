@@ -516,6 +516,7 @@ export type Database = {
           instagram_url: string
           price_per_person_rub: number
           schedule_modal_enabled: boolean
+          snow_enabled: boolean
           telegram_url: string
           whatsapp_url: string
         }
@@ -526,6 +527,7 @@ export type Database = {
           instagram_url?: string
           price_per_person_rub?: number
           schedule_modal_enabled?: boolean
+          snow_enabled?: boolean
           telegram_url?: string
           whatsapp_url?: string
         }
@@ -535,6 +537,7 @@ export type Database = {
           instagram_url?: string
           price_per_person_rub?: number
           schedule_modal_enabled?: boolean
+          snow_enabled?: boolean
           telegram_url?: string
           whatsapp_url?: string
         }

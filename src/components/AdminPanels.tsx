@@ -282,6 +282,49 @@ export function AdminScheduleSettings() {
   );
 }
 
+/* ---------- Новогоднее оформление ---------- */
+
+export function AdminSnowSettings() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [problem, setProblem] = useState("");
+  const settings = useQuery({
+    queryKey: ["admin-snow-settings"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("workshop_settings").select("snow_enabled").eq("id", true).single();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const save = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      const { data, error } = await supabase.from("workshop_settings").update({ snow_enabled: enabled }).eq("id", true).select("id");
+      if (error || data.length === 0) throw new Error("Не удалось сохранить настройку снега.");
+    },
+    onMutate: () => setProblem(""),
+    onError: (error) => setProblem(error.message),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin-snow-settings"] });
+      await router.invalidate();
+    },
+  });
+  return (
+    <section aria-labelledby="snow-settings-title" className="border border-border bg-card p-6">
+      <h2 id="snow-settings-title" className="font-display text-2xl">Снег на сайте</h2>
+      <p className="mt-1 text-sm text-muted-foreground">
+        Новогоднее настроение: на страницах сайта идёт лёгкий снег. В кабинете, панели и на странице оплаты его нет.
+      </p>
+      <div className="mt-4 flex items-center gap-3">
+        <Switch id="snow-enabled" checked={settings.data?.snow_enabled ?? false}
+          disabled={settings.isPending || save.isPending} onCheckedChange={(enabled) => save.mutate(enabled)} />
+        <Label htmlFor="snow-enabled">Показывать снег посетителям</Label>
+      </div>
+      {settings.isError || problem ? <p role="alert" className="mt-3 text-sm text-destructive">{problem || "Не удалось загрузить настройку."}</p> : null}
+      {save.isSuccess ? <p role="status" className="mt-3 text-sm">Настройка сохранена.</p> : null}
+    </section>
+  );
+}
+
 /* ---------- Свободные даты ---------- */
 
 export function AdminDates() {

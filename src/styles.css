@@ -2646,3 +2646,51 @@
 .notification-list li[data-unread] .notification-item-text strong { font-weight: 700; }
 .notification-item-text em { font-style: normal; color: var(--color-primary); }
 .notification-item-text time { font-size: 0.7rem; }
+
+/* ---------- Обязательные поля и кабинет в заявке ---------- */
+.required-mark { margin-left: 0.2em; color: var(--color-primary); font-family: var(--font-sans); font-size: 0.9em; font-weight: 600; }
+.required-note { margin: 1.1rem 0 0; color: var(--color-muted-foreground); font-size: 0.72rem; }
+.identity-section { min-width: 0; margin: 0; padding: 1.25rem; border: 1px solid var(--color-border); background: color-mix(in oklab, var(--color-primary) 4%, transparent); }
+.identity-section legend { padding-inline: 0.5rem; font-size: 0.68rem; font-weight: 500; letter-spacing: 0.05em; text-transform: uppercase; }
+.identity-section > .upload-hint { margin: 0 0 1rem; }
+.identity-fields { display: grid; gap: 1rem; }
+.identity-telegram { display: grid; gap: 0.75rem; }
+.identity-confirmed { display: flex; align-items: flex-start; gap: 0.6rem; margin: 0; padding: 0.9rem 1rem; border: 1px solid var(--color-border); font-size: 0.82rem; line-height: 1.5; }
+.identity-confirmed svg { width: 1rem; height: 1rem; flex-shrink: 0; margin-top: 0.2rem; color: var(--color-primary); }
+@media (min-width: 700px) { .identity-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* ---------- Кнопки после отправки заявки ---------- */
+.success-actions { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: 0.75rem; margin-top: 1.75rem; }
+.success-actions .primary-action, .success-actions .outline-action { min-height: 3.1rem; margin: 0; }
+@media (max-width: 600px) { .success-actions > * { flex: 1 1 100%; justify-content: center; } }
+
+/* ---------- Снег ---------- */
+.snowfall { --snow-color: oklch(0.82 0.035 245); position: fixed; inset: 0; z-index: 30; overflow: hidden; pointer-events: none; }
+.snowfall span { position: absolute; top: 0; border-radius: 50%; background: var(--snow-color); box-shadow: 0 0 5px var(--snow-color); animation: snow-fall linear infinite; }
+@keyframes snow-fall {
+  from { transform: translate3d(0, -4vh, 0); }
+  to { transform: translate3d(var(--snow-drift, 0), 104vh, 0); }
+}
+@media (prefers-reduced-motion: reduce) { .snowfall { display: none; } }
+
+/* ---------- Подвал на планшете и телефоне ---------- */
+@media (max-width: 1100px) {
+  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.25rem 2rem; }
+  .footer-grid nav, .footer-grid > .footer-contact { grid-column: auto; justify-self: start; }
+  .footer-grid > nav a { padding-block: 0.2rem; font-size: 0.8rem; }
+  .footer-grid > .footer-contact { font-size: 0.82rem; line-height: 1.6; }
+  .footer-contact-button { font-size: 0.74rem; }
+  .footer-bottom { font-size: 0.66rem; }
+}
+@media (max-width: 600px) {
+  .site-footer { padding-block: 2.75rem 1.5rem; }
+  .footer-grid { gap: 1.75rem 1.25rem; }
+  .footer-grid > div:first-child { grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .footer-grid > .footer-contact { grid-column: 1 / -1; padding-bottom: 1.75rem; border-bottom: 1px solid var(--color-border); }
+  .footer-socials { gap: 0.5rem; margin-top: 0; }
+  .footer-socials a { width: 2.6rem; height: 2.6rem; border: 1px solid var(--color-border); }
+  .footer-socials svg { width: 1.1rem; height: 1.1rem; }
+  .footer-grid > nav { align-content: start; gap: 0.3rem; }
+  .footer-grid > nav a { padding-block: 0.4rem; font-size: 0.84rem; line-height: 1.35; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 0.4rem; margin-top: 1.75rem; }
+}

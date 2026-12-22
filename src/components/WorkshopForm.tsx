@@ -1,6 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { TelegramSignIn } from "@/components/TelegramSignIn";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
+  AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { useAuthUser } from "@/hooks/use-auth";
+import { supabase } from "@/integrations/supabase/client";
+import { bookingAccountSchema } from "@/lib/booking-account";
+import { isTelegramEmail } from "@/lib/telegram-auth";
+import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 import { GroupSessionPicker } from "@/components/GroupSessionPicker";
 import { formatGroupDates } from "@/lib/group-dates";
 import type { GroupSession } from "@/lib/workshop-dates.functions";
@@ -86,6 +96,10 @@ type WorkshopFormState = {
   trap: string;
 };
 
+function Required() {
+  return <><span className="required-mark" aria-hidden="true">*</span><span className="sr-only"> (обязательно)</span></>;
+}
+
 const initialState: WorkshopFormState = {
   name: "",
   contact: "",
@@ -154,6 +168,19 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submittedId, setSubmittedId] = useState("");
+  const user = useAuthUser();
+  const [identity, setIdentity] = useState<"email" | "telegram">("email");
+  const [accountEmail, setAccountEmail] = useState("");
+  const [accountPassword, setAccountPassword] = useState("");
+  const [repeat, setRepeat] = useState<{ kind: "repeat-group" | "repeat-date"; message: string } | null>(null);
+  const [outcome, setOutcome] = useState({ payNow: false, confirmEmail: "" });
+  const loadTelegram = useServerFn(getTelegramEnabled);
+  const telegram = useQuery({ queryKey: ["telegram-enabled"], queryFn: () => loadTelegram(), staleTime: 300_000, enabled: step === 5 && !user });
+  const telegramEnabled = telegram.data?.enabled === true;
+  // Почта кабинета служит контактом, если человек не оставил телефон.
+  const accountMail = user && !isTelegramEmail(user.email) ? user.email : "";
+  const contactFallback = user ? accountMail : identity === "email" ? accountEmail.trim().toLowerCase() : "";
+  const contactOptional = user ? Boolean(accountMail) : identity === "email";
   const runSubmission = useServerFn(submitWorkshopRequest);
   const submissionMutation = useMutation({ mutationFn: runSubmission });
   const formRef = useRef<HTMLFormElement>(null);
@@ -254,11 +281,29 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
     setError("");
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    void send(false);
+  }
+
+  async function send(confirmRepeat: boolean) {
     if (step !== 5 || submitting) return;
 
-    const parsed = workshopSubmissionSchema.safeParse({ ...form, interiorPhotoCount: interiorFiles.length });
+    let account: { email: string; password: string } | null = null;
+    if (!user) {
+      if (identity === "telegram") {
+        setError("Подтвердите личность через Telegram кнопкой выше или выберите «Почта и пароль».");
+        return;
+      }
+      const parsedAccount = bookingAccountSchema.safeParse({ email: accountEmail, password: accountPassword });
+      if (!parsedAccount.success) {
+        setError(parsedAccount.error.issues[0]?.message ?? "Проверьте почту и пароль");
+        return;
+      }
+      account = parsedAccount.data;
+    }
+    const values = { ...form, contact: form.contact.trim() || account?.email || contactFallback };
+    const parsed = workshopSubmissionSchema.safeParse({ ...values, interiorPhotoCount: interiorFiles.length });
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Проверьте поля заявки");
       return;
@@ -266,16 +311,33 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 
     setSubmitting(true);
     setError("");
-    const payload = new FormData();
-    Object.entries(form).forEach(([key, value]) => payload.append(key, String(value)));
-    if (!isGroup) files.forEach((file) => payload.append("references", file));
-    if (form.goal === "Для интерьера") interiorFiles.forEach((file) => payload.append("interior", file));
+    setRepeat(null);
 
     try {
+      // Если кабинет с такой почтой и паролем уже есть — входим; иначе сервер создаст новый.
+      let signedIn = Boolean(user);
+      if (account) {
+        const { error: failure } = await supabase.auth.signInWithPassword({ email: account.email, password: account.password });
+        signedIn = !failure;
+      }
+      const payload = new FormData();
+      Object.entries(values).forEach(([key, value]) => payload.append(key, String(value)));
+      if (!isGroup) files.forEach((file) => payload.append("references", file));
+      if (form.goal === "Для интерьера") interiorFiles.forEach((file) => payload.append("interior", file));
+      if (account && !signedIn) {
+        payload.append("accountEmail", account.email);
+        payload.append("accountPassword", account.password);
+      }
+      if (confirmRepeat) payload.append("confirmRepeat", "true");
+
       const result = await submissionMutation.mutateAsync({ data: payload });
       if (!result.ok) {
+        if (result.kind === "repeat-group" || result.kind === "repeat-date") {
+          setRepeat({ kind: result.kind, message: result.message });
+          return;
+        }
         setError(result.message);
-        if (isGroup || form.bookingDate) {
+        if (result.kind === "booking") {
           if (isGroup) {
             update("groupSessionId", "");
             setSelectedGroup(null);
@@ -288,6 +350,8 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
         return;
       }
       setSubmittedId(result.id);
+      setOutcome({ payNow: result.payNow, confirmEmail: result.confirmEmail && account ? account.email : "" });
+      setAccountPassword("");
       setSubmitted(true);
       await queryClient.invalidateQueries({ queryKey: [isGroup ? "group-sessions" : "workshop-dates"] });
     } catch (error) {
@@ -306,6 +370,8 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
     setStep(1);
     setCompleted([]);
     setError("");
+    setRepeat(null);
+    setAccountPassword("");
     setSubmitted(false);
   }
 
@@ -332,16 +398,28 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
             </span>
           </div>
         ) : null}
-        {submittedId ? (
-          <>
-            <p>Предоплату и остаток можно внести на странице оплаты — там же видно, сколько уже оплачено.</p>
-            <Link className="primary-action" to="/pay/$requestId" params={{ requestId: submittedId }}>Перейти к оплате</Link>
-          </>
-        ) : null}
-        <button type="button" className="outline-action" onClick={resetForm}>
-          <RotateCcw aria-hidden="true" />
-          Создать ещё одну заявку
-        </button>
+        {outcome.confirmEmail ? (
+          <p data-testid="success-account">
+            Для вас создан личный кабинет. Мы отправили письмо на {outcome.confirmEmail} — подтвердите почту,
+            чтобы видеть статус записи и оплату.
+          </p>
+        ) : (
+          <p data-testid="success-account">Статус записи и оплата видны в личном кабинете, в разделе «Мои мастер-классы».</p>
+        )}
+        <p data-testid="success-payment">
+          {outcome.payNow
+            ? "Чтобы закрепить запись, внесите предоплату — на странице оплаты видно, сколько уже оплачено."
+            : "Ссылку на оплату пришлём после подтверждения записи: в личный кабинет, на почту и в Telegram, если он подключён."}
+        </p>
+        <div className="success-actions">
+          {outcome.payNow && submittedId
+            ? <Link className="primary-action" to="/pay/$requestId" params={{ requestId: submittedId }}>Перейти к оплате</Link>
+            : outcome.confirmEmail ? null : <Link className="primary-action" to="/account">Открыть кабинет</Link>}
+          <button type="button" className="outline-action" onClick={resetForm}>
+            <RotateCcw aria-hidden="true" />
+            Создать ещё одну заявку
+          </button>
+        </div>
       </div>
     );
   }
@@ -376,12 +454,14 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           })}
         </div>
 
+        <p className="required-note"><span className="required-mark" aria-hidden="true">*</span> — обязательные поля</p>
+
         <div className="request-step" key={step}>
           {step === 1 ? (
             <>
               <div className="step-heading">
                 <p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
-                <h3>Для чего будет ваша картина?</h3>
+                <h3>Для чего будет ваша картина? <Required /></h3>
                 <p>Так художник поймёт настроение и задачу будущего занятия.</p>
               </div>
               <div className="choice-grid goal-grid">
@@ -407,7 +487,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
             <>
               <div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p><h3>Ваше участие</h3><p>{form.participants === "Индивидуально" ? `Персональная работа с Юлией. Стоимость — от ${formatWorkshopPrice(basePrice)}.` : "Выберите формат участия."}</p></div>
               <fieldset className="form-section" data-field="participants">
-                <legend>Кто будет рисовать?</legend>
+                <legend>Кто будет рисовать? <Required /></legend>
                 <div className="choice-grid participant-grid">
                   {workshopParticipants.filter((participants) => showGroupFields(form.participants) || participants === "Индивидуально").map((participants) => (
                     <button
@@ -429,7 +509,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               </fieldset>
               {form.participants === "Индивидуально" ? <button type="button" className="text-link" onClick={() => update("participants", "")}>Изменить формат участия</button> : null}
               {form.participants && showGroupFields(form.participants) ? <label className="field-group form-section" data-field="count">
-                <span>Количество участников</span>
+                <span>Количество участников <Required /></span>
                 <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={5}
                   value={form.participantCount} disabled={form.participants === "Индивидуально" || form.participants === "С партнёром"}
                   onChange={(event) => update("participantCount", Number(event.target.value))} />
@@ -447,7 +527,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               </div>
 
               <fieldset className="form-section">
-                <legend>Направление</legend>
+                <legend>Направление <Required /></legend>
                 <div className="choice-grid direction-grid">
                   {workshopDirections.map((direction) => (
                     <button
@@ -465,7 +545,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               </fieldset>
 
               <fieldset className="form-section" data-field="genre">
-                <legend>Жанр</legend>
+                <legend>Жанр <Required /></legend>
                 <div className="choice-grid genre-grid">
                   {workshopGenres.map((genre) => (
                     <button
@@ -483,7 +563,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               </fieldset>
 
               <fieldset className="form-section reference-section" data-field="materials">
-                <legend>Материалы для рисования</legend>
+                <legend>Материалы для рисования <Required /></legend>
                 <div className="choice-grid genre-grid">
                   {workshopMaterials.map((material) => (
                     <button key={material} type="button" className="choice-chip"
@@ -496,7 +576,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 
               {form.goal === "Для интерьера" ? (
                 <fieldset className="form-section" data-field="interior">
-                  <legend>Фото вашего интерьера</legend>
+                  <legend>Фото вашего интерьера <Required /></legend>
                   <p className="upload-hint">Обязательно приложите фото комнаты или стены, где будет картина. Юлия подберёт оттенки под интерьер.</p>
                   <label className="upload-dropzone">
                     <ImagePlus aria-hidden="true" />
@@ -512,7 +592,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               ) : null}
 
               <fieldset className="form-section reference-section" data-field="reference">
-                <legend>Отправная точка</legend>
+                <legend>Отправная точка <Required /></legend>
                 <div className="reference-tabs">
                   <button
                     type="button"
@@ -590,7 +670,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 
           {step === 4 ? (
             <><div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
-              <h3>{isGroup ? "Выберите тему и дату" : "Когда встретимся?"}</h3>
+              <h3>{isGroup ? <>Выберите тему и дату <Required /></> : "Когда встретимся?"}</h3>
               {isGroup ? <p>Группа из пяти человек рисует на заданную тему. Выберите занятие и число мест — от {formatWorkshopPrice(pricePer)} за участника.</p> : null}
             </div>
               {isGroup ? <GroupSessionPicker initialSessions={groupSessions ?? null} value={form.groupSessionId} seats={form.participantCount}
@@ -616,7 +696,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               </div>
               <div className="contact-fields">
                 <label className="field-group">
-                  <span>Как к вам обращаться?</span>
+                  <span>Как к вам обращаться? <Required /></span>
                   <input
                     type="text"
                     autoComplete="name"
@@ -627,16 +707,54 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                     required
                   />
                 </label>
+                {user ? (
+                  <p className="identity-confirmed" data-testid="identity-confirmed">
+                    <Check aria-hidden="true" />
+                    <span>Вы вошли{accountMail ? ` как ${accountMail}` : " через Telegram"}. Заявка появится в вашем личном кабинете — там же статус и оплата.</span>
+                  </p>
+                ) : (
+                  <fieldset className="identity-section" data-testid="identity-section">
+                    <legend>Личный кабинет <Required /></legend>
+                    <p className="upload-hint">В кабинете вы увидите статус записи и получите ссылку на оплату. Если кабинет уже есть — введите его почту и пароль, если нет — мы создадим его.</p>
+                    {telegramEnabled ? (
+                      <div className="reference-tabs">
+                        <button type="button" data-active={identity === "email"} onClick={() => { setIdentity("email"); setError(""); }}>Почта и пароль</button>
+                        <button type="button" data-active={identity === "telegram"} onClick={() => { setIdentity("telegram"); setError(""); }}>Через Telegram</button>
+                      </div>
+                    ) : null}
+                    {identity === "telegram" && telegramEnabled ? (
+                      <div className="identity-telegram">
+                        <TelegramSignIn mode="login" label="Подтвердить через Telegram" onDone={() => setError("")} />
+                        <p className="upload-hint">После подтверждения в боте вернитесь на эту страницу и отправьте заявку.</p>
+                      </div>
+                    ) : (
+                      <div className="identity-fields">
+                        <label className="field-group">
+                          <span>Почта <Required /></span>
+                          <input type="email" autoComplete="email" value={accountEmail} maxLength={254} required
+                            placeholder="name@example.ru"
+                            onChange={(event) => { setAccountEmail(event.target.value); setError(""); }} />
+                        </label>
+                        <label className="field-group">
+                          <span>Пароль <Required /></span>
+                          <input type="password" autoComplete="current-password" value={accountPassword} maxLength={72} required
+                            placeholder="Не короче 8 символов"
+                            onChange={(event) => { setAccountPassword(event.target.value); setError(""); }} />
+                        </label>
+                      </div>
+                    )}
+                  </fieldset>
+                )}
                 <label className="field-group">
-                  <span>Телефон или email</span>
+                  <span>{contactOptional ? <>Телефон для связи <small>необязательно</small></> : <>Телефон или email <Required /></>}</span>
                   <input
                     type="text"
-                    autoComplete="email"
+                    autoComplete={contactOptional ? "tel" : "email"}
                     value={form.contact}
                     onChange={(event) => update("contact", event.target.value)}
-                    placeholder="Как с вами связаться"
+                    placeholder={contactOptional ? "+7 900 000-00-00" : "Как с вами связаться"}
                     maxLength={160}
-                    required
+                    required={!contactOptional}
                   />
                 </label>
                 <label className="field-group">
@@ -657,7 +775,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                   onChange={(event) => update("consent", event.target.checked)}
                 />
                 <span>
-                  Согласен(на) на <a href="/consent" target="_blank" rel="noreferrer">обработку персональных данных</a> для связи по этой заявке
+                  Согласен(на) на <a href="/consent" target="_blank" rel="noreferrer">обработку персональных данных</a> для связи по этой заявке <Required />
                 </span>
               </label>
               <p className="rules-note">
@@ -711,6 +829,22 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           )}
         </div>
       </form>
+
+      <AlertDialog open={repeat !== null} onOpenChange={(open) => { if (!open) setRepeat(null); }}>
+        <AlertDialogContent data-testid="repeat-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Вы уже записаны</AlertDialogTitle>
+            <AlertDialogDescription>{repeat?.message}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <p className="text-sm"><Link to="/account" className="text-primary underline underline-offset-4">Открыть мои записи</Link></p>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{repeat?.kind === "repeat-group" ? "Не отправлять" : "Закрыть"}</AlertDialogCancel>
+            {repeat?.kind === "repeat-group"
+              ? <AlertDialogAction onClick={() => void send(true)}>Да, отправить ещё одну</AlertDialogAction>
+              : <AlertDialogAction onClick={() => { update("bookingDate", ""); setStep(4); }}>Выбрать другую дату</AlertDialogAction>}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <aside className="request-summary">
         <p className="section-kicker">{isGift ? "Детали сертификата" : "Детали записи"}</p>

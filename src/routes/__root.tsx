@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
   createRootRouteWithContext,
+  useLocation,
   useRouter,
   HeadContent,
   Scripts,
@@ -17,6 +18,7 @@ import { YandexMetrika, metrikaHeadScript } from "@/components/YandexMetrika";
 import { PageViewTracker } from "@/components/PageViewTracker";
 import { consentDefaultsScript } from "@/lib/consent-defaults-script";
 import { NotFoundPage } from "@/components/NotFoundPage";
+import { Snowfall } from "@/components/Snowfall";
 import { getWorkshopSettings } from "@/lib/workshop-dates.functions";
 
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
@@ -120,8 +122,13 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+// Снег украшает только витрину: в кабинете, панели и на оплате он мешал бы работе.
+const noSnowPage = /^\/(account|admin|auth|reset-password|pay)(\/|$)/;
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const { snowEnabled } = Route.useLoaderData();
+  const pathname = useLocation({ select: (location) => location.pathname });
   const router = useRouter();
 
   // The only auth listener in the app: keeps the session-driven UI and cached data in step.
@@ -144,6 +151,7 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <YandexMetrika />
       <Outlet />
+      {snowEnabled && !noSnowPage.test(pathname) ? <Snowfall /> : null}
       <CookieBanner />
       <PageViewTracker />
     </QueryClientProvider>

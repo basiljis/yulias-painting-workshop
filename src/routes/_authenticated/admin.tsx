@@ -1,7 +1,7 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
-import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, MapPin, Palette, Share2, Send, UserCog, Users } from "lucide-react";
+import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, MapPin, Palette, Share2, Send, Snowflake, UserCog, Users } from "lucide-react";
 
-import { AdminDates, AdminDirections, AdminGroups, AdminPrice, AdminScheduleSettings, AdminSocialLinks } from "@/components/AdminPanels";
+import { AdminDates, AdminDirections, AdminGroups, AdminPrice, AdminScheduleSettings, AdminSnowSettings, AdminSocialLinks } from "@/components/AdminPanels";
 import { AdminRequests } from "@/components/AdminRequests";
 import { AdminTelegram } from "@/components/AdminTelegram";
 import { AdminMessages } from "@/components/AdminMessages";
@@ -56,6 +56,7 @@ const sections = [
   { id: "payments", label: "Оплата", icon: CreditCard },
   { id: "contacts", label: "Контакты и проход", icon: MapPin },
   { id: "socials", label: "Соцсети", icon: Share2 },
+  { id: "decor", label: "Оформление", icon: Snowflake },
 ];
 
 function AdminPage() {
@@ -89,6 +90,7 @@ function AdminPage() {
           {active === "payments" ? <AdminPayments /> : null}
           {active === "contacts" ? <AdminDirections /> : null}
           {active === "socials" ? <AdminSocialLinks /> : null}
+          {active === "decor" ? <AdminSnowSettings /> : null}
         </div>
       </div>
     </CabinetShell>
