@@ -51,6 +51,7 @@ Timeweb (SSL) ──► edge (nginx, порт 8082→8080, всегда онла
 | `SUPABASE_PUBLISHABLE_KEY` | публичный ключ; уже есть в `.env` репозитория, задавать не нужно | нет |
 | `YOOKASSA_SECRET_KEY` | секретный ключ ЮKassa | для онлайн-оплаты |
 | `TIMEWEB_SMTP_PASSWORD` | пароль от ящика `info@prosetskaya.ru` для уведомлений о заявках и сообщениях | для писем |
+| `TELEGRAM_BOT_TOKEN` | токен бота от @BotFather; после деплоя нажать «Активировать Telegram» в панели | для входа и уведомлений в Telegram |
 | `PUBLIC_SITE_URL` | единственный адрес сайта для canonical, og:url, карты сайта, robots.txt и ссылок в письмах; по умолчанию `https://prosetskaya.pro` | по желанию |
 | `PUBLIC_SUPABASE_URL` | по умолчанию `https://api.prosetskaya.pro` | нет |
 
