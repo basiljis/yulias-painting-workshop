@@ -24,6 +24,9 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
       YOOKASSA_SECRET_KEY: ${YOOKASSA_SECRET_KEY:-}
       TIMEWEB_SMTP_PASSWORD: ${TIMEWEB_SMTP_PASSWORD:-}
+      # Telegram подключён через защищённое подключение Lovable (не токен BotFather).
+      TELEGRAM_API_KEY: ${TELEGRAM_API_KEY:-}
+      LOVABLE_API_KEY: ${LOVABLE_API_KEY:-}
       # Единственный адрес сайта: canonical, og:url, sitemap, robots.txt и ссылки в письмах.
       PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://prosetskaya.pro}
 

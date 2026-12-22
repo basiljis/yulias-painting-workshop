@@ -1,11 +1,10 @@
 import { createHash } from "node:crypto";
 
-import { currentSiteOrigin } from "@/lib/site-url.server";
 
 type TelegramResult = { ok: boolean; result?: unknown; description?: string };
 
 export function telegramToken() {
-  return process.env["TELEGRAM_BOT_TOKEN"] ?? "";
+  return process.env["TELEGRAM_API_KEY"] ?? "";
 }
 
 /** Секрет, по которому сайт узнаёт настоящие запросы Telegram; выводится из токена бота. */
@@ -16,11 +15,11 @@ export function telegramWebhookSecret(token: string) {
 /** Обращение к Telegram; токен никогда не попадает в журнал. */
 export async function callTelegram(method: string, body: Record<string, unknown>): Promise<TelegramResult> {
   const token = telegramToken();
-  if (!token) return { ok: false, description: "TELEGRAM_BOT_TOKEN is not configured" };
+  if (!token) return { ok: false, description: "Telegram is not configured" };
   try {
-    const response = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    const response = await fetch(`https://connector-gateway.lovable.dev/telegram/${method}`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env["LOVABLE_API_KEY"] ?? ""}`, "X-Connection-Api-Key": token },
       body: JSON.stringify(body),
       signal: AbortSignal.timeout(6000),
     });
@@ -48,20 +47,6 @@ export async function botUsername() {
   cachedUsername = result.username;
   cachedFor = token;
   return cachedUsername;
-}
-
-let webhookSetFor = "";
-
-/** Сообщает Telegram адрес сайта, куда присылать ответы людей боту. Адрес — всегда опубликованный сайт. */
-export async function ensureTelegramWebhook() {
-  const token = telegramToken();
-  if (!token || webhookSetFor === token) return;
-  const answer = await callTelegram("setWebhook", {
-    url: `${currentSiteOrigin()}/api/public/telegram-webhook`,
-    secret_token: telegramWebhookSecret(token),
-    allowed_updates: ["message", "callback_query"],
-  });
-  if (answer.ok) webhookSetFor = token;
 }
 
 export async function sendTelegramMessage(chatId: number, text: string, extra: Record<string, unknown> = {}) {

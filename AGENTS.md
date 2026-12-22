@@ -66,3 +66,6 @@ use the editor.
 - User management (list, manual add, admin role) runs only in `admin-users.functions.ts`: each function checks `has_role` with the caller's client before touching the privileged client, and admin grants keep `user_roles` and `admin_emails` in step because the auth trigger re-grants from that list.
 
 - Visitor-facing submissions wrap notification emails in `settleWithin` so a slow or blocked mail server never holds the form; the send result goes to the server log.
+
+- Telegram authentication uses one-time server-stored browser/bot challenges with explicit bot confirmation; server-issued Supabase magic links establish existing sessions, and verified Telegram IDs never come from editable profiles.
+- Telegram notification credentials stay server-only; admins explicitly activate the webhook after deployment so preview work cannot redirect the live bot.

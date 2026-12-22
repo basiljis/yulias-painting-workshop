@@ -1,8 +1,9 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
-import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, MapPin, Palette, Share2, UserCog, Users } from "lucide-react";
+import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, MapPin, Palette, Share2, Send, UserCog, Users } from "lucide-react";
 
 import { AdminDates, AdminDirections, AdminGroups, AdminPrice, AdminSocialLinks } from "@/components/AdminPanels";
 import { AdminRequests } from "@/components/AdminRequests";
+import { AdminTelegram } from "@/components/AdminTelegram";
 import { AdminMessages } from "@/components/AdminMessages";
 import { CabinetShell } from "@/components/CabinetShell";
 import { AdminPayments } from "@/components/AdminPayments";
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 const sections = [
   { id: "requests", label: "Заявки", icon: Inbox },
   { id: "messages", label: "Сообщения", icon: MessageSquare },
+  { id: "telegram", label: "Telegram", icon: Send },
   { id: "users", label: "Пользователи", icon: UserCog },
   { id: "stats", label: "Статистика", icon: ChartNoAxesColumn },
   { id: "types", label: "Мастер-классы", icon: Palette },
@@ -77,6 +79,7 @@ function AdminPage() {
         <div className="account-content" key={active}>
           {active === "requests" ? <AdminRequests /> : null}
           {active === "messages" ? <AdminMessages /> : null}
+          {active === "telegram" ? <AdminTelegram /> : null}
           {active === "users" ? <AdminUsers currentUserId={user.id} /> : null}
           {active === "stats" ? <AdminStats /> : null}
           {active === "types" ? <AdminTypes /> : null}

@@ -206,6 +206,7 @@ export type Database = {
           created_at: string
           first_name: string
           telegram_id: number
+          updated_at: string
           user_id: string
           username: string
         }
@@ -214,6 +215,7 @@ export type Database = {
           created_at?: string
           first_name?: string
           telegram_id: number
+          updated_at?: string
           user_id: string
           username?: string
         }
@@ -221,10 +223,19 @@ export type Database = {
           created_at?: string
           first_name?: string
           telegram_id?: number
+          updated_at?: string
           user_id?: string
           username?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "telegram_accounts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       telegram_logins: {
         Row: {
@@ -238,6 +249,7 @@ export type Database = {
           telegram_id: number | null
           telegram_name: string
           telegram_username: string
+          updated_at: string
           user_id: string | null
         }
         ComputedFields: never
@@ -252,6 +264,7 @@ export type Database = {
           telegram_id?: number | null
           telegram_name?: string
           telegram_username?: string
+          updated_at?: string
           user_id?: string | null
         }
         Update: {
@@ -265,9 +278,18 @@ export type Database = {
           telegram_id?: number | null
           telegram_name?: string
           telegram_username?: string
+          updated_at?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "telegram_logins_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {

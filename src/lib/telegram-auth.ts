@@ -57,3 +57,20 @@ export const finishTelegramSchema = z.object({
 
 /** Сколько минут действует ссылка входа. */
 export const TELEGRAM_LOGIN_MINUTES = 10;
+
+/** Только проверенные формы сообщений Telegram: числа, строки ограниченной длины и личный чат. */
+const telegramUserSchema = z.object({
+  id: z.number().int().positive(), first_name: z.string().max(256).optional(),
+  last_name: z.string().max(256).optional(), username: z.string().regex(/^[A-Za-z0-9_]+$/).max(64).optional(),
+});
+export const telegramUpdateSchema = z.object({
+  update_id: z.number().int(),
+  message: z.object({
+    text: z.string().max(4096).optional(), chat: z.object({ id: z.number().int(), type: z.string() }),
+    from: telegramUserSchema.optional(),
+  }).optional(),
+  callback_query: z.object({
+    id: z.string().max(256), data: z.string().max(64).optional(), from: telegramUserSchema,
+    message: z.object({ message_id: z.number().int(), chat: z.object({ id: z.number().int(), type: z.string() }) }).optional(),
+  }).optional(),
+});

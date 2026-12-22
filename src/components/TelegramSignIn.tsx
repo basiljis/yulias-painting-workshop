@@ -1,5 +1,5 @@
 import { useServerFn } from "@tanstack/react-start";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Send } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,8 @@ export function TelegramSignIn({ mode, label, onDone }: { mode: "login" | "link"
   const startLogin = useServerFn(startTelegramLogin);
   const startLink = useServerFn(startTelegramLink);
   const finish = useServerFn(finishTelegramLogin);
+  const onDoneRef = useRef(onDone);
+  onDoneRef.current = onDone;
   const [flow, setFlow] = useState<Flow | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
@@ -36,10 +38,10 @@ export function TelegramSignIn({ mode, label, onDone }: { mode: "login" | "link"
           if (result.status === "ready") {
             const { error } = await supabase.auth.verifyOtp({ token_hash: result.tokenHash, type: "magiclink" });
             if (error) { setProblem("Не удалось войти. Попробуйте ещё раз."); setFlow(null); return; }
-            onDone();
+            onDoneRef.current();
           } else if (result.status === "linked") {
             setFlow(null);
-            onDone();
+            onDoneRef.current();
           } else {
             setProblem(result.status === "taken" ? "Этот Telegram уже привязан к другому кабинету."
               : result.status === "expired" ? "Ссылка устарела. Нажмите кнопку ещё раз."
@@ -54,7 +56,7 @@ export function TelegramSignIn({ mode, label, onDone }: { mode: "login" | "link"
       })();
     }, 2500);
     return () => { stopped = true; clearInterval(timer); };
-  }, [flow, finish, onDone]);
+  }, [flow, finish]);
 
   async function begin() {
     setProblem("");

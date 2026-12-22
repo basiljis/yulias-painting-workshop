@@ -1,0 +1,2 @@
+CREATE POLICY "Server only Telegram login flows" ON public.telegram_logins FOR ALL TO service_role USING (true) WITH CHECK (true);
+CREATE INDEX telegram_logins_user_id_idx ON public.telegram_logins(user_id);

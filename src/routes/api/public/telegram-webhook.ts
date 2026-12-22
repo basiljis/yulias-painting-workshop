@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 
 import { createFileRoute } from "@tanstack/react-router";
+import { telegramUpdateSchema } from "@/lib/telegram-auth";
 
 /**
  * Сюда Telegram присылает сообщения и нажатия кнопок бота. Запрос принимается только с секретом,
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/api/public/telegram-webhook")({
   staticData: { sitemap: false },
   server: {
     handlers: {
+      GET: () => Response.json({ service: "workshop-telegram" }, { headers: { "Cache-Control": "no-store" } }),
       POST: async ({ request }) => {
         const { telegramToken, telegramWebhookSecret } = await import("@/lib/telegram.server");
         const token = telegramToken();
@@ -19,16 +21,16 @@ export const Route = createFileRoute("/api/public/telegram-webhook")({
         if (given.length !== expected.length || !timingSafeEqual(given, expected)) {
           return new Response("Unauthorized", { status: 401 });
         }
-        const update = await request.json().catch(() => null);
-        if (!update || typeof update !== "object") return new Response("Bad request", { status: 400 });
+        const parsed = telegramUpdateSchema.safeParse(await request.json().catch(() => null));
+        if (!parsed.success) return new Response("Bad request", { status: 400 });
         try {
           const { handleTelegramUpdate } = await import("@/lib/telegram-auth.server");
-          const reply = await handleTelegramUpdate(update);
+          const reply = await handleTelegramUpdate(parsed.data);
           return reply ? Response.json(reply) : new Response("ok");
         } catch (error) {
-          // 200, чтобы Telegram не повторял одно и то же сообщение бесконечно.
-          console.error(`[Telegram webhook] failed: ${error instanceof Error ? error.message : "unknown error"}`);
-          return new Response("ok");
+          // Ошибка сервера: Telegram повторит доставку; состояния входа меняются условно, не дважды.
+          console.error(`[Telegram webhook] failed: ${error instanceof Error ? error.name : "unknown error"}`);
+          return new Response("Retry later", { status: 500 });
         }
       },
     },

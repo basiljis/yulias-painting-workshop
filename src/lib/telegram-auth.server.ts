@@ -4,7 +4,7 @@ import {
   TELEGRAM_EMAIL_DOMAIN, TELEGRAM_LOGIN_MINUTES, mailTextForTelegram, parseCallback, parseStartToken,
   telegramContact, telegramDisplayName,
 } from "@/lib/telegram-auth";
-import { botUsername, callTelegram, ensureTelegramWebhook, notifyTelegramAdmins, sendTelegramMessage, telegramToken } from "@/lib/telegram.server";
+import { botUsername, callTelegram, notifyTelegramAdmins, sendTelegramMessage, telegramToken } from "@/lib/telegram.server";
 
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -21,14 +21,10 @@ const unavailable = "Вход через Telegram сейчас недоступ�
 export async function startTelegramFlow(purpose: "login" | "link", userId: string | null) {
   if (!telegramToken()) return { ok: false as const, message: "Вход через Telegram пока не подключён." };
   const db = await admin();
-  const minuteAgo = new Date(Date.now() - 60_000).toISOString();
-  const { count } = await db.from("telegram_logins").select("id", { count: "exact", head: true }).gte("created_at", minuteAgo);
-  if ((count ?? 0) >= 30) return { ok: false as const, message: "Слишком много попыток входа. Попробуйте через минуту." };
   await db.from("telegram_logins").delete().lt("created_at", new Date(Date.now() - 86_400_000).toISOString());
 
   const username = await botUsername();
   if (!username) return { ok: false as const, message: unavailable };
-  await ensureTelegramWebhook();
 
   const startToken = randomBytes(24).toString("base64url");
   const secret = randomBytes(32).toString("base64url");
@@ -40,10 +36,10 @@ export async function startTelegramFlow(purpose: "login" | "link", userId: strin
   return { ok: true as const, id: data.id, secret, url: `https://t.me/${username}?start=${startToken}` };
 }
 
-type TelegramUser = { id: number; first_name?: string; last_name?: string; username?: string };
+type TelegramUser = { id: number; first_name?: string | undefined; last_name?: string | undefined; username?: string | undefined };
 type TelegramUpdate = {
-  message?: { text?: string; chat?: { id: number; type?: string }; from?: TelegramUser };
-  callback_query?: { id: string; data?: string; from: TelegramUser; message?: { message_id: number; chat: { id: number } } };
+  message?: { text?: string | undefined; chat?: { id: number; type?: string | undefined } | undefined; from?: TelegramUser | undefined } | undefined;
+  callback_query?: { id: string; data?: string | undefined; from: TelegramUser; message?: { message_id: number; chat: { id: number; type?: string | undefined } } | undefined } | undefined;
 };
 
 type BotReply = Record<string, unknown> | null;
@@ -63,7 +59,7 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<BotR
   const message = update.message;
   if (message?.chat && message.from && typeof message.text === "string") {
     const chatId = message.chat.id;
-    if (message.chat.type !== "private") return null;
+    if (message.chat.type !== "private" || message.chat.id !== message.from.id) return null;
     if (!message.text.trim().startsWith("/start")) {
       return say(chatId, "Этот бот присылает уведомления мастерской Юлии Просецкой и помогает войти в кабинет на сайте. Чтобы войти, нажмите «Войти через Telegram» на сайте.");
     }
@@ -71,10 +67,13 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<BotR
     if (!token) {
       return say(chatId, "Здравствуйте! Чтобы войти в кабинет, откройте сайт мастерской и нажмите «Войти через Telegram».");
     }
-    const { data: row } = await db.from("telegram_logins")
+    const { data: firstOpened } = await db.from("telegram_logins")
       .update({ telegram_id: message.from.id, telegram_username: message.from.username ?? "", telegram_name: telegramDisplayName(message.from), status: "opened" })
-      .eq("start_token", token).in("status", ["pending", "opened"]).gt("expires_at", now)
+      .eq("start_token", token).eq("status", "pending").gt("expires_at", now)
       .select("id, purpose").maybeSingle();
+    const retry = firstOpened ? null : await db.from("telegram_logins").select("id, purpose")
+      .eq("start_token", token).eq("status", "opened").eq("telegram_id", message.from.id).gt("expires_at", now).maybeSingle();
+    const row = firstOpened ?? retry?.data;
     if (!row) return say(chatId, "Ссылка устарела. Вернитесь на сайт и нажмите «Войти через Telegram» ещё раз.");
     const text = row.purpose === "link"
       ? "Привязать этот Telegram к вашему кабинету на сайте мастерской Юлии Просецкой?\n\nПосле этого сюда будут приходить уведомления, а в кабинет можно будет входить через Telegram. Если вы не запрашивали привязку на сайте — нажмите «Отмена»."
@@ -88,7 +87,7 @@ export async function handleTelegramUpdate(update: TelegramUpdate): Promise<BotR
   }
 
   const callback = update.callback_query;
-  if (callback?.message) {
+  if (callback?.message && callback.message.chat.type === "private" && callback.message.chat.id === callback.from.id) {
     const parsed = parseCallback(callback.data ?? "");
     const edit = (text: string): BotReply => ({
       method: "editMessageText", chat_id: callback.message?.chat.id, message_id: callback.message?.message_id, text,

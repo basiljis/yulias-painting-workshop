@@ -4,7 +4,7 @@ import { createUserSchema } from "@/lib/admin-users-schema";
 import { signupSchema } from "@/lib/auth-email-schema";
 import {
   TELEGRAM_EMAIL_DOMAIN, finishTelegramSchema, isTelegramEmail, mailTextForTelegram, parseCallback, parseStartToken,
-  telegramContact, telegramDisplayName, visibleEmail,
+  telegramContact, telegramDisplayName, telegramUpdateSchema, visibleEmail,
 } from "@/lib/telegram-auth";
 
 const token = "abcdefghijklmnopqrstuvwxyz012345";
@@ -49,6 +49,12 @@ describe("вход через Telegram", () => {
   it("отправляет в Telegram текст письма без служебного подвала", () => {
     const text = "Новая заявка\n\nАнна оставила заявку.\n\nПравила посещения: https://prosetskaya.pro/rules\nПолитика";
     expect(mailTextForTelegram(text)).toBe("Новая заявка\n\nАнна оставила заявку.");
+  });
+
+  it("отклоняет неправильные формы сообщений бота", () => {
+    expect(telegramUpdateSchema.safeParse({ update_id: 1, message: { text: "/start", chat: { id: 12, type: "private" }, from: { id: 12, username: "anna" } } }).success).toBe(true);
+    expect(telegramUpdateSchema.safeParse({ update_id: 1, message: { chat: { id: "12", type: "private" } } }).success).toBe(false);
+    expect(telegramUpdateSchema.safeParse({ update_id: 1, callback_query: { id: "1", from: { id: -12 } } }).success).toBe(false);
   });
 
   it("опрос входа требует номер и секрет браузера", () => {
