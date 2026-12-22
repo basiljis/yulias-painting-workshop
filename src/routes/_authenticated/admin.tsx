@@ -1,5 +1,5 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
-import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, MapPin, Palette, Share2, Send, Snowflake, UserCog, Users } from "lucide-react";
+import { ChartNoAxesColumn, Inbox, MessageSquare, Palette, Settings, UserCog, type LucideIcon } from "lucide-react";
 
 import { AdminDates, AdminDirections, AdminGroups, AdminPrice, AdminScheduleSettings, AdminSnowSettings, AdminSocialLinks } from "@/components/AdminPanels";
 import { AdminRequests } from "@/components/AdminRequests";
@@ -7,6 +7,7 @@ import { AdminTelegram } from "@/components/AdminTelegram";
 import { AdminMessages } from "@/components/AdminMessages";
 import { CabinetShell } from "@/components/CabinetShell";
 import { AdminPayments } from "@/components/AdminPayments";
+import { AdminIncome } from "@/components/AdminIncome";
 import { AdminStats } from "@/components/AdminStats";
 import { AdminUsers } from "@/components/AdminUsers";
 import { AdminTypes } from "@/components/AdminTypes";
@@ -15,10 +16,10 @@ import { visibleEmail } from "@/lib/telegram-auth";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   staticData: { sitemap: false },
-  // rq, rs, rg, rp — поиск и фильтры раздела «Заявки» (текст, статус, мастер-класс, оплата).
-  validateSearch: (search: Record<string, unknown>): { section?: string; rq?: string; rs?: string; rg?: string; rp?: string } => {
-    const result: { section?: string; rq?: string; rs?: string; rg?: string; rp?: string } = {};
-    for (const key of ["section", "rq", "rs", "rg", "rp"] as const) {
+  // tab — подраздел внутри раздела; rq, rs, rg, rp — поиск и фильтры раздела «Заявки» (текст, статус, мастер-класс, оплата).
+  validateSearch: (search: Record<string, unknown>): { section?: string; tab?: string; rq?: string; rs?: string; rg?: string; rp?: string } => {
+    const result: { section?: string; tab?: string; rq?: string; rs?: string; rg?: string; rp?: string } = {};
+    for (const key of ["section", "tab", "rq", "rs", "rg", "rp"] as const) {
       const value = search[key];
       if (typeof value === "string" && value) result[key] = value.slice(0, 200);
     }
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Администрирование — Мастерская Юлии Просецкой" },
-      { name: "description", content: "Заявки, сообщения, пользователи, статистика посещений, типы мастер-классов, группы, даты и цены." },
+      { name: "description", content: "Заявки, сообщения, пользователи, статистика посещений, оплаты, мастер-классы, группы, даты и настройки." },
       { property: "og:title", content: "Администрирование — Мастерская Юлии Просецкой" },
       { property: "og:description", content: "Управление мастер-классами." },
       { property: "og:type", content: "website" },
@@ -43,26 +44,47 @@ export const Route = createFileRoute("/_authenticated/admin")({
   component: AdminPage,
 });
 
-const sections = [
+type Tab = { id: string; label: string };
+type Section = { id: string; label: string; icon: LucideIcon; tabs?: Tab[] };
+
+const sections: Section[] = [
   { id: "requests", label: "Заявки", icon: Inbox },
   { id: "messages", label: "Сообщения", icon: MessageSquare },
-  { id: "telegram", label: "Telegram", icon: Send },
   { id: "users", label: "Пользователи", icon: UserCog },
-  { id: "stats", label: "Статистика", icon: ChartNoAxesColumn },
-  { id: "types", label: "Мастер-классы", icon: Palette },
-  { id: "groups", label: "Группы", icon: Users },
-  { id: "dates", label: "Свободные даты", icon: CalendarDays },
-  { id: "price", label: "Цена", icon: Banknote },
-  { id: "payments", label: "Оплата", icon: CreditCard },
-  { id: "contacts", label: "Контакты и проход", icon: MapPin },
-  { id: "socials", label: "Соцсети", icon: Share2 },
-  { id: "decor", label: "Оформление", icon: Snowflake },
+  { id: "stats", label: "Статистика", icon: ChartNoAxesColumn, tabs: [
+    { id: "visits", label: "Посещения" },
+    { id: "income", label: "Оплаты и доходы" },
+  ] },
+  { id: "workshops", label: "Мастер-классы", icon: Palette, tabs: [
+    { id: "types", label: "Карточки" },
+    { id: "groups", label: "Группы" },
+    { id: "dates", label: "Свободные даты" },
+    { id: "price", label: "Цена" },
+  ] },
+  { id: "settings", label: "Настройки", icon: Settings, tabs: [
+    { id: "payments", label: "Оплата" },
+    { id: "telegram", label: "Telegram" },
+    { id: "contacts", label: "Контакты и проход" },
+    { id: "socials", label: "Соцсети" },
+    { id: "decor", label: "Оформление" },
+  ] },
 ];
+
+// Прежние адреса разделов (закладки и старые уведомления) ведут в новые подразделы.
+const legacySections: Record<string, [string, string]> = {
+  types: ["workshops", "types"], groups: ["workshops", "groups"], dates: ["workshops", "dates"], price: ["workshops", "price"],
+  payments: ["settings", "payments"], telegram: ["settings", "telegram"], contacts: ["settings", "contacts"],
+  socials: ["settings", "socials"], decor: ["settings", "decor"],
+};
 
 function AdminPage() {
   const { user } = Route.useRouteContext();
-  const { section } = Route.useSearch();
-  const active = sections.some((item) => item.id === section) ? section : "requests";
+  const search = Route.useSearch();
+  const legacy = search.section ? legacySections[search.section] : undefined;
+  const section = sections.find((item) => item.id === (legacy?.[0] ?? search.section)) ?? sections[0];
+  const active = section?.id ?? "requests";
+  const tabs = section?.tabs ?? [];
+  const tab = tabs.find((item) => item.id === (legacy?.[1] ?? search.tab))?.id ?? tabs[0]?.id ?? "";
   return (
     <CabinetShell kicker="Кабинет администратора" title="Управление мастерской" email={visibleEmail(user.email) || "Вход через Telegram"} isAdmin>
       <div className="account-layout">
@@ -77,20 +99,29 @@ function AdminPage() {
             ))}
           </nav>
         </aside>
-        <div className="account-content" key={active}>
+        <div className="account-content" key={`${active}-${tab}`}>
+          {tabs.length ? (
+            <nav aria-label={`Подразделы: ${section?.label ?? ""}`} className="admin-subnav">
+              {tabs.map((item) => (
+                <Link key={item.id} to="/admin" search={{ section: active, tab: item.id }} resetScroll={false}
+                  className="admin-subnav-link" aria-current={tab === item.id ? "page" : undefined}>{item.label}</Link>
+              ))}
+            </nav>
+          ) : null}
           {active === "requests" ? <AdminRequests /> : null}
           {active === "messages" ? <AdminMessages /> : null}
-          {active === "telegram" ? <AdminTelegram /> : null}
           {active === "users" ? <AdminUsers currentUserId={user.id} /> : null}
-          {active === "stats" ? <AdminStats /> : null}
-          {active === "types" ? <AdminTypes /> : null}
-          {active === "groups" ? <><AdminScheduleSettings /><AdminGroups /></> : null}
-          {active === "dates" ? <AdminDates /> : null}
-          {active === "price" ? <AdminPrice /> : null}
-          {active === "payments" ? <AdminPayments /> : null}
-          {active === "contacts" ? <AdminDirections /> : null}
-          {active === "socials" ? <AdminSocialLinks /> : null}
-          {active === "decor" ? <AdminSnowSettings /> : null}
+          {tab === "visits" ? <AdminStats /> : null}
+          {tab === "income" ? <AdminIncome /> : null}
+          {tab === "types" ? <AdminTypes /> : null}
+          {tab === "groups" ? <><AdminGroups /><AdminScheduleSettings /></> : null}
+          {tab === "dates" ? <AdminDates /> : null}
+          {tab === "price" ? <AdminPrice /> : null}
+          {tab === "payments" ? <AdminPayments /> : null}
+          {tab === "telegram" ? <AdminTelegram /> : null}
+          {tab === "contacts" ? <AdminDirections /> : null}
+          {tab === "socials" ? <AdminSocialLinks /> : null}
+          {tab === "decor" ? <AdminSnowSettings /> : null}
         </div>
       </div>
     </CabinetShell>

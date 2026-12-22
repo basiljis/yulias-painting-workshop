@@ -2419,6 +2419,11 @@
 .account-empty-state > svg { width: 2rem; height: 2rem; margin: 0 auto 1.2rem; color: var(--color-primary); }
 .account-empty-state h3 { margin-bottom: 0.8rem; }
 .account-empty-state p { max-width: 28rem; margin-inline: auto; line-height: 1.7; }
+.admin-subnav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; margin-bottom: 2rem; border-bottom: 1px solid var(--color-border); }
+.admin-subnav-link { margin-bottom: -1px; padding: 0.35rem 0 0.8rem; border-bottom: 2px solid transparent; color: var(--color-muted-foreground); font-size: 0.82rem; white-space: nowrap; transition: color 180ms ease; }
+.admin-subnav-link:hover { color: var(--color-primary); }
+.admin-subnav-link[aria-current="page"] { border-bottom-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
+.admin-subnav-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .stats-period { padding: 0.5rem 1rem; border: 1px solid var(--color-border); background: var(--color-card); color: var(--color-muted-foreground); font-size: 0.75rem; cursor: pointer; }
 .stats-period[aria-pressed="true"] { border-color: var(--color-primary); color: var(--color-primary); font-weight: 600; }
 .stats-period:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
@@ -2433,6 +2438,7 @@
   .account-panel, .account-empty-state { padding: 1.5rem; }
   .admin-navigation { display: flex; overflow-x: auto; padding-bottom: 0.5rem; }
   .admin-navigation .account-navigation-link { flex: 0 0 auto; min-width: 5.5rem; padding-inline: 0.75rem; white-space: nowrap; }
+  .admin-subnav { flex-wrap: nowrap; gap: 1.25rem; overflow-x: auto; }
 }
 
 @media (max-width: 800px) {
@@ -2627,8 +2633,9 @@
 }
 
 /* Колокольчик уведомлений в кабинете */
-.notification-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--color-border); color: var(--color-foreground); background: transparent; transition: border-color 0.2s, color 0.2s; }
-.notification-bell:hover, .notification-bell[data-state="open"] { border-color: var(--color-primary); color: var(--color-primary); }
+.notification-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 0; color: var(--color-foreground); background: transparent; transition: color 0.2s; }
+.notification-bell:hover, .notification-bell[data-state="open"] { color: var(--color-primary); }
+.notification-bell:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
 .notification-bell svg { width: 1.05rem; height: 1.05rem; }
 .notification-bell-count { position: absolute; top: -0.45rem; right: -0.45rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.25rem; border-radius: 999px; background: var(--color-primary); color: var(--color-primary-foreground); font-size: 0.65rem; font-weight: 700; line-height: 1.15rem; text-align: center; }
 .notification-panel { width: min(24rem, calc(100vw - 2rem)); padding: 0; border-radius: 0; }

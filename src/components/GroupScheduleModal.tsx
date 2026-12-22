@@ -30,9 +30,14 @@ export function GroupScheduleModal({ enabled, sessions, slug }: { enabled: boole
             </li>
           ))}
         </ul>
-        <Link to="/workshops/$slug" params={{ slug }} hash="request" className="primary-action mt-6" onClick={() => setOpen(false)}>
-          Все даты и темы<ArrowRight aria-hidden="true" />
-        </Link>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link to="/workshops/$slug" params={{ slug }} hash="request" className="primary-action" onClick={() => setOpen(false)}>
+            Зарегистрироваться<ArrowRight aria-hidden="true" />
+          </Link>
+          <Link to="/workshops/$slug" params={{ slug }} className="outline-action" onClick={() => setOpen(false)}>
+            Все даты и темы
+          </Link>
+        </div>
       </DialogContent>
     </Dialog>
   );

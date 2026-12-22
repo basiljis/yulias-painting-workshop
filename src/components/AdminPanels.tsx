@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import { formatGroupDate, formatGroupDates } from "@/lib/group-dates";
 import {
@@ -65,6 +65,7 @@ export function AdminGroups() {
   const [fileKey, setFileKey] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [filePreview, setFilePreview] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (!form.file) {
       setFilePreview(null);
@@ -142,11 +143,47 @@ export function AdminGroups() {
     save.mutate();
   }
 
+  const today = moscowToday();
+  const all = groups.data ?? [];
+  const isPast = (group: (typeof all)[number]) => (group.second_session_date ?? group.session_date) < today;
+  const upcoming = all.filter((group) => !isPast(group)).reverse();
+  const past = all.filter(isPast);
+  const renderGroup = (group: (typeof all)[number]) => (
+    <li key={group.id} className="grid grid-cols-[5rem_minmax(0,1fr)] gap-4 border border-border bg-card p-4" data-testid="admin-group">
+      <div className="h-20 w-20 bg-muted">
+        {group.image ? <img src={group.image} alt={`Пример картины: ${group.theme}`} className="h-full w-full object-cover" /> : null}
+      </div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-primary">{formatGroupDates(group.session_date, group.second_session_date)}</p>
+        <h4 className="font-display text-2xl">{group.theme}</h4>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {formatWorkshopPrice(group.price_rub)} за участника · занято {group.seats_taken} из {group.capacity}
+          {group.is_published ? "" : " · скрыта"}
+        </p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Button variant="outline" size="sm" onClick={() => {
+            setForm({ id: group.id, date: group.session_date, secondDate: group.second_session_date ?? "", theme: group.theme, description: group.description,
+              price: String(group.price_rub), published: group.is_published, imagePath: group.image_path, image: group.image, file: null });
+            setFileKey((key) => key + 1);
+            formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}>Изменить</Button>
+          <ConfirmDelete title="Удалить группу?" text="Группа исчезнет с сайта. Группу с заявками удалить нельзя."
+            onConfirm={() => remove.mutate(group.id)} />
+        </div>
+      </div>
+    </li>
+  );
+
   return (
-    <section aria-label="Группы" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-      <form className="grid content-start gap-5 border border-border bg-card p-6" onSubmit={submit}>
-        <h2 className="font-display text-3xl">{form.id ? "Изменить группу" : "Новая группа"}</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+    <section aria-labelledby="admin-groups-title">
+      <h2 id="admin-groups-title" className="font-display text-3xl">Группы</h2>
+      <p className="account-section-description">
+        Групповые мастер-классы на заданную тему: один или два дня, до пяти участников. Опубликованные группы видны в записи на сайте.
+      </p>
+      <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <form ref={formRef} className="grid scroll-mt-6 content-start gap-5 border border-border bg-card p-6" onSubmit={submit}>
+        <h3 className="font-display text-2xl">{form.id ? "Изменить группу" : "Новая группа"}</h3>
+        <div className="grid items-end gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
             <Label htmlFor="group-date">Первый день</Label>
             <Input id="group-date" type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} />
@@ -185,37 +222,19 @@ export function AdminGroups() {
           {form.id ? <Button type="button" variant="outline" onClick={() => { setForm(emptyGroup); setFileKey((key) => key + 1); }}>Отмена</Button> : null}
         </div>
       </form>
-      <div>
-        {groups.isPending ? <p role="status" className="text-sm">Загружаем группы…</p> : null}
-        {groups.isError ? <p role="alert" className="text-sm text-destructive">Не удалось загрузить группы.</p> : null}
-        {groups.data?.length === 0 ? <p className="text-sm">Групп пока нет. Добавьте первую — она появится в записи на сайте.</p> : null}
-        <ul className="grid gap-4">
-          {groups.data?.map((group) => (
-            <li key={group.id} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-5 border border-border bg-card p-5" data-testid="admin-group">
-              <div className="h-24 w-24 bg-muted">
-                {group.image ? <img src={group.image} alt={`Пример картины: ${group.theme}`} className="h-full w-full object-cover" /> : null}
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">{formatGroupDates(group.session_date, group.second_session_date)}</p>
-                <h3 className="font-display text-2xl">{group.theme}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {formatWorkshopPrice(group.price_rub)} за участника · занято {group.seats_taken} из {group.capacity}
-                  {group.is_published ? "" : " · скрыта"}
-                  {group.session_date < moscowToday() ? " · прошла" : ""}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-3">
-                  <Button variant="outline" size="sm" onClick={() => {
-                    setForm({ id: group.id, date: group.session_date, secondDate: group.second_session_date ?? "", theme: group.theme, description: group.description,
-                      price: String(group.price_rub), published: group.is_published, imagePath: group.image_path, image: group.image, file: null });
-                    setFileKey((key) => key + 1);
-                  }}>Изменить</Button>
-                  <ConfirmDelete title="Удалить группу?" text="Группа исчезнет с сайта. Группу с заявками удалить нельзя."
-                    onConfirm={() => remove.mutate(group.id)} />
-                </div>
-              </div>
-            </li>
-          ))}
-        </ul>
+      <div className="min-w-0">
+        <h3 className="font-display text-2xl">Предстоящие{upcoming.length ? ` · ${upcoming.length}` : ""}</h3>
+        {groups.isPending ? <p role="status" className="mt-4 text-sm">Загружаем группы…</p> : null}
+        {groups.isError ? <p role="alert" className="mt-4 text-sm text-destructive">Не удалось загрузить группы.</p> : null}
+        {groups.data && upcoming.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">Предстоящих групп нет. Добавьте новую — она появится в записи на сайте.</p> : null}
+        <ul className="mt-4 grid gap-3">{upcoming.map(renderGroup)}</ul>
+        {past.length ? (
+          <details className="mt-8 border-t border-border pt-4">
+            <summary className="cursor-pointer text-sm text-muted-foreground">Прошедшие группы · {past.length}</summary>
+            <ul className="mt-4 grid gap-3">{past.map(renderGroup)}</ul>
+          </details>
+        ) : null}
+      </div>
       </div>
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto">
@@ -268,7 +287,7 @@ export function AdminScheduleSettings() {
     },
   });
   return (
-    <section aria-labelledby="schedule-settings-title" className="mb-8 border border-border bg-card p-6">
+    <section aria-labelledby="schedule-settings-title" className="mt-10 max-w-2xl border border-border bg-card p-6">
       <h2 id="schedule-settings-title" className="font-display text-2xl">Окно с расписанием</h2>
       <p className="mt-1 text-sm text-muted-foreground">Ближайшие группы появляются во всплывающем окне на главной странице.</p>
       <div className="mt-4 flex items-center gap-3">
@@ -309,7 +328,7 @@ export function AdminSnowSettings() {
     },
   });
   return (
-    <section aria-labelledby="snow-settings-title" className="border border-border bg-card p-6">
+    <section aria-labelledby="snow-settings-title" className="max-w-2xl border border-border bg-card p-6">
       <h2 id="snow-settings-title" className="font-display text-2xl">Снег на сайте</h2>
       <p className="mt-1 text-sm text-muted-foreground">
         Новогоднее настроение: на страницах сайта идёт лёгкий снег. В кабинете, панели и на странице оплаты его нет.
@@ -382,8 +401,9 @@ export function AdminDates() {
   }
 
   return (
-    <section aria-label="Свободные даты" className="max-w-2xl">
-      <p className="text-sm text-muted-foreground">
+    <section aria-labelledby="admin-dates-title" className="max-w-2xl">
+      <h2 id="admin-dates-title" className="font-display text-3xl">Свободные даты</h2>
+      <p className="account-section-description">
         Даты первого сеанса для персональных мастер-классов. После записи дата закрывается сама; закрыть или открыть её можно и вручную.
       </p>
       <form className="mt-6 flex flex-wrap items-end gap-4" onSubmit={submit}>
@@ -452,8 +472,9 @@ export function AdminPrice() {
   }
 
   return (
-    <section aria-label="Цена" className="max-w-md">
-      <p className="text-sm text-muted-foreground">
+    <section aria-labelledby="admin-price-title" className="max-w-md">
+      <h2 id="admin-price-title" className="font-display text-3xl">Цена</h2>
+      <p className="account-section-description">
         Цена персонального мастер-класса за одного участника. Она показывается на сайте и умножается на число участников в заявке.
         Цена группового занятия задаётся у каждой группы отдельно.
       </p>
@@ -520,8 +541,9 @@ export function AdminSocialLinks() {
   }
 
   return (
-    <section aria-label="Социальные сети" className="max-w-xl">
-      <p className="text-sm text-muted-foreground">
+    <section aria-labelledby="admin-socials-title" className="max-w-xl">
+      <h2 id="admin-socials-title" className="font-display text-3xl">Соцсети</h2>
+      <p className="account-section-description">
         Эти ссылки открываются по иконкам под названием мастерской в подвале. Оставьте поле пустым, чтобы скрыть иконку.
       </p>
       <form className="mt-6 grid gap-5 border border-border bg-card p-6" onSubmit={submit}>
