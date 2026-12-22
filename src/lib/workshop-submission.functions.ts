@@ -132,7 +132,8 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     }
 
     if (!submission.trap) {
-      const { sendTimewebMail } = await import("@/lib/timeweb-mail.server");
+      const { sendTimewebMail, settleWithin } = await import("@/lib/timeweb-mail.server");
+      await settleWithin((async () => {
       const { ownerNoticeEmail } = await import("@/lib/email-content");
       const { formatEmailDate, formatRub } = await import("@/lib/email-templates");
       const { currentSiteOrigin } = await import("@/lib/site-url.server");
@@ -184,6 +185,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       });
       const { sendRequestReceivedEmail } = await import("@/lib/request-emails.server");
       await sendRequestReceivedEmail(id);
+      })());
     }
 
     return { ok: true as const, id };

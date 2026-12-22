@@ -62,3 +62,7 @@ use the editor.
 - Share images (og:image, twitter:image) are set through `pageHead({ image })` and served from the site's own origin: static files in `public/og/` or `/og/workshops/$slug`, which streams a published workshop's picture; signed storage URLs expire and must never appear in head tags.
 
 - Unknown addresses resolve to the splat route `src/routes/$.tsx`, which throws `notFound()` so the response is 404 with `notFoundHead()` (noindex, follow); every not-found view reuses `NotFoundPage`.
+
+- User management (list, manual add, admin role) runs only in `admin-users.functions.ts`: each function checks `has_role` with the caller's client before touching the privileged client, and admin grants keep `user_roles` and `admin_emails` in step because the auth trigger re-grants from that list.
+
+- Visitor-facing submissions wrap notification emails in `settleWithin` so a slow or blocked mail server never holds the form; the send result goes to the server log.

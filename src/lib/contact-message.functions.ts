@@ -22,11 +22,11 @@ export const submitContactMessage = createServerFn({ method: "POST" })
     if (error) return { ok: false as const, message: "Не удалось сохранить сообщение. Пожалуйста, попробуйте ещё раз." };
     if (data.trap) return { ok: true as const, id };
 
-    const { sendTimewebMail } = await import("@/lib/timeweb-mail.server");
+    const { sendTimewebMail, settleWithin } = await import("@/lib/timeweb-mail.server");
     const { ownerNoticeEmail } = await import("@/lib/email-content");
     const { currentSiteOrigin } = await import("@/lib/site-url.server");
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.contact);
-    await sendTimewebMail({
+    await settleWithin(sendTimewebMail({
       ...ownerNoticeEmail({
         subject: "Новое сообщение для Юлии",
         kicker: "Сообщение с сайта",
@@ -37,7 +37,7 @@ export const submitContactMessage = createServerFn({ method: "POST" })
       }),
       notificationId: `contact-message-${id}`,
       ...(isEmail ? { replyTo: data.contact } : {}),
-    });
+    }));
 
     return { ok: true as const, id };
   });

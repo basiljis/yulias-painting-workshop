@@ -51,3 +51,14 @@ export async function sendTimewebMail(input: TimewebMail) {
     return { sent: false as const };
   }
 }
+
+/**
+ * Посетитель не должен ждать почтовый сервер: ждём письма не дольше нескольких секунд,
+ * дальше отправка продолжается в фоне, а её итог попадает в журнал сервера.
+ */
+export async function settleWithin(work: Promise<unknown>, ms = 4000) {
+  const guarded = work.catch((error: unknown) => {
+    console.error(`[Timeweb mail] background send failed: ${error instanceof Error ? error.message : "unknown error"}`);
+  });
+  await Promise.race([guarded, new Promise((resolve) => setTimeout(resolve, ms))]);
+}

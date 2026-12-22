@@ -1,11 +1,12 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
-import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, MapPin, Palette, Share2, Users } from "lucide-react";
+import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, MapPin, Palette, Share2, UserCog, Users } from "lucide-react";
 
 import { AdminDates, AdminDirections, AdminGroups, AdminPrice, AdminRequests, AdminSocialLinks } from "@/components/AdminPanels";
 import { AdminMessages } from "@/components/AdminMessages";
 import { CabinetShell } from "@/components/CabinetShell";
 import { AdminPayments } from "@/components/AdminPayments";
 import { AdminStats } from "@/components/AdminStats";
+import { AdminUsers } from "@/components/AdminUsers";
 import { AdminTypes } from "@/components/AdminTypes";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
     meta: [
       { title: "Администрирование — Мастерская Юлии Просецкой" },
-      { name: "description", content: "Заявки, сообщения, статистика посещений, типы мастер-классов, группы, даты и цены." },
+      { name: "description", content: "Заявки, сообщения, пользователи, статистика посещений, типы мастер-классов, группы, даты и цены." },
       { property: "og:title", content: "Администрирование — Мастерская Юлии Просецкой" },
       { property: "og:description", content: "Управление мастер-классами." },
       { property: "og:type", content: "website" },
@@ -35,6 +36,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 const sections = [
   { id: "requests", label: "Заявки", icon: Inbox },
   { id: "messages", label: "Сообщения", icon: MessageSquare },
+  { id: "users", label: "Пользователи", icon: UserCog },
   { id: "stats", label: "Статистика", icon: ChartNoAxesColumn },
   { id: "types", label: "Мастер-классы", icon: Palette },
   { id: "groups", label: "Группы", icon: Users },
@@ -66,6 +68,7 @@ function AdminPage() {
         <div className="account-content" key={active}>
           {active === "requests" ? <AdminRequests /> : null}
           {active === "messages" ? <AdminMessages /> : null}
+          {active === "users" ? <AdminUsers currentUserId={user.id} /> : null}
           {active === "stats" ? <AdminStats /> : null}
           {active === "types" ? <AdminTypes /> : null}
           {active === "groups" ? <AdminGroups /> : null}
