@@ -402,6 +402,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           <p data-testid="success-account">
             Для вас создан личный кабинет. Мы отправили письмо на {outcome.confirmEmail} — подтвердите почту,
             чтобы видеть статус записи и оплату.
+            Если письма нет, выберите «Забыли пароль?» на странице входа.
           </p>
         ) : (
           <p data-testid="success-account">Статус записи и оплата видны в личном кабинете, в разделе «Мои мастер-классы».</p>
