@@ -1,7 +1,7 @@
-type ScheduledGroup = { date: string; seatsLeft: number };
+type ScheduledGroup = { date: string; secondDate?: string | null; seatsLeft: number };
 
 export function sessionsOnDate<T extends ScheduledGroup>(sessions: T[], date: string): T[] {
-  return sessions.filter((session) => session.date === date);
+  return sessions.filter((session) => session.date === date || session.secondDate === date);
 }
 
 /** A full day stays inspectable; a mixed day is available if any session has seats. */

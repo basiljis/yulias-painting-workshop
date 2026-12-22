@@ -7,7 +7,7 @@ import { CalendarDays, UserRound, Settings2, ArrowUpRight, Paintbrush } from "lu
 import { CabinetShell } from "@/components/CabinetShell";
 import { CookieSettingsForm } from "@/components/CookieConsent";
 import { TelegramSignIn } from "@/components/TelegramSignIn";
-import { formatGroupDate } from "@/components/GroupSessionPicker";
+import { formatGroupDate, formatGroupDates } from "@/lib/group-dates";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -140,7 +140,7 @@ function MyRequests({ userId }: { userId: string }) {
     queryKey: ["my-requests", userId],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_requests")
-        .select("id, created_at, goal, participant_count, booking_date, status, estimated_price_rub, group_sessions(session_date, theme), workshop_payments(amount_rub, status)")
+        .select("id, created_at, goal, participant_count, booking_date, status, estimated_price_rub, group_sessions(session_date, second_session_date, theme), workshop_payments(amount_rub, status)")
         .eq("user_id", userId).order("created_at", { ascending: false }).order("id").limit(100);
       if (error) throw error;
       return data;
@@ -185,7 +185,7 @@ function MyRequests({ userId }: { userId: string }) {
             </div>
             <dl className="mt-4 grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
               <div><dt className="text-muted-foreground">Дата</dt><dd>{
-                request.group_sessions ? formatGroupDate(request.group_sessions.session_date)
+                request.group_sessions ? formatGroupDates(request.group_sessions.session_date, request.group_sessions.second_session_date)
                   : request.booking_date ? formatGroupDate(request.booking_date) : "Согласуем с Юлией"}</dd></div>
               <div><dt className="text-muted-foreground">Участников</dt><dd>{request.participant_count ?? 1}</dd></div>
               <div><dt className="text-muted-foreground">Стоимость</dt><dd>{

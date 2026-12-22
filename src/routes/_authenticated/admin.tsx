@@ -1,7 +1,7 @@
 import { Link, createFileRoute, redirect } from "@tanstack/react-router";
 import { Banknote, CalendarDays, CreditCard, ChartNoAxesColumn, Inbox, MessageSquare, MapPin, Palette, Share2, Send, UserCog, Users } from "lucide-react";
 
-import { AdminDates, AdminDirections, AdminGroups, AdminPrice, AdminSocialLinks } from "@/components/AdminPanels";
+import { AdminDates, AdminDirections, AdminGroups, AdminPrice, AdminScheduleSettings, AdminSocialLinks } from "@/components/AdminPanels";
 import { AdminRequests } from "@/components/AdminRequests";
 import { AdminTelegram } from "@/components/AdminTelegram";
 import { AdminMessages } from "@/components/AdminMessages";
@@ -83,7 +83,7 @@ function AdminPage() {
           {active === "users" ? <AdminUsers currentUserId={user.id} /> : null}
           {active === "stats" ? <AdminStats /> : null}
           {active === "types" ? <AdminTypes /> : null}
-          {active === "groups" ? <AdminGroups /> : null}
+          {active === "groups" ? <><AdminScheduleSettings /><AdminGroups /></> : null}
           {active === "dates" ? <AdminDates /> : null}
           {active === "price" ? <AdminPrice /> : null}
           {active === "payments" ? <AdminPayments /> : null}

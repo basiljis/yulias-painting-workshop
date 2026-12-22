@@ -18,7 +18,7 @@ async function admin() {
 async function loadRequest(requestId: string) {
   const db = await admin();
   const { data } = await db.from("workshop_requests")
-    .select("id, name, contact, goal, status, user_id, booking_date, participant_count, estimated_price_rub, group_sessions(session_date, theme)")
+    .select("id, name, contact, goal, status, user_id, booking_date, participant_count, estimated_price_rub, group_sessions(session_date, second_session_date, theme)")
     .eq("id", requestId).maybeSingle();
   if (!data) return null;
   const facts: RequestFacts = {
@@ -26,6 +26,7 @@ async function loadRequest(requestId: string) {
     name: data.name,
     title: data.group_sessions?.theme ?? data.goal,
     date: data.group_sessions?.session_date ?? data.booking_date,
+    secondDate: data.group_sessions?.second_session_date ?? null,
     participantCount: data.participant_count,
     priceRub: data.estimated_price_rub,
   };

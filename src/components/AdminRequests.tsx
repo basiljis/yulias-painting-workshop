@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 
 import { AdminRequestPayments, paymentSettingsQuery } from "@/components/AdminRequestPayments";
-import { formatGroupDate } from "@/components/GroupSessionPicker";
+import { formatGroupDate, formatGroupDates } from "@/lib/group-dates";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
@@ -56,7 +56,7 @@ export function AdminRequests() {
     queryKey: ["admin-requests"],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_requests")
-        .select("*, group_sessions(session_date, theme), workshop_payments(id, amount_rub, kind, method, status, paid_at, note)")
+        .select("*, group_sessions(session_date, second_session_date, theme), workshop_payments(id, amount_rub, kind, method, status, paid_at, note)")
         .order("created_at", { ascending: false }).order("id").limit(200);
       if (error) throw error;
       return data;
@@ -174,14 +174,14 @@ export function AdminRequests() {
           const expanded = open[request.id] === true;
           const kind = kindIcons[requestKind(request.goal)];
           const KindIcon = kind.icon;
-          const dateText = request.group_sessions ? `${request.group_sessions.theme}, ${formatGroupDate(request.group_sessions.session_date)}`
+          const dateText = request.group_sessions ? `${request.group_sessions.theme}, ${formatGroupDates(request.group_sessions.session_date, request.group_sessions.second_session_date)}`
             : request.booking_date ? formatGroupDate(request.booking_date) : "Дата не выбрана";
           const paymentText = plan.state === "prepaid" || (plan.state === "unpaid" && plan.paidRub > 0)
             ? `${paymentStateLabel(plan.state)} · ${formatWorkshopPrice(plan.paidRub)} из ${formatWorkshopPrice(plan.totalRub)}`
             : paymentStateLabel(plan.state);
           return (
             <li key={request.id} className="request-row" data-testid="admin-request" data-expanded={expanded ? "" : undefined}>
-              <div className="request-summary">
+              <div className="admin-request-summary">
                 <span className="request-kind" title={kind.label}><KindIcon aria-hidden="true" /><span className="sr-only">{kind.label}</span></span>
                 <div className="min-w-0">
                   <h3 className="request-name">{request.name}</h3>

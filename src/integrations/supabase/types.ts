@@ -91,6 +91,7 @@ export type Database = {
           is_published: boolean
           price_rub: number
           seats_taken: number
+          second_session_date: string | null
           session_date: string
           theme: string
         }
@@ -105,6 +106,7 @@ export type Database = {
           is_published?: boolean
           price_rub?: number
           seats_taken?: number
+          second_session_date?: string | null
           session_date: string
           theme: string
         }
@@ -118,6 +120,7 @@ export type Database = {
           is_published?: boolean
           price_rub?: number
           seats_taken?: number
+          second_session_date?: string | null
           session_date?: string
           theme?: string
         }
@@ -512,6 +515,7 @@ export type Database = {
           id: boolean
           instagram_url: string
           price_per_person_rub: number
+          schedule_modal_enabled: boolean
           telegram_url: string
           whatsapp_url: string
         }
@@ -521,6 +525,7 @@ export type Database = {
           id?: boolean
           instagram_url?: string
           price_per_person_rub?: number
+          schedule_modal_enabled?: boolean
           telegram_url?: string
           whatsapp_url?: string
         }
@@ -529,6 +534,7 @@ export type Database = {
           id?: boolean
           instagram_url?: string
           price_per_person_rub?: number
+          schedule_modal_enabled?: boolean
           telegram_url?: string
           whatsapp_url?: string
         }

@@ -19,6 +19,12 @@ describe("Письма мастерской", () => {
     expect(message.html).toBe("<p>Текст</p>");
   });
 
+  it("указывает второй день группового занятия в письме", () => {
+    const message = requestReceivedEmail({ ...request, secondDate: "2026-12-30" }, plan("new", 0), site);
+    expect(message.text).toContain("Второй день");
+    expect(message.text).toContain("30 декабря 2026");
+  });
+
   it("не дают тексту посетителя стать разметкой письма", () => {
     const { html } = renderEmail({
       preheader: "", kicker: "Сообщение", title: "Новое сообщение", siteUrl: site,

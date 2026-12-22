@@ -32,7 +32,7 @@ export const getWorkshopDates = createServerFn({ method: "GET" }).handler(async 
 export const getGroupSessions = createServerFn({ method: "GET" }).handler(async () => {
   const client = publicClient();
   const { data, error } = await client.from("group_sessions")
-    .select("id, session_date, theme, description, image_url, image_path, capacity, seats_taken, price_rub")
+    .select("id, session_date, second_session_date, theme, description, image_url, image_path, capacity, seats_taken, price_rub")
     .eq("is_published", true).gte("session_date", moscowToday()).order("session_date").order("id").limit(100);
   if (error) throw new Error("Не удалось получить даты групп");
   const rows = data ?? [];
@@ -47,6 +47,7 @@ export const getGroupSessions = createServerFn({ method: "GET" }).handler(async 
   return rows.map((row) => ({
     id: row.id,
     date: row.session_date,
+    secondDate: row.second_session_date,
     theme: row.theme,
     description: row.description,
     image: (row.image_path ? signed.get(row.image_path) : undefined) ?? row.image_url ?? null,
@@ -64,11 +65,12 @@ const defaultSocialLinks = {
 
 export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await publicClient().from("workshop_settings")
-    .select("price_per_person_rub, telegram_url, instagram_url, whatsapp_url, directions").maybeSingle();
+    .select("price_per_person_rub, telegram_url, instagram_url, whatsapp_url, directions, schedule_modal_enabled").maybeSingle();
   if (error) console.error("workshop_settings read failed", error.message);
   return {
     pricePerPerson: data?.price_per_person_rub ?? defaultPricePerPerson,
     directions: data?.directions ?? "",
+    scheduleModalEnabled: data?.schedule_modal_enabled ?? true,
     socialLinks: {
       telegram: data?.telegram_url ?? defaultSocialLinks.telegram,
       instagram: data?.instagram_url ?? defaultSocialLinks.instagram,

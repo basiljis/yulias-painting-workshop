@@ -9,10 +9,9 @@ import { Check } from "lucide-react";
 import { getGroupSessions, type GroupSession } from "@/lib/workshop-dates.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { groupDateStatus, sessionsOnDate } from "@/lib/group-calendar";
+import { formatGroupDate, formatGroupDates } from "@/lib/group-dates";
 
-export function formatGroupDate(date: string) {
-  return format(new Date(`${date}T12:00:00`), "d MMMM yyyy, EEEE", { locale: ru });
-}
+export { formatGroupDate } from "@/lib/group-dates";
 
 export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSessions }: {
   initialSessions?: GroupSession[] | null;
@@ -60,7 +59,7 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSes
               <span className="artwork-check"><Check aria-hidden="true" /></span>
             </span>
             <span className="group-session-body">
-              <span className="group-session-date">{formatGroupDate(session.date)}</span>
+              <span className="group-session-date">{formatGroupDates(session.date, session.secondDate)}</span>
               <strong>{session.theme}</strong>
               <span className="group-session-text">{session.description}</span>
               <span className="group-session-seats">{formatWorkshopPrice(session.price)} за участника</span>

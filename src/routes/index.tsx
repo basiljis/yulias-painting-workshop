@@ -20,6 +20,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { WorkshopForm } from "@/components/WorkshopForm";
 import { UpcomingGroupSessions } from "@/components/UpcomingGroupSessions";
+import { GroupScheduleModal } from "@/components/GroupScheduleModal";
 import { groupLast } from "@/lib/group-calendar";
 import { groupGoal } from "@/lib/workshop-schema";
 import { homeImage, organizationJsonLd, pageHead, personJsonLd, serviceListJsonLd, socialLinksFromMatches, websiteJsonLd } from "@/lib/seo";
@@ -80,11 +81,12 @@ const filterTagIcons: Record<string, LucideIcon> = {
 };
 
 function Index() {
-  const { pricePerPerson } = useLoaderData({ from: "__root__" });
+  const { pricePerPerson, scheduleModalEnabled } = useLoaderData({ from: "__root__" });
   const { types, sessions } = Route.useLoaderData();
   const possibilities = groupLast(groupLast(types, groupGoal), "Мастер-класс в подарок").map((type, index) => ({
     ...type, title: type.goal, number: String(index + 1).padStart(2, "0"), image: type.image ?? scenarioImages[index % scenarioImages.length],
   }));
+  const groupSlug = possibilities.find((item) => item.goal === groupGoal)?.slug;
   const [filters, setFilters] = useState<string[]>([]);
   const [search, setSearch] = useState("");
   const shown = possibilities.filter((item) => matchesFilters(item.tags, filters) && matchesSearch(item, search));
@@ -125,6 +127,7 @@ function Index() {
   return (
     <div id="top" className="workshop-page min-h-screen overflow-clip bg-background text-foreground">
       <SiteHeader />
+      <GroupScheduleModal enabled={scheduleModalEnabled && Boolean(groupSlug)} sessions={sessions ?? []} slug={groupSlug ?? ""} />
 
       <main>
         <section className="hero-section page-shell" aria-labelledby="hero-title">

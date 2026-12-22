@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { formatGroupDate } from "@/components/GroupSessionPicker";
+import { formatGroupDate, formatGroupDates } from "@/lib/group-dates";
 import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription,
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -45,26 +46,39 @@ function ConfirmDelete({ title, text, onConfirm }: { title: string; text: string
 type GroupForm = {
   id: string | null;
   date: string;
+  secondDate: string;
   theme: string;
   description: string;
   price: string;
   published: boolean;
   imagePath: string | null;
+  image: string | null;
   file: File | null;
 };
 
-const emptyGroup: GroupForm = { id: null, date: "", theme: "", description: "", price: "35000", published: true, imagePath: null, file: null };
+const emptyGroup: GroupForm = { id: null, date: "", secondDate: "", theme: "", description: "", price: "35000", published: true, imagePath: null, image: null, file: null };
 
 export function AdminGroups() {
   const queryClient = useQueryClient();
   const [form, setForm] = useState<GroupForm>(emptyGroup);
   const [problem, setProblem] = useState("");
   const [fileKey, setFileKey] = useState(0);
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [filePreview, setFilePreview] = useState<string | null>(null);
+  useEffect(() => {
+    if (!form.file) {
+      setFilePreview(null);
+      return;
+    }
+    const url = URL.createObjectURL(form.file);
+    setFilePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [form.file]);
   const groups = useQuery({
     queryKey: ["admin-groups"],
     queryFn: async () => {
       const { data, error } = await supabase.from("group_sessions")
-        .select("id, session_date, theme, description, image_path, capacity, seats_taken, is_published, price_rub")
+        .select("id, session_date, second_session_date, theme, description, image_path, capacity, seats_taken, is_published, price_rub")
         .order("session_date", { ascending: false }).order("id").limit(200);
       if (error) throw error;
       const paths = data.flatMap((row) => (row.image_path ? [row.image_path] : []));
@@ -83,7 +97,8 @@ export function AdminGroups() {
   const save = useMutation({
     mutationFn: async () => {
       const price = Number(form.price);
-      if (!form.date) throw new Error("Укажите дату группы.");
+      if (!form.date) throw new Error("Укажите первый день группы.");
+      if (form.secondDate && form.secondDate <= form.date) throw new Error("Второй день должен быть позже первого.");
       if (!form.theme.trim()) throw new Error("Укажите тему.");
       if (!Number.isInteger(price) || price < 1) throw new Error("Цена — целое число рублей больше нуля.");
       let imagePath = form.imagePath;
@@ -96,7 +111,7 @@ export function AdminGroups() {
         imagePath = path;
       }
       const row = {
-        session_date: form.date, theme: form.theme.trim(), description: form.description.trim(),
+        session_date: form.date, second_session_date: form.secondDate || null, theme: form.theme.trim(), description: form.description.trim(),
         price_rub: price, is_published: form.published, image_path: imagePath,
       };
       const result = form.id
@@ -131,9 +146,15 @@ export function AdminGroups() {
     <section aria-label="Группы" className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       <form className="grid content-start gap-5 border border-border bg-card p-6" onSubmit={submit}>
         <h2 className="font-display text-3xl">{form.id ? "Изменить группу" : "Новая группа"}</h2>
-        <div className="grid gap-2">
-          <Label htmlFor="group-date">Дата</Label>
-          <Input id="group-date" type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-2">
+            <Label htmlFor="group-date">Первый день</Label>
+            <Input id="group-date" type="date" value={form.date} onChange={(event) => setForm({ ...form, date: event.target.value })} />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="group-second-date">Второй день (необязательно)</Label>
+            <Input id="group-second-date" type="date" min={form.date || undefined} value={form.secondDate} onChange={(event) => setForm({ ...form, secondDate: event.target.value })} />
+          </div>
         </div>
         <div className="grid gap-2">
           <Label htmlFor="group-theme">Тема</Label>
@@ -160,6 +181,7 @@ export function AdminGroups() {
         {problem ? <p role="alert" className="text-sm text-destructive">{problem}</p> : null}
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={save.isPending}>{save.isPending ? "Сохраняем…" : form.id ? "Сохранить" : "Добавить группу"}</Button>
+          <Button type="button" variant="outline" onClick={() => setPreviewOpen(true)}>Предпросмотр</Button>
           {form.id ? <Button type="button" variant="outline" onClick={() => { setForm(emptyGroup); setFileKey((key) => key + 1); }}>Отмена</Button> : null}
         </div>
       </form>
@@ -174,7 +196,7 @@ export function AdminGroups() {
                 {group.image ? <img src={group.image} alt={`Пример картины: ${group.theme}`} className="h-full w-full object-cover" /> : null}
               </div>
               <div className="min-w-0">
-                <p className="text-xs uppercase tracking-wider text-muted-foreground">{formatGroupDate(group.session_date)}</p>
+                <p className="text-xs uppercase tracking-wider text-muted-foreground">{formatGroupDates(group.session_date, group.second_session_date)}</p>
                 <h3 className="font-display text-2xl">{group.theme}</h3>
                 <p className="mt-1 text-sm text-muted-foreground">
                   {formatWorkshopPrice(group.price_rub)} за участника · занято {group.seats_taken} из {group.capacity}
@@ -183,8 +205,8 @@ export function AdminGroups() {
                 </p>
                 <div className="mt-4 flex flex-wrap gap-3">
                   <Button variant="outline" size="sm" onClick={() => {
-                    setForm({ id: group.id, date: group.session_date, theme: group.theme, description: group.description,
-                      price: String(group.price_rub), published: group.is_published, imagePath: group.image_path, file: null });
+                    setForm({ id: group.id, date: group.session_date, secondDate: group.second_session_date ?? "", theme: group.theme, description: group.description,
+                      price: String(group.price_rub), published: group.is_published, imagePath: group.image_path, image: group.image, file: null });
                     setFileKey((key) => key + 1);
                   }}>Изменить</Button>
                   <ConfirmDelete title="Удалить группу?" text="Группа исчезнет с сайта. Группу с заявками удалить нельзя."
@@ -195,6 +217,67 @@ export function AdminGroups() {
           ))}
         </ul>
       </div>
+      <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-2xl overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Предпросмотр группы</DialogTitle>
+            <DialogDescription>Так тема и даты будут выглядеть в записи на сайте. Сохранять группу для предпросмотра не нужно.</DialogDescription>
+          </DialogHeader>
+          <article className="admin-group-preview group-session-card mt-3">
+            <span className="group-session-image">
+              {filePreview ?? form.image ? <img src={filePreview ?? form.image ?? ""} alt="Пример картины для предпросмотра" /> : <span className="grid h-full place-items-center p-6 text-sm text-muted-foreground">Здесь появится пример картины</span>}
+            </span>
+            <span className="group-session-body">
+              <span className="group-session-date">{form.date ? formatGroupDates(form.date, form.secondDate || null) : "Дата не выбрана"}</span>
+              <strong>{form.theme.trim() || "Тема группы"}</strong>
+              <span className="group-session-text">{form.description.trim() || "Описание мастер-класса появится здесь."}</span>
+              <span className="group-session-seats">{formatWorkshopPrice(Number(form.price) || 0)} за участника</span>
+              <span className="group-session-seats">Свободно мест: 5 из 5</span>
+            </span>
+          </article>
+        </DialogContent>
+      </Dialog>
+    </section>
+  );
+}
+
+/* ---------- Окно расписания ---------- */
+
+export function AdminScheduleSettings() {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [problem, setProblem] = useState("");
+  const settings = useQuery({
+    queryKey: ["admin-schedule-settings"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("workshop_settings").select("schedule_modal_enabled").eq("id", true).single();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const save = useMutation({
+    mutationFn: async (enabled: boolean) => {
+      const { data, error } = await supabase.from("workshop_settings").update({ schedule_modal_enabled: enabled }).eq("id", true).select("id");
+      if (error || data.length === 0) throw new Error("Не удалось сохранить настройку окна.");
+    },
+    onMutate: () => setProblem(""),
+    onError: (error) => setProblem(error.message),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["admin-schedule-settings"] });
+      await router.invalidate();
+    },
+  });
+  return (
+    <section aria-labelledby="schedule-settings-title" className="mb-8 border border-border bg-card p-6">
+      <h2 id="schedule-settings-title" className="font-display text-2xl">Окно с расписанием</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Ближайшие группы появляются во всплывающем окне на главной странице.</p>
+      <div className="mt-4 flex items-center gap-3">
+        <Switch id="schedule-modal-enabled" checked={settings.data?.schedule_modal_enabled ?? true}
+          disabled={settings.isPending || save.isPending} onCheckedChange={(enabled) => save.mutate(enabled)} />
+        <Label htmlFor="schedule-modal-enabled">Показывать окно посетителям</Label>
+      </div>
+      {settings.isError || problem ? <p role="alert" className="mt-3 text-sm text-destructive">{problem || "Не удалось загрузить настройку."}</p> : null}
+      {save.isSuccess ? <p role="status" className="mt-3 text-sm">Настройка сохранена.</p> : null}
     </section>
   );
 }

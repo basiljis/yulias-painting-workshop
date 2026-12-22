@@ -13,6 +13,7 @@ export type RequestFacts = {
   name: string;
   title: string;
   date: string | null;
+  secondDate?: string | null;
   participantCount: number | null;
   priceRub: number | null;
 };
@@ -21,6 +22,7 @@ function requestRows(request: RequestFacts): [string, string][] {
   return [
     ["Мастер-класс", request.title],
     ["Дата", request.date ? formatEmailDate(request.date) : "Согласуем с Юлией"],
+    ...(request.secondDate ? [["Второй день", formatEmailDate(request.secondDate)] as [string, string]] : []),
     ["Участников", request.participantCount ? String(request.participantCount) : ""],
     ["Стоимость", request.priceRub ? formatRub(request.priceRub) : ""],
   ];

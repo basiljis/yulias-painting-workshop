@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { GroupSessionPicker, formatGroupDate } from "@/components/GroupSessionPicker";
+import { GroupSessionPicker } from "@/components/GroupSessionPicker";
+import { formatGroupDates } from "@/lib/group-dates";
 import type { GroupSession } from "@/lib/workshop-dates.functions";
 import { WorkshopDatePicker } from "@/components/WorkshopDatePicker";
 import { useServerFn } from "@tanstack/react-start";
@@ -313,7 +314,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           Мы получили пожелания к мастер-классу и свяжемся с вами по указанному контакту,
           чтобы обсудить детали.
         </p>
-        {isGroup && selectedGroup ? <p>Группа «{selectedGroup.theme}» · {formatGroupDate(selectedGroup.date)} · Мест в заявке: {form.participantCount}</p> : null}
+        {isGroup && selectedGroup ? <p>Группа «{selectedGroup.theme}» · {formatGroupDates(selectedGroup.date, selectedGroup.secondDate)} · Мест в заявке: {form.participantCount}</p> : null}
         {selectedArtwork ? (
           <div className="success-artwork">
             <img src={selectedArtwork.image} alt={selectedArtwork.title} />
@@ -712,7 +713,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           <dl>
             <div><dt>Формат</dt><dd>Группа из 5 человек</dd></div>
             <div><dt>Тема</dt><dd>{selectedGroup?.theme ?? "Пока не выбрана"}</dd></div>
-            <div><dt>Дата</dt><dd>{selectedGroup ? formatGroupDate(selectedGroup.date) : "Пока не выбрана"}</dd></div>
+            <div><dt>Даты</dt><dd>{selectedGroup ? formatGroupDates(selectedGroup.date, selectedGroup.secondDate) : "Пока не выбраны"}</dd></div>
             <div><dt>Мест в заявке</dt><dd>{form.participantCount}</dd></div>
           </dl>
           <p className="summary-note">Тема, программа и материалы подготовлены заранее для всей группы.</p>

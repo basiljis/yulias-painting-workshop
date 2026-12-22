@@ -2504,7 +2504,8 @@
 .group-day-available button { border-bottom: 3px solid var(--color-primary); font-weight: 700; }
 .group-day-full button { border: 1px dashed var(--color-muted-foreground); }
 .group-calendar-layout .group-session-grid { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
-.group-calendar-layout .group-session-card { cursor: default; }
+.group-calendar-layout .group-session-card, .admin-group-preview { cursor: default; }
+.admin-group-preview { max-width: 34rem; margin-inline: auto; }
 .group-session-select { margin: 0 1rem 1rem; }
 .group-session-select:disabled { opacity: 0.55; cursor: not-allowed; }
 @media (max-width: 800px) {
@@ -2594,7 +2595,7 @@
 .request-list { display: grid; gap: 0.6rem; margin-top: 1.25rem; }
 .request-row { border: 1px solid var(--color-border); background: var(--color-card); }
 .request-row[data-expanded] { border-color: var(--color-primary); }
-.request-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem 1rem; padding: 1rem 1.15rem; }
+.admin-request-summary { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 0.75rem 1rem; padding: 1rem 1.15rem; }
 .request-kind { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border: 1px solid var(--color-border); color: var(--color-primary); background: var(--color-background); }
 .request-kind svg { width: 1.15rem; height: 1.15rem; }
 .request-name { font-family: var(--font-display); font-size: 1.35rem; line-height: 1.15; overflow-wrap: anywhere; }
@@ -2619,7 +2620,7 @@
 @media (min-width: 1100px) {
   .request-filters { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
   .request-search { grid-column: auto; }
-  .request-summary { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .admin-request-summary { grid-template-columns: auto minmax(0, 1fr) auto auto; }
   .request-chips { grid-column: auto; flex-direction: column; align-items: flex-end; }
   .request-toggle { grid-column: auto; justify-self: end; }
 }

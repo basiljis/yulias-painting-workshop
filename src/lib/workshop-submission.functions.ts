@@ -140,8 +140,8 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       let groupText = "";
       if (isGroup) {
         const { data: session } = await supabaseAdmin.from("group_sessions")
-          .select("session_date, theme").eq("id", submission.groupSessionId).maybeSingle();
-        groupText = session ? `${session.theme}, ${formatEmailDate(session.session_date)}` : submission.groupSessionId;
+          .select("session_date, second_session_date, theme").eq("id", submission.groupSessionId).maybeSingle();
+        groupText = session ? `${session.theme}, ${formatEmailDate(session.session_date)}${session.second_session_date ? `; второй день: ${formatEmailDate(session.second_session_date)}` : ""}` : submission.groupSessionId;
       }
       const referenceText =
         submission.referenceType === "existing"
