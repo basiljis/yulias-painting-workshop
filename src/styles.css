@@ -2623,3 +2623,24 @@
   .request-chips { grid-column: auto; flex-direction: column; align-items: flex-end; }
   .request-toggle { grid-column: auto; justify-self: end; }
 }
+
+/* Колокольчик уведомлений в кабинете */
+.notification-bell { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 2.25rem; height: 2.25rem; border: 1px solid var(--color-border); color: var(--color-foreground); background: transparent; transition: border-color 0.2s, color 0.2s; }
+.notification-bell:hover, .notification-bell[data-state="open"] { border-color: var(--color-primary); color: var(--color-primary); }
+.notification-bell svg { width: 1.05rem; height: 1.05rem; }
+.notification-bell-count { position: absolute; top: -0.45rem; right: -0.45rem; min-width: 1.15rem; height: 1.15rem; padding: 0 0.25rem; border-radius: 999px; background: var(--color-primary); color: var(--color-primary-foreground); font-size: 0.65rem; font-weight: 700; line-height: 1.15rem; text-align: center; }
+.notification-panel { width: min(24rem, calc(100vw - 2rem)); padding: 0; border-radius: 0; }
+.notification-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.9rem 1rem; border-bottom: 1px solid var(--color-border); font-size: 0.9rem; }
+.notification-panel-head button { font-size: 0.75rem; color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
+.notification-empty { padding: 1.5rem 1rem; font-size: 0.85rem; color: var(--color-muted-foreground); }
+.notification-list { max-height: min(26rem, 65vh); overflow-y: auto; }
+.notification-list li + li { border-top: 1px solid var(--color-border); }
+.notification-item { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.75rem; padding: 0.85rem 1rem; transition: background-color 0.2s; }
+.notification-item:hover { background: var(--color-muted); }
+.notification-item > svg { width: 1rem; height: 1rem; margin-top: 0.15rem; color: var(--color-muted-foreground); }
+.notification-list li[data-unread] .notification-item > svg { color: var(--color-primary); }
+.notification-item-text { display: grid; gap: 0.2rem; font-size: 0.8rem; line-height: 1.45; color: var(--color-muted-foreground); overflow-wrap: anywhere; }
+.notification-item-text strong { font-size: 0.875rem; font-weight: 500; color: var(--color-foreground); }
+.notification-list li[data-unread] .notification-item-text strong { font-weight: 700; }
+.notification-item-text em { font-style: normal; color: var(--color-primary); }
+.notification-item-text time { font-size: 0.7rem; }

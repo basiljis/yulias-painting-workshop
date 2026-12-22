@@ -123,6 +123,51 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          area: string
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          read_at: string | null
+          section: string
+          title: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          area?: string
+          body?: string
+          created_at?: string
+          id?: string
+          kind: string
+          read_at?: string | null
+          section?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          area?: string
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          section?: string
+          title?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notifications_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       page_views: {
         Row: {
           created_at: string
@@ -577,6 +622,21 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      notification_rub: { Args: { _amount: number }; Returns: string }
+      notify_admins: {
+        Args: { _body: string; _kind: string; _section: string; _title: string }
+        Returns: undefined
+      }
+      notify_user: {
+        Args: {
+          _body: string
+          _kind: string
+          _section: string
+          _title: string
+          _user: string
+        }
+        Returns: undefined
       }
       workshop_slug: { Args: { _name: string }; Returns: string }
     }

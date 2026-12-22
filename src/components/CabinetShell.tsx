@@ -3,6 +3,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import logo from "@/assets/prosetskaya-logo.png";
+import { NotificationBell } from "@/components/NotificationBell";
 import { SiteFooter } from "@/components/SiteFooter";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -39,6 +40,7 @@ export function CabinetShell({ kicker, title, email, isAdmin, children }: {
             <Link to="/" className="nav-link">На сайт</Link>
             <Link to="/account" className="nav-link">Мой кабинет</Link>
             {isAdmin ? <Link to="/admin" className="nav-link">Администрирование</Link> : null}
+            <NotificationBell />
             <Button variant="outline" size="sm" onClick={() => void signOut()}>Выйти</Button>
           </nav>
         </div>
