@@ -27,6 +27,7 @@ import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as PayRequestIdRouteImport } from './routes/pay.$requestId'
 import { Route as WorkshopsSlugRouteImport } from './routes/workshops.$slug'
+import { Route as ApiPublicTelegramWebhookRouteImport } from './routes/api/public/telegram-webhook'
 import { Route as ApiPublicYookassaWebhookRouteImport } from './routes/api/public/yookassa-webhook'
 import { Route as OgWorkshopsSlugRouteImport } from './routes/og.workshops.$slug'
 
@@ -119,6 +120,12 @@ const WorkshopsSlugRoute = WorkshopsSlugRouteImport.update({
   path: '/workshops/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTelegramWebhookRoute =
+  ApiPublicTelegramWebhookRouteImport.update({
+    id: '/api/public/telegram-webhook',
+    path: '/api/public/telegram-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicYookassaWebhookRoute =
   ApiPublicYookassaWebhookRouteImport.update({
     id: '/api/public/yookassa-webhook',
@@ -149,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRoute
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
+  '/api/public/telegram-webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
   '/og/workshops/$slug': typeof OgWorkshopsSlugRoute
 }
@@ -170,6 +178,7 @@ export interface FileRoutesByTo {
   '/admin': typeof AuthenticatedAdminRoute
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
+  '/api/public/telegram-webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
   '/og/workshops/$slug': typeof OgWorkshopsSlugRoute
 }
@@ -193,6 +202,7 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
+  '/api/public/telegram-webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
   '/og/workshops/$slug': typeof OgWorkshopsSlugRoute
 }
@@ -216,6 +226,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/pay/$requestId'
     | '/workshops/$slug'
+    | '/api/public/telegram-webhook'
     | '/api/public/yookassa-webhook'
     | '/og/workshops/$slug'
   fileRoutesByTo: FileRoutesByTo
@@ -237,6 +248,7 @@ export interface FileRouteTypes {
     | '/admin'
     | '/pay/$requestId'
     | '/workshops/$slug'
+    | '/api/public/telegram-webhook'
     | '/api/public/yookassa-webhook'
     | '/og/workshops/$slug'
   id:
@@ -259,6 +271,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/pay/$requestId'
     | '/workshops/$slug'
+    | '/api/public/telegram-webhook'
     | '/api/public/yookassa-webhook'
     | '/og/workshops/$slug'
   fileRoutesById: FileRoutesById
@@ -280,6 +293,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   PayRequestIdRoute: typeof PayRequestIdRoute
   WorkshopsSlugRoute: typeof WorkshopsSlugRoute
+  ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiPublicYookassaWebhookRoute: typeof ApiPublicYookassaWebhookRoute
   OgWorkshopsSlugRoute: typeof OgWorkshopsSlugRoute
 }
@@ -412,6 +426,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WorkshopsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/telegram-webhook': {
+      id: '/api/public/telegram-webhook'
+      path: '/api/public/telegram-webhook'
+      fullPath: '/api/public/telegram-webhook'
+      preLoaderRoute: typeof ApiPublicTelegramWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/yookassa-webhook': {
       id: '/api/public/yookassa-webhook'
       path: '/api/public/yookassa-webhook'
@@ -459,6 +480,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   PayRequestIdRoute: PayRequestIdRoute,
   WorkshopsSlugRoute: WorkshopsSlugRoute,
+  ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiPublicYookassaWebhookRoute: ApiPublicYookassaWebhookRoute,
   OgWorkshopsSlugRoute: OgWorkshopsSlugRoute,
 }

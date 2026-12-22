@@ -201,6 +201,74 @@ export type Database = {
         }
         Relationships: []
       }
+      telegram_accounts: {
+        Row: {
+          created_at: string
+          first_name: string
+          telegram_id: number
+          user_id: string
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          first_name?: string
+          telegram_id: number
+          user_id: string
+          username?: string
+        }
+        Update: {
+          created_at?: string
+          first_name?: string
+          telegram_id?: number
+          user_id?: string
+          username?: string
+        }
+        Relationships: []
+      }
+      telegram_logins: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          poll_hash: string
+          purpose: string
+          start_token: string
+          status: string
+          telegram_id: number | null
+          telegram_name: string
+          telegram_username: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          poll_hash: string
+          purpose: string
+          start_token: string
+          status?: string
+          telegram_id?: number | null
+          telegram_name?: string
+          telegram_username?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          poll_hash?: string
+          purpose?: string
+          start_token?: string
+          status?: string
+          telegram_id?: number | null
+          telegram_name?: string
+          telegram_username?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
