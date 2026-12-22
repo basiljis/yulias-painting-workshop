@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { paymentKindLabel, paymentPlan, paymentStateLabel } from "@/lib/payment-plan";
+import { siteUrl } from "@/lib/site-url";
 import { notifyPaymentRecorded } from "@/lib/request-emails.functions";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 
@@ -82,7 +83,7 @@ export function AdminRequestPayments({ request }: Props) {
   });
 
   async function copyLink() {
-    await navigator.clipboard.writeText(`${window.location.origin}/pay/${request.id}`);
+    await navigator.clipboard.writeText(siteUrl(`/pay/${request.id}`));
     setCopied(true);
   }
 

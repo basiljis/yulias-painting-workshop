@@ -10,14 +10,15 @@ import { paymentSettingsQuery } from "@/components/AdminRequestPayments";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { supabase } from "@/integrations/supabase/client";
 import { getYookassaKeyStatus } from "@/lib/payment-settings.functions";
+import { siteUrl } from "@/lib/site-url";
 
 export function AdminPayments() {
   const queryClient = useQueryClient();
   const fetchKeyStatus = useServerFn(getYookassaKeyStatus);
   const [form, setForm] = useState({ enabled: false, shopId: "", timing: "after_confirmation", percent: "50" });
   const [problem, setProblem] = useState("");
-  const [webhookUrl, setWebhookUrl] = useState("");
-  useEffect(() => setWebhookUrl(`${window.location.origin}/api/public/yookassa-webhook`), []);
+  // Адрес всегда на основном домене: ЮKassa должна слать уведомления на сам сайт, а не на предпросмотр.
+  const webhookUrl = siteUrl("/api/public/yookassa-webhook");
   const current = useQuery(paymentSettingsQuery);
   const keyStatus = useQuery({ queryKey: ["admin-yookassa-key"], queryFn: () => fetchKeyStatus() });
   useEffect(() => {
@@ -101,7 +102,7 @@ export function AdminPayments() {
         <div className="grid gap-1 text-sm">
           <span className="font-medium">Адрес для уведомлений ЮKassa</span>
           <span className="break-all text-muted-foreground">
-            {webhookUrl} — укажите его в кабинете ЮKassa («Интеграция» → «HTTP-уведомления»), открыв эту страницу на опубликованном сайте.
+            {webhookUrl} — укажите его в кабинете ЮKassa («Интеграция» → «HTTP-уведомления») и отметьте события payment.succeeded и payment.canceled.
           </span>
         </div>
         {current.isError ? <p role="alert" className="text-sm text-destructive">Не удалось загрузить настройки.</p> : null}
