@@ -49,6 +49,7 @@ use the editor.
 
 - Every email is rendered by `renderEmail` (`src/lib/email-templates.ts`) and sent through `sendTimewebMail`; sign-up and password-reset links are created server-side with `auth.admin.generateLink` and verified in the browser with `verifyOtp` on a button press, so Supabase's own mailer and `*.supabase.co` links are never used. Links use `currentSiteOrigin()` and `renderEmail` canonicalization, which always return the published domain to prevent local or preview links in mail.
 
+- Analytics events go only through `trackEvent` (`src/lib/analytics.ts`), which whitelists non-personal params; clicks are tagged with `data-track`.
 - Yandex Metrika is initialized only after analytics consent; never record private account or payment pages, URL query tokens or session replay, to protect participant data.
 
 - The site's public origin comes only from `siteOrigin()` in `src/lib/site-url.ts` (env `PUBLIC_SITE_URL`, technical hosts rejected); canonical, og:url, JSON-LD, `/sitemap.xml`, `/robots.txt` (a server route, no `public/robots.txt`) and email links use it and never the request host, so preview and hosting domains cannot leak into search results.

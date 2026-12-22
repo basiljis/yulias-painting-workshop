@@ -31,8 +31,8 @@ const csrfMiddleware = createCsrfMiddleware({
 // requireSupabaseAuth server functions need. Add it by hand only if Lovable Cloud or a
 // user-managed Supabase project is connected, no middleware here sets Authorization, and the
 // project did not intentionally replace it.
-// Служебные страницы кабинета не должны попадать в поиск даже по прямой ссылке.
-const privatePage = /^\/(account|admin)(\/|$)/;
+// Служебные страницы (кабинет, панель, вход, сброс пароля, оплата) не должны попадать в поиск даже по прямой ссылке.
+const privatePage = /^\/(account|admin|auth|reset-password|pay)(\/|$)/;
 const privatePagesMiddleware = createMiddleware().server(async ({ next, request }) => {
   const result = await next();
   if (privatePage.test(new URL(request.url).pathname)) {

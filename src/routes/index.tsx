@@ -161,7 +161,7 @@ function Index() {
                 финального мазка. По вашему референсу или на основе картины художника.
               </p>
               <div className="hero-actions">
-                <a href="#request" className="primary-action">
+                <a href="#request" className="primary-action" data-track="cta_click" data-track-place="hero">
                   Записаться на мастер-класс
                   <ArrowRight aria-hidden="true" />
                 </a>
@@ -271,6 +271,7 @@ function Index() {
                     Подробнее <ArrowUpRight aria-hidden="true" />
                   </Link>
                   <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
+                    data-track="certificate_click" data-track-place="cards" data-track-service={item.title}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
                     Подарить мастер-класс <Gift aria-hidden="true" />
                   </a>
@@ -422,7 +423,7 @@ function Index() {
           <div className="page-shell closing-inner">
             <p className="section-kicker">Ваша картина начинается здесь</p>
             <h2>Давайте придумаем её вместе.</h2>
-            <a href="#request" className="light-action">
+            <a href="#request" className="light-action" data-track="cta_click" data-track-place="closing">
               Оставить заявку
               <ArrowRight aria-hidden="true" />
             </a>
@@ -430,7 +431,7 @@ function Index() {
         </section>
       </main>
 
-      <a ref={bookingRef} href="#request" className="primary-action floating-workshop-booking" data-hidden="" inert>
+      <a ref={bookingRef} href="#request" className="primary-action floating-workshop-booking" data-hidden="" inert data-track="cta_click" data-track-place="floating">
         Записаться на мастер-класс
         <ArrowRight aria-hidden="true" />
       </a>

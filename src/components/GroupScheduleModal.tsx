@@ -31,7 +31,7 @@ export function GroupScheduleModal({ enabled, sessions, slug }: { enabled: boole
           ))}
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to="/workshops/$slug" params={{ slug }} hash="request" className="primary-action" onClick={() => setOpen(false)}>
+          <Link to="/workshops/$slug" params={{ slug }} hash="request" className="primary-action" data-track="cta_click" data-track-place="schedule_modal" onClick={() => setOpen(false)}>
             Зарегистрироваться<ArrowRight aria-hidden="true" />
           </Link>
           <Link to="/workshops/$slug" params={{ slug }} className="outline-action" onClick={() => setOpen(false)}>

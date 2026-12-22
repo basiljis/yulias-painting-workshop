@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { CookieBanner } from "@/components/CookieConsent";
 import { YandexMetrika, metrikaHeadScript } from "@/components/YandexMetrika";
 import { PageViewTracker } from "@/components/PageViewTracker";
+import { AnalyticsEvents } from "@/components/AnalyticsEvents";
 import { consentDefaultsScript } from "@/lib/consent-defaults-script";
 import { NotFoundPage } from "@/components/NotFoundPage";
 import { Snowfall } from "@/components/Snowfall";
@@ -154,6 +155,7 @@ function RootComponent() {
       {snowEnabled && !noSnowPage.test(pathname) ? <Snowfall /> : null}
       <CookieBanner />
       <PageViewTracker />
+      <AnalyticsEvents />
     </QueryClientProvider>
   );
 }

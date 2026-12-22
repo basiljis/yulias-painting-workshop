@@ -66,7 +66,7 @@ function WorkshopPage() {
           <h2>О мастер-классе</h2>
           <p>{workshop.details}</p>
           {workshop.steps.length ? <><h2>Как это проходит</h2><ol>{workshop.steps.map((step) => <li key={step}>{step}</li>)}</ol></> : null}
-          <a href="#request" className="primary-action" onClick={() => setSelection((current) => ({ goal: workshop.goal, version: (current?.version ?? 0) + 1 }))}>
+          <a href="#request" className="primary-action" data-track="cta_click" data-track-place="workshop_page" data-track-service={workshop.goal} onClick={() => setSelection((current) => ({ goal: workshop.goal, version: (current?.version ?? 0) + 1 }))}>
             Записаться на мастер-класс <ArrowUpRight aria-hidden="true" />
           </a>
         </div>

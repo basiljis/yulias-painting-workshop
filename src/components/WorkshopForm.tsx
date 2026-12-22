@@ -43,6 +43,7 @@ import {
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
 import { defaultMaxParticipants, participantLimitProblem, type WorkshopType } from "@/lib/workshop-types";
 import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { trackEvent } from "@/lib/analytics";
 import { showGroupFields, workshopInitialStep, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
 
 const artworks = [
@@ -148,6 +149,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   const stepCount = stepIds.length;
 
   function selectGoal(goal: string) {
+    if (goal !== form.goal) void trackEvent("service_select", { place: "form", service: goal });
     setForm((current) => {
       if (goal === groupGoal) return { ...current, goal, participants: groupParticipants,
         participantCount: 1, direction: groupThemeValue, genre: groupThemeValue,
@@ -168,6 +170,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const formStarted = useRef(false);
   const [submittedId, setSubmittedId] = useState("");
   const user = useAuthUser();
   const [identity, setIdentity] = useState<"email" | "telegram">("email");
@@ -264,6 +267,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
     }
     setError("");
     setCompleted((current) => [...new Set([...current, step])]);
+    void trackEvent("form_step_complete", { step, service: form.goal });
     setStep(stepIds[stepIds.indexOf(step) + 1] ?? 5);
   }
 
@@ -355,6 +359,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
       setOutcome({ payNow: result.payNow, confirmEmail: result.confirmEmail && account ? account.email : "" });
       setAccountPassword("");
       setSubmitted(true);
+      void trackEvent("lead_submit", { service: form.goal });
       await queryClient.invalidateQueries({ queryKey: [isGroup ? "group-sessions" : "workshop-dates"] });
     } catch (error) {
       setError(error instanceof Error ? error.message : "Не удалось отправить заявку. Проверьте соединение и попробуйте ещё раз.");
@@ -429,7 +434,8 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 
   return (
     <div className="request-layout">
-      <form ref={formRef} className="request-form" onSubmit={handleSubmit} noValidate>
+      <form ref={formRef} className="request-form" onSubmit={handleSubmit} noValidate
+        onFocusCapture={() => { if (formStarted.current) return; formStarted.current = true; void trackEvent("form_start", { service: form.goal }); }}>
         <div className="step-navigation" data-group={isGroup} aria-label="Этапы заявки">
           {stepIds.map((number, index) => {
             const label = workshopStepLabel(form.goal, number);
