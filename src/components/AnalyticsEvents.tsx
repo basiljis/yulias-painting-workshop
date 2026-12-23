@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 
 import { isAnalyticsEvent, messengerChannel, trackEvent } from "@/lib/analytics";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 
 /** Один обработчик на весь сайт: звонки, мессенджеры и кнопки с отметкой data-track. */
 export function AnalyticsEvents() {
@@ -20,5 +21,5 @@ export function AnalyticsEvents() {
     document.addEventListener("click", onClick, true);
     return () => document.removeEventListener("click", onClick, true);
   }, []);
-  return null;
+  return <GoogleAnalytics />;
 }

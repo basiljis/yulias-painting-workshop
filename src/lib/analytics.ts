@@ -2,8 +2,8 @@ import { canTrack } from "@/lib/consent";
 
 /** Счётчик Яндекс Метрики; цели создаются в Метрике как «JavaScript-событие» с этими же именами. */
 export const metrikaCounterId = 115239540;
-/** Идентификатор потока GA4 (G-…). Пока пуст — события в GA4 не отправляются. */
-export const ga4MeasurementId = "";
+/** Публичный идентификатор: запасное значение также используется при сборке на Timeweb. */
+export const ga4MeasurementId = import.meta.env["VITE_LOVABLE_CONNECTOR_GOOGLE_ANALYTICS_API_KEY"] || "G-3E7MN40Q0F";
 
 export const analyticsEvents = [
   "cta_click", "service_select", "form_start", "form_step_complete",
@@ -59,7 +59,7 @@ export async function trackEvent(name: AnalyticsEvent, params: Record<string, un
     const clean = cleanEventParams(params);
     const target = window as AnalyticsWindow;
     target.ym?.(metrikaCounterId, "reachGoal", name, clean);
-    if (ga4MeasurementId) target.gtag?.("event", name, clean);
+    if (ga4MeasurementId && !window.location.search) target.gtag?.("event", name, { ...clean, send_to: ga4MeasurementId });
   } catch {
     // Аналитика никогда не должна мешать работе страницы.
   }
