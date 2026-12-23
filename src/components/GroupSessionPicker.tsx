@@ -5,7 +5,8 @@ import { format } from "date-fns";
 import { ru } from "date-fns/locale";
 import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { groupGoal } from "@/lib/workshop-schema";
-import { Check } from "lucide-react";
+import { Check, ChevronDown } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { getGroupSessions, type GroupSession } from "@/lib/workshop-dates.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { groupDateStatus, sessionsOnDate } from "@/lib/group-calendar";
@@ -25,6 +26,7 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSes
     ...(initialSessions ? { initialData: initialSessions } : {}) });
   const selected = sessions.data?.find((session) => session.id === value);
   const [viewDate, setViewDate] = useState("");
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const activeDate = viewDate || selected?.date || "";
   const visibleSessions = sessionsOnDate(sessions.data ?? [], activeDate);
   return <>
@@ -58,15 +60,24 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSes
               {session.image ? <img src={session.image} alt={`Пример картины для темы «${session.theme}»`} loading="lazy" /> : null}
               <span className="artwork-check"><Check aria-hidden="true" /></span>
             </span>
-            <span className="group-session-body">
+            <div className="group-session-body">
               <span className="group-session-date">{formatGroupDates(session.date, session.secondDate)}</span>
               <strong>{session.theme}</strong>
-              <span className="group-session-text">{session.description}</span>
+              {session.description ? <Collapsible className="group-session-description"
+                open={expandedId === session.id}
+                onOpenChange={(open) => setExpandedId(open ? session.id : null)}>
+                {expandedId !== session.id ? <span className="group-session-text group-session-excerpt">{session.description}</span> : null}
+                <CollapsibleContent className="group-session-text group-session-full">{session.description}</CollapsibleContent>
+                <CollapsibleTrigger className="group-description-toggle">
+                  {expandedId === session.id ? "Свернуть описание" : "Подробнее о занятии"}
+                  <ChevronDown aria-hidden="true" />
+                </CollapsibleTrigger>
+              </Collapsible> : null}
               <span className="group-session-seats">{formatWorkshopPrice(session.price)} за участника</span>
               <span className="group-session-seats">
                 {session.seatsLeft === 0 ? "Мест нет" : `Свободно мест: ${session.seatsLeft} из ${session.capacity}`}
               </span>
-            </span>
+            </div>
               <button type="button" className="primary-action group-session-select" disabled={session.seatsLeft === 0}
                 aria-pressed={value === session.id} onClick={() => onSelect(session)}>
                 {session.seatsLeft === 0 ? "Все места заняты" : value === session.id ? "Занятие выбрано" : "Выбрать занятие"}

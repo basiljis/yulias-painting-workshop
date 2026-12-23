@@ -2520,6 +2520,15 @@
 .group-day-full button { border: 1px dashed var(--color-muted-foreground); }
 .group-calendar-layout .group-session-grid { grid-template-columns: minmax(0, 1fr); margin-top: 0; }
 .group-calendar-layout .group-session-card, .admin-group-preview { cursor: default; }
+.group-calendar-layout .group-session-image { aspect-ratio: 2.4; max-height: 11rem; }
+.group-calendar-layout .group-session-body { gap: 0.6rem; }
+.group-calendar-layout .group-session-body strong { font-size: 1.5rem; line-height: 1.15; }
+.group-session-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.group-session-full { display: block; white-space: pre-line; }
+.group-description-toggle { display: flex; align-items: center; gap: 0.4rem; margin-top: 0.5rem; min-height: 2.75rem; padding: 0; border: 0; background: transparent; color: var(--color-primary); font-size: 0.8rem; cursor: pointer; }
+.group-description-toggle svg { width: 1rem; height: 1rem; }
+.group-description-toggle[data-state="open"] svg { transform: rotate(180deg); }
+.group-description-toggle:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .admin-group-preview { max-width: 34rem; margin-inline: auto; }
 .group-session-select { margin: 0 1rem 1rem; }
 .group-session-select:disabled { opacity: 0.55; cursor: not-allowed; }
