@@ -744,6 +744,8 @@
 
   .request-form {
     min-width: 0;
+    container-type: inline-size;
+    container-name: booking-form;
     border-top: 1px solid var(--color-foreground);
   }
 
@@ -1663,8 +1665,14 @@
   }
 
   .request-layout {
-    grid-template-columns: minmax(0, 1fr) 17rem;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2rem;
+  }
+
+  .request-summary {
+    position: static;
+    max-width: 34rem;
+    width: 100%;
   }
 
   .participant-grid {
@@ -2515,6 +2523,11 @@
 .admin-group-preview { max-width: 34rem; margin-inline: auto; }
 .group-session-select { margin: 0 1rem 1rem; }
 .group-session-select:disabled { opacity: 0.55; cursor: not-allowed; }
+@container booking-form (max-width: 42rem) {
+ .group-calendar-layout { grid-template-columns: minmax(0, 1fr); }
+ .group-calendar-panel { width: 100%; max-width: none; }
+ .group-calendar-panel [data-slot="calendar"] { margin-inline: auto; }
+}
 @media (max-width: 800px) {
  .group-calendar-layout { grid-template-columns: minmax(0, 1fr); }
  .group-calendar-panel { width: 100%; max-width: none; }
