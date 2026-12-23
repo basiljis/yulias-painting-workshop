@@ -35,7 +35,7 @@ use the editor.
 
 - Roles live in `user_roles` and are checked with `has_role()` inside RLS; signed-in pages under `src/routes/_authenticated/` read and write through the browser client so the database, not the UI, enforces who may do what.
 
-- Consent state is read and written only through `src/lib/consent.ts`; its defaults script must stay the first `head()` script in `__root.tsx` so no tag runs before the visitor's choice.
+- Use `consent.ts`; head defaults precede tags. Google loads publicly before consent, storage denied.
 
 - Workshop types live in `workshop_types` and are assembled for the site by `buildWorkshopTypes`; the type name is the request's `goal`, so it is immutable after creation and the server re-checks it against published types.
 

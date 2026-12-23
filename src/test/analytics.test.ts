@@ -4,12 +4,13 @@ import { analyticsEvents, cleanEventParams, messengerChannel, privateAnalyticsPa
 import { googleAnalyticsAllowed, initializeGoogleAnalytics } from "@/lib/google-analytics";
 
 describe("события аналитики", () => {
-  it("включает Google только с согласием на открытой странице без параметров", () => {
-    expect(googleAnalyticsAllowed("granted", "/contacts")).toBe(true);
-    expect(googleAnalyticsAllowed(null, "/")).toBe(false);
-    expect(googleAnalyticsAllowed("denied", "/")).toBe(false);
-    for (const path of ["/auth", "/reset-password", "/account", "/admin", "/pay/abc"]) expect(googleAnalyticsAllowed("granted", path)).toBe(false);
-    expect(googleAnalyticsAllowed("granted", "/", "?token=secret")).toBe(false);
+  it("загружает Google сразу на открытой странице без ожидания согласия", () => {
+    expect(googleAnalyticsAllowed("/contacts")).toBe(true);
+    expect(googleAnalyticsAllowed("/")).toBe(true);
+  });
+  it("не включает Google на закрытых страницах и адресах с параметрами", () => {
+    for (const path of ["/auth", "/reset-password", "/account", "/admin", "/pay/abc"]) expect(googleAnalyticsAllowed(path)).toBe(false);
+    expect(googleAnalyticsAllowed("/", "?token=secret")).toBe(false);
   });
   it("повторное подключение не создаёт второй счётчик или просмотр страницы", () => {
     const target = window as Window & { gtag?: (...args: unknown[]) => void; workshopGoogleInitialized?: boolean };
