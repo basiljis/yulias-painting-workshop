@@ -1,5 +1,5 @@
 import { workshopCardCapacity } from "@/lib/workshop-pricing";
-import { groupGoal, workshopGoals } from "@/lib/workshop-schema";
+import { groupGoal, mainFormats, workshopGoals } from "@/lib/workshop-schema";
 import { workshopScenarios } from "@/lib/workshop-scenarios";
 import { workshopSlug } from "@/lib/workshop-slug";
 
@@ -37,7 +37,7 @@ const personalSteps = [
   "Возможен и большой холст — 100 × 100 или 200 × 200 см.",
 ];
 const groupSteps = [
-  "Группа из пяти человек пишет картину на заданную тему в назначенный день.",
+  "Небольшая группа пишет картину на заданную тему в назначенный день.",
   "Тему, описание и пример картины видно заранее при выборе даты.",
   "Можно занять одно или несколько мест, пока они свободны.",
 ];
@@ -103,13 +103,15 @@ export function formatArtworkCaption(caption: ArtworkCaption) {
 export function buildWorkshopTypes(rows: WorkshopTypeRow[], basePrice: number, images: Map<string, string>, useDefaults = false): WorkshopType[] {
   if (useDefaults) {
     const emptyCaption: ArtworkCaption = { title: null, author: null, year: null };
-    return workshopScenarios.map((scenario) => ({
+    // Без данных из базы показываем только четыре основных формата.
+    return workshopScenarios.filter((scenario) => (mainFormats as readonly string[]).includes(scenario.title)).map((scenario) => ({
       goal: scenario.title, slug: workshopSlug(scenario.title), note: scenario.note, description: scenario.hint, details: scenario.text,
       seoTitle: `${scenario.title} — мастер-класс с Юлией Просецкой`,
       metaDescription: `Запишитесь на мастер-класс с Юлией Просецкой. ${scenario.hint}`,
       h1: `${scenario.title}: ваш замысел на холсте`,
       steps: [...("steps" in scenario ? scenario.steps : scenario.title === groupGoal ? groupSteps : personalSteps), includedStep],
-      capacityText: workshopCardCapacity(scenario.title), maxParticipants: defaultMaxParticipants, price: basePrice, image: null, secondImage: null, tags: [],
+      capacityText: workshopCardCapacity(scenario.title),
+      maxParticipants: scenario.title === "Индивидуальное занятие" ? 1 : scenario.title === groupGoal ? defaultMaxParticipants : 2, price: basePrice, image: null, secondImage: null, tags: [],
       imageCaption: emptyCaption, secondImageCaption: emptyCaption,
     }));
   }

@@ -10,7 +10,37 @@ export const workshopGoals = [
   "Для себя и вдохновения",
   "Для выставки или проекта",
   "Записаться в группу",
+  "Индивидуальное занятие",
+  "Творческая встреча для двоих",
+  "Подарочный сертификат",
 ] as const;
+
+export const individualGoal = "Индивидуальное занятие";
+export const duoGoal = "Творческая встреча для двоих";
+export const certificateGoal = "Подарочный сертификат";
+/** Четыре основных формата сайта; остальные типы скрыты или добавлены администратором. */
+export const mainFormats = ["Записаться в группу", individualGoal, duoGoal, certificateGoal] as const;
+
+/** Сертификатом считается и прежняя карточка «Мастер-класс в подарок»: у неё есть заявки. */
+export function isCertificateGoal(goal: string) {
+  return goal === certificateGoal || goal === "Мастер-класс в подарок";
+}
+
+/** Форматы с короткой записью: замысел и референсы участник сообщает в кабинете после подтверждения. */
+export function isSimplifiedGoal(goal: string) {
+  return goal === individualGoal || goal === duoGoal || goal === certificateGoal;
+}
+
+/** Значения полей, которые в короткой записи уточняются позже. */
+export const laterDetails = { direction: "Нужен совет художника", genre: "Пока не знаю", materials: "Нужен совет по материалам" } as const;
+
+/** Сколько человек допускает формат с короткой записью. */
+export function simplifiedParticipants(goal: string, count: number) {
+  if (goal === individualGoal) return count === 1;
+  if (goal === duoGoal) return count === 2;
+  if (goal === certificateGoal) return count === 1 || count === 2;
+  return true;
+}
 
 export const groupGoal = "Записаться в группу";
 /** Значение полей, которые в групповой записи определяет тема группы. */
@@ -98,6 +128,12 @@ export const workshopSubmissionSchema = z
     if (value.groupSessionId || value.participants === groupParticipants ||
         [value.direction, value.genre, value.materials].includes(groupThemeValue)) {
       context.addIssue({ code: "custom", path: ["goal"], message: "Проверьте поля заявки" });
+      return;
+    }
+    if (!simplifiedParticipants(value.goal, value.participantCount)) {
+      context.addIssue({ code: "custom", path: ["participantCount"], message: value.goal === individualGoal
+        ? "Индивидуальное занятие рассчитано на одного человека" : value.goal === duoGoal
+          ? "Творческая встреча рассчитана на двоих" : "Сертификат оформляется на одного или двоих" });
       return;
     }
     if (value.goal === "Для интерьера" && value.interiorPhotoCount === 0) {

@@ -26,6 +26,6 @@ export function workshopCardPrice(pricePerPerson = defaultPricePerPerson) {
 }
 
 export function workshopCardCapacity(goal: string) {
-  return goal === groupGoal ? "Группа из 5 человек" : "Рассчитано на 1–5 человек";
+  return goal === groupGoal ? "Небольшая группа" : goal === "Индивидуальное занятие" ? "Для одного человека" : goal === "Творческая встреча для двоих" ? "Для двоих" : goal === "Подарочный сертификат" ? "На одного или двоих" : "Рассчитано на 1–5 человек";
 }
 

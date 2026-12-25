@@ -326,12 +326,12 @@ export function AdminScheduleSettings() {
   });
   return (
     <section aria-labelledby="schedule-settings-title" className="mt-10 max-w-2xl border border-border bg-card p-6">
-      <h2 id="schedule-settings-title" className="font-display text-2xl">Окно с расписанием</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Ближайшие группы появляются во всплывающем окне на главной странице.</p>
+      <h2 id="schedule-settings-title" className="font-display text-2xl">Всплывающее окно на главной</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Окно с ближайшими группами открывается у посетителя при входе на главную страницу. Выключите переключатель, чтобы оно не появлялось. Настройка доступна здесь и в разделе «Оформление».</p>
       <div className="mt-4 flex items-center gap-3">
         <Switch id="schedule-modal-enabled" checked={settings.data?.schedule_modal_enabled ?? true}
           disabled={settings.isPending || save.isPending} onCheckedChange={(enabled) => save.mutate(enabled)} />
-        <Label htmlFor="schedule-modal-enabled">Показывать окно посетителям</Label>
+        <Label htmlFor="schedule-modal-enabled">{settings.data?.schedule_modal_enabled ?? true ? "Окно включено" : "Окно выключено"}</Label>
       </div>
       {settings.isError || problem ? <p role="alert" className="mt-3 text-sm text-destructive">{problem || "Не удалось загрузить настройку."}</p> : null}
       {save.isSuccess ? <p role="status" className="mt-3 text-sm">Настройка сохранена.</p> : null}

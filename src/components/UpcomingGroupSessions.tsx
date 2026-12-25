@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Link } from "@tanstack/react-router";
 import { getGroupSessions, type GroupSession } from "@/lib/workshop-dates.functions";
-import { formatGroupDates } from "@/lib/group-dates";
+import { formatGroupDates, groupAvailabilityLabel } from "@/lib/group-dates";
 
 export function UpcomingGroupSessions({ initialSessions }: { slug: string; initialSessions: GroupSession[] | null }) {
   const getSessions = useServerFn(getGroupSessions);
@@ -13,7 +13,7 @@ export function UpcomingGroupSessions({ initialSessions }: { slug: string; initi
     {sessions.data?.length ? null : <p>Ближайшие даты согласуем при записи.</p>}
     {sessions.data?.slice(0, 3).map((session) => <Link key={session.id} to="/groups/$sessionId" params={{ sessionId: session.id }} className="upcoming-group-row">
       <span className="upcoming-group-date">{formatGroupDates(session.date, session.secondDate)}</span><strong>{session.theme}</strong>
-      <small>{session.seatsLeft ? `Свободно мест: ${session.seatsLeft} из ${session.capacity}` : "Все места заняты"}</small>
+      <small>{groupAvailabilityLabel(session)}</small>
     </Link>)}
     <Link to="/groups" className="secondary-action">Все группы и даты →</Link>
   </div>;

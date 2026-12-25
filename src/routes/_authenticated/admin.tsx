@@ -122,7 +122,7 @@ function AdminPage() {
           {tab === "telegram" ? <AdminTelegram /> : null}
           {tab === "contacts" ? <AdminDirections /> : null}
           {tab === "socials" ? <AdminSocialLinks /> : null}
-          {tab === "decor" ? <AdminSnowSettings /> : null}
+          {tab === "decor" ? <><AdminScheduleSettings /><AdminSnowSettings /></> : null}
         </div>
       </div>
     </CabinetShell>

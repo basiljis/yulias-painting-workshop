@@ -2807,3 +2807,12 @@
 .painting-size-choice { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
 .painting-size-choice small { color: var(--color-muted-foreground); }
 .workshop-variant-note { border-block: 1px solid var(--color-border); padding-block: 0.75rem; margin-block: 1.5rem; }
+
+/* ---------- Замысел после подтверждения записи ---------- */
+.request-details-panel { margin-top: 1.5rem; border-top: 1px solid var(--color-border); padding-top: 1.25rem; }
+.request-details-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; }
+.request-details-text { width: 100%; border: 1px solid var(--color-border); background: transparent; padding: 0.75rem 0.9rem; font: inherit; color: var(--color-foreground); }
+.request-details-text:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.artist-milestones { display: grid; gap: 0.9rem; margin: 1.75rem 0 0; padding: 0; list-style: none; }
+.artist-milestones li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 1rem; align-items: baseline; border-top: 1px solid var(--color-border); padding-top: 0.9rem; font-size: 0.9rem; line-height: 1.6; }
+.artist-milestones strong { font-family: var(--font-display); font-size: 1.35rem; font-weight: 400; color: var(--color-primary); }

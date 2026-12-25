@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, CalendarDays } from "lucide-react";
 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { formatGroupDates } from "@/lib/group-dates";
+import { formatGroupDates, groupAvailabilityLabel } from "@/lib/group-dates";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 import type { GroupSession } from "@/lib/workshop-dates.functions";
 
@@ -25,7 +25,7 @@ export function GroupScheduleModal({ enabled, sessions, slug }: { enabled: boole
               <p className="flex items-start gap-2 text-sm text-primary"><CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{formatGroupDates(session.date, session.secondDate)}</p>
               <h3 className="mt-1 font-display text-2xl">{session.theme}</h3>
               <p className="mt-1 text-sm text-muted-foreground">
-                {formatWorkshopPrice(session.price)} за участника · {session.seatsLeft ? `свободно ${session.seatsLeft} из ${session.capacity} мест` : "все места заняты"}
+                {formatWorkshopPrice(session.price)} за участника · {groupAvailabilityLabel(session).toLocaleLowerCase("ru-RU")}
               </p>
               <Link to="/groups/$sessionId" params={{ sessionId: session.id }} className="secondary-action"
                 aria-label={`Подробнее: ${session.theme}`} onClick={() => setOpen(false)}>Подробнее →</Link>

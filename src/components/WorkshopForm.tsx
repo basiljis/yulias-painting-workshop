@@ -14,7 +14,7 @@ import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 import { GroupSessionPicker } from "@/components/GroupSessionPicker";
 import { WorkshopDatePicker } from "@/components/WorkshopDatePicker";
 import { workshopDurationLabel, workshopDurationOptions } from "@/lib/workshop-duration";
-import { formatGroupDates } from "@/lib/group-dates";
+import { formatGroupDates, groupSizeLabel } from "@/lib/group-dates";
 import type { GroupSession } from "@/lib/workshop-dates.functions";
 import { useServerFn } from "@tanstack/react-start";
 import {
@@ -34,7 +34,7 @@ import flowerWorld from "@/assets/flower-world.webp";
 import pinkRain from "@/assets/pink-rain.webp";
 import redSquare from "@/assets/red-square.webp";
 import {
-  groupGoal, groupParticipants, groupThemeValue,
+  certificateGoal, duoGoal, groupGoal, groupParticipants, groupThemeValue, isCertificateGoal, isSimplifiedGoal, laterDetails,
   workshopDirections,
   workshopGenres,
   workshopParticipants,
@@ -125,6 +125,13 @@ const initialState: WorkshopFormState = {
   trap: "",
 };
 
+/** В короткой записи состав участников задаёт формат, а замысел уточняется в кабинете. */
+function simplifiedDefaults(goal: string): Partial<WorkshopFormState> {
+  if (!isSimplifiedGoal(goal)) return {};
+  const two = goal === duoGoal;
+  return { participants: two ? "С партнёром" : "Индивидуально", participantCount: two ? 2 : 1, ...laterDetails, referenceType: "custom", artworkTitle: "" };
+}
+
 export function WorkshopForm({ selection, basePrice: generalPrice, types, initialGoal, groupSessions, initialGroupSession }: {
   initialGroupSession?: GroupSession | null;
   groupSessions?: GroupSession[] | null;
@@ -136,7 +143,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   const [form, setForm] = useState<WorkshopFormState>(() => initialGoal === groupGoal
     ? { ...initialState, goal: initialGoal, participants: groupParticipants, direction: groupThemeValue,
       genre: groupThemeValue, materials: groupThemeValue, sessionDays: 2, referenceType: "custom", groupSessionId: initialGroupSession?.id ?? "" }
-    : { ...initialState, goal: initialGoal ?? "" });
+    : { ...initialState, goal: initialGoal ?? "", ...simplifiedDefaults(initialGoal ?? "") });
   const selectedType = types.find((type) => type.goal === form.goal);
   const basePrice = selectedType?.price ?? generalPrice;
   const maxCount = selectedType?.maxParticipants ?? defaultMaxParticipants;
@@ -144,7 +151,8 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   const [completed, setCompleted] = useState<number[]>(initialGoal ? [1] : []);
   const [selectedGroup, setSelectedGroup] = useState<GroupSession | null>(initialGroupSession ?? null);
   const isGroup = form.goal === groupGoal;
-  const isGift = form.goal === "Мастер-класс в подарок";
+  const isGift = isCertificateGoal(form.goal);
+  const isSimple = isSimplifiedGoal(form.goal);
   const commentLabel = isGift ? "Пожелания к сертификату" : isGroup ? "Пожелания к участию" : "Пожелания к мастер-классу";
   const commentPlaceholder = isGift
     ? "Например: сертификат для мамы, добавить тёплое поздравление…"
@@ -161,9 +169,11 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
       if (goal === groupGoal) return { ...current, goal, participants: groupParticipants,
         participantCount: 1, direction: groupThemeValue, genre: groupThemeValue,
         materials: groupThemeValue, sessionDays: 2, paintingSize: "standard", bookingDate: "", groupSessionId: "", referenceType: "custom", artworkTitle: "" };
-      if (current.goal === groupGoal) return { ...initialState, goal, name: current.name,
-        contact: current.contact, comment: current.comment, consent: current.consent, trap: current.trap };
-      return { ...current, goal };
+      const base = current.goal === groupGoal || isSimplifiedGoal(current.goal) !== isSimplifiedGoal(goal)
+        ? { ...initialState, goal, name: current.name, contact: current.contact, comment: current.comment, consent: current.consent, trap: current.trap,
+          sessionDays: current.goal === groupGoal ? 0 : current.sessionDays, paintingSize: current.paintingSize }
+        : { ...current, goal };
+      return { ...base, ...simplifiedDefaults(goal), ...(goal === certificateGoal ? { bookingDate: "" } : {}) };
     });
     setSelectedGroup(null);
     setError("");
@@ -241,7 +251,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 
   function validateCurrentStep() {
     if (step === 1) {
-      if (!form.goal) return "Выберите, для чего вы хотите создать картину";
+      if (!form.goal) return "Выберите формат занятия";
     }
     if (step === 2) {
       if (!form.participants) return "Выберите, кто будет участвовать";
@@ -260,8 +270,8 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
     if (step === 4 && !isGroup && ![1, 2].includes(form.sessionDays)) return "Выберите 1 или 2 дня";
     if (step === 4 && isGroup) {
       if (!selectedGroup || !form.groupSessionId) return "Выберите дату и тему группы";
-      if (!Number.isInteger(form.participantCount) || form.participantCount < 1 || form.participantCount > selectedGroup.seatsLeft) {
-        return "Укажите число мест в пределах доступных в выбранной группе";
+      if (!Number.isInteger(form.participantCount) || form.participantCount < 1 || form.participantCount > selectedGroup.capacity) {
+        return `Укажите число мест — не больше ${selectedGroup.capacity}`;
       }
     }
     return "";
@@ -397,12 +407,15 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
           <Check aria-hidden="true" />
         </span>
         <p className="section-kicker">Заявка сохранена</p>
-        <h3>{isGroup ? "Заявка в группу отправлена." : "Спасибо за вашу идею."}</h3>
+        <h3>{isGroup ? "Заявка в группу отправлена." : isSimple ? "Заявка отправлена." : "Спасибо за вашу идею."}</h3>
         <p>
           {isGroup
             ? "Мы получили вашу заявку на мастер-класс по выбранной теме и свяжемся с вами, чтобы подтвердить участие."
+            : isGift ? "Мы получили заявку на сертификат и свяжемся с вами по указанному контакту, чтобы подтвердить её."
+            : isSimple ? "Мы получили вашу заявку и свяжемся с вами, чтобы подтвердить запись."
             : "Мы получили пожелания к мастер-классу и свяжемся с вами по указанному контакту, чтобы обсудить детали."}
         </p>
+        {isSimple && !isGift ? <p data-testid="success-details">После подтверждения в личном кабинете можно будет рассказать о замысле и загрузить референсы или фото интерьера.</p> : null}
         {isGroup && selectedGroup ? <p>Группа «{selectedGroup.theme}» · {formatGroupDates(selectedGroup.date, selectedGroup.secondDate)} · Мест в заявке: {form.participantCount}</p> : null}
         {selectedArtwork ? (
           <div className="success-artwork">
@@ -478,8 +491,8 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
             <>
               <div className="step-heading">
                 <p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
-                <h3>Для чего будет ваша картина? <Required /></h3>
-                <p>Так художник поймёт настроение и задачу будущего занятия.</p>
+                <h3>Выберите формат <Required /></h3>
+                <p>О замысле картины можно будет рассказать позже — после подтверждения записи, в личном кабинете.</p>
               </div>
               <div className="choice-grid goal-grid">
                 {types.map(({ goal }) => (
@@ -689,15 +702,25 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
             <><div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
               <h3>{isGroup ? <>Выберите тему и дату <Required /></> : "Длительность и размер картины"}</h3>
               {isGroup ? <p>Небольшая группа рисует на заданную тему. Выберите занятие и число мест — от {formatWorkshopPrice(pricePer)} за участника.</p> : null}
+              {isGift ? <p>Сертификат именной. Даты встречи получатель подарка согласует с Юлией сам.</p> : null}
             </div>
               {isGroup ? <GroupSessionPicker initialSessions={groupSessions ?? null} value={form.groupSessionId} seats={form.participantCount}
                 onSelect={(session) => {
                   setSelectedGroup(session);
                   setForm((current) => ({ ...current, groupSessionId: session.id,
-                    participantCount: Math.max(1, Math.min(current.participantCount, session.seatsLeft)) }));
+                    participantCount: Math.max(1, Math.min(current.participantCount, session.capacity)) }));
                   setCompleted((current) => current.filter((number) => number < 4));
                   setError("");
                 }} onSeats={(seats) => update("participantCount", seats)} /> : <>
+                {form.goal === certificateGoal ? <fieldset className="form-section" data-field="certificate-people">
+                  <legend>На сколько человек сертификат? <Required /></legend>
+                  <div className="choice-grid participant-grid">
+                    {[1, 2].map((people) => <button key={people} type="button" className="choice-chip"
+                      aria-pressed={form.participantCount === people} data-selected={form.participantCount === people}
+                      onClick={() => { setForm((current) => ({ ...current, participantCount: people, participants: people === 1 ? "Индивидуально" : "С партнёром" })); setError(""); }}>
+                      {people === 1 ? "На одного" : "На двоих"}</button>)}
+                  </div>
+                </fieldset> : null}
                 <fieldset className="form-section">
                   <legend>Сколько дней? <Required /></legend>
                   <div className="choice-grid participant-grid">
@@ -705,9 +728,9 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                       aria-pressed={form.sessionDays === days} data-selected={form.sessionDays === days}
                       onClick={() => update("sessionDays", days)}>{days === 1 ? "1 день" : "2 дня"}</button>)}
                   </div>
-                  <p className="upload-hint">Для индивидуального занятия, семьи или команды. {workshopDurationOptions} Количество дней не меняет стоимость.</p>
+                  <p className="upload-hint">{workshopDurationOptions} Количество дней не меняет стоимость.</p>
                 </fieldset>
-                <WorkshopDatePicker value={form.bookingDate} sessionDays={form.sessionDays} onChange={(date) => update("bookingDate", date)} />
+                {isGift ? null : <WorkshopDatePicker value={form.bookingDate} sessionDays={form.sessionDays} onChange={(date) => update("bookingDate", date)} />}
                 <fieldset className="form-section">
                   <legend>Размер картины <Required /></legend>
                   <div className="choice-grid participant-grid">
@@ -730,7 +753,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
               <div className="step-heading">
                 <p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
                 <h3>Осталось познакомиться</h3>
-                <p>Оставьте контакт — мы обсудим идею, материалы и организацию встречи.</p>
+                <p>{isSimple ? "Оставьте контакт — Юлия подтвердит запись и согласует детали встречи." : "Оставьте контакт — мы обсудим идею, материалы и организацию встречи."}</p>
               </div>
               <div className="contact-fields">
                 <label className="field-group">
@@ -891,12 +914,24 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
             {selectedGroup?.image ? <img src={selectedGroup.image} alt={`Пример картины: ${selectedGroup.theme}`} /> : <span>Здесь появится пример картины выбранной группы</span>}
           </div>
           <dl>
-            <div><dt>Формат</dt><dd>{selectedGroup ? `Группа до ${selectedGroup.capacity} человек` : "Небольшая группа"}</dd></div>
+            <div><dt>Формат</dt><dd>{selectedGroup ? groupSizeLabel(selectedGroup.capacity) : "Небольшая группа"}</dd></div>
             <div><dt>Тема</dt><dd>{selectedGroup?.theme ?? "Пока не выбрана"}</dd></div>
             <div><dt>Даты</dt><dd>{selectedGroup ? formatGroupDates(selectedGroup.date, selectedGroup.secondDate) : "Пока не выбраны"}</dd></div>
             <div><dt>Мест в заявке</dt><dd>{form.participantCount}</dd></div>
           </dl>
           <p className="summary-note">Тема, программа и материалы подготовлены заранее для всей группы.</p>
+        </> : isSimple ? <>
+          <dl>
+            <div><dt>Формат</dt><dd>{form.goal}</dd></div>
+            <div><dt>Участники</dt><dd>{form.participantCount === 1 ? "1 человек" : "2 человека"}</dd></div>
+            <div><dt>Длительность</dt><dd>{form.sessionDays ? workshopDurationLabel(form.sessionDays) : "Выберите 1 или 2 дня"}</dd></div>
+            <div><dt>Картина</dt><dd>{paintingSizeLabel(form.paintingSize)}</dd></div>
+            <div><dt>Даты</dt><dd>{isGift ? "Согласует получатель подарка" : form.bookingDate ? formatGroupDates(form.bookingDate) : "Согласуем с Юлией лично"}</dd></div>
+          </dl>
+          <p className="summary-note">Материалы включены в стоимость.</p>
+          <p className="summary-note">{isGift
+            ? "Сюжет и референсы Юлия обсудит с получателем подарка."
+            : "Замысел, референсы и фото интерьера можно будет добавить в личном кабинете после подтверждения записи."}</p>
         </> : <>
         <div className="summary-preview" data-empty={!selectedArtwork}>
           {selectedArtwork ? (

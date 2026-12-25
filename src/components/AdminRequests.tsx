@@ -245,7 +245,10 @@ export function AdminRequests() {
                     {request.painting_size ? <div><dt className="text-muted-foreground">Картина</dt><dd>{paintingSizeLabel(request.painting_size)}</dd></div> : null}
                     <div><dt className="text-muted-foreground">Материалы</dt><dd>{request.materials ?? "—"}</dd></div>
                     {request.artwork_title ? <div><dt className="text-muted-foreground">Картина Юлии</dt><dd>{request.artwork_title}</dd></div> : null}
+                    {request.purpose ? <div><dt className="text-muted-foreground">Для чего картина</dt><dd>{request.purpose}</dd></div> : null}
+                    {request.details_submitted_at ? <div><dt className="text-muted-foreground">Замысел получен</dt><dd>{new Date(request.details_submitted_at).toLocaleString("ru-RU")}</dd></div> : null}
                   </dl>
+                  {request.idea ? <p className="mt-4 text-sm"><span className="text-muted-foreground">Замысел: </span>{request.idea}</p> : null}
                   {request.comment ? <p className="mt-4 text-sm"><span className="text-muted-foreground">Комментарий: </span>{request.comment}</p> : null}
                   <AdminRequestPayments request={request} />
                   {paths.length && !opened ? (

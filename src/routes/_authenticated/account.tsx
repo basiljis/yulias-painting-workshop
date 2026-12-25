@@ -27,6 +27,8 @@ import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 import { workshopDurationLabel } from "@/lib/workshop-duration";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { paintingSizeLabel } from "@/lib/painting-size";
+import { RequestDetailsForm } from "@/components/RequestDetailsForm";
+import { canAddRequestDetails } from "@/lib/request-details";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },
@@ -151,7 +153,7 @@ function MyRequests({ userId }: { userId: string }) {
     queryKey: ["my-requests", userId],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_requests")
-        .select("id, created_at, goal, participant_count, session_days, painting_size, booking_date, status, estimated_price_rub, group_sessions(session_date, second_session_date, theme), workshop_payments(amount_rub, status)")
+        .select("id, created_at, goal, participant_count, session_days, painting_size, booking_date, status, estimated_price_rub, group_session_id, purpose, idea, materials, reference_paths, interior_paths, details_submitted_at, group_sessions(session_date, second_session_date, theme), workshop_payments(amount_rub, status)")
         .eq("user_id", userId).order("created_at", { ascending: false }).order("id").limit(100);
       if (error) throw error;
       return data;
@@ -226,6 +228,8 @@ function MyRequests({ userId }: { userId: string }) {
               <div><dt className="text-muted-foreground">Оплачено</dt><dd data-testid="my-request-paid">{paidLine(request.estimated_price_rub, request.workshop_payments)}</dd></div>
               <div><dt className="text-muted-foreground">Отправлена</dt><dd>{new Date(request.created_at).toLocaleDateString("ru-RU")}</dd></div>
             </dl>
+            {canAddRequestDetails(request) ? <RequestDetailsForm key={request.details_submitted_at ?? "new"} request={request} /> : null}
+            {request.status === "new" && !request.group_session_id ? <p className="mt-4 text-sm text-muted-foreground">После подтверждения записи здесь можно будет рассказать о замысле и загрузить референсы или фото интерьера.</p> : null}
             {request.status !== "cancelled" && request.estimated_price_rub && paidTotal(request.workshop_payments) < request.estimated_price_rub ? (
               <Button asChild size="sm" className="mr-3 mt-5">
                 <Link to="/pay/$requestId" params={{ requestId: request.id }}>Перейти к оплате</Link>

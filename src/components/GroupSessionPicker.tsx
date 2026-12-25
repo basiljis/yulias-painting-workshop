@@ -11,7 +11,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { getGroupSessions, type GroupSession } from "@/lib/workshop-dates.functions";
 import { Calendar } from "@/components/ui/calendar";
 import { groupDateStatus, visibleGroupSessions } from "@/lib/group-calendar";
-import { formatGroupDate, formatGroupDates } from "@/lib/group-dates";
+import { formatGroupDate, formatGroupDates, groupAvailabilityLabel, groupSizeLabel } from "@/lib/group-dates";
 
 export { formatGroupDate } from "@/lib/group-dates";
 
@@ -85,7 +85,7 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSes
               </Collapsible> : null}
               <span className="group-session-seats">{formatWorkshopPrice(session.price)} за участника</span>
               <span className="group-session-seats">
-                {session.seatsLeft === 0 ? "Мест нет" : `Свободно мест: ${session.seatsLeft} из ${session.capacity}`}
+                {groupAvailabilityLabel(session)}
               </span>
             </div>
             <div className="group-card-actions">
@@ -103,11 +103,11 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSes
     </fieldset>
     {selected ? <label className="field-group form-section" data-field="seats">
       <span>Сколько мест вам нужно?</span>
-      <input type="number" min={1} max={selected.seatsLeft} value={seats}
+      <input type="number" min={1} max={selected.capacity} value={seats}
         onChange={(event) => onSeats(Number(event.target.value))} />
-      <small>В этой группе свободно мест: {selected.seatsLeft}.</small>
+      <small>{groupSizeLabel(selected.capacity)}. Если нужного числа мест уже нет, мы сообщим об этом при отправке заявки.</small>
     </label> : null}
-    {selected && Number.isInteger(seats) && seats >= 1 && seats <= 5 ?
+    {selected && Number.isInteger(seats) && seats >= 1 && seats <= selected.capacity ?
       <p className="group-booking-price" role="status">От {formatWorkshopPrice(estimateWorkshopPrice(groupGoal, seats, selected.price))} · {seats} чел.</p> : null}
   </>;
 }

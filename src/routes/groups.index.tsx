@@ -5,7 +5,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { NotFoundPage } from "@/components/NotFoundPage";
 import { getGroupSessions, getWorkshopTypes } from "@/lib/workshop-dates.functions";
-import { formatGroupDates } from "@/lib/group-dates";
+import { formatGroupDates, groupAvailabilityLabel } from "@/lib/group-dates";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { groupGoal } from "@/lib/workshop-schema";
 import { defaultWorkshopImage, pageHead } from "@/lib/seo";
@@ -24,7 +24,7 @@ export const Route = createFileRoute("/groups/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(catalogOptions),
   head: ({ loaderData }) => pageHead({
     title: "Групповые мастер-классы по живописи — темы и даты | Юлия Просецкая",
-    description: "Выберите картину, которую хотите написать с Юлией Просецкой: ближайшие групповые мастер-классы, примеры работ, даты, стоимость и свободные места.",
+    description: "Выберите картину, которую хотите написать с Юлией Просецкой: ближайшие групповые мастер-классы, примеры работ, даты и стоимость.",
     path: "/groups",
     image: { path: loaderData?.sessions.find((session) => session.image) ? `/og/groups/${loaderData.sessions.find((session) => session.image)!.id}` : defaultWorkshopImage, alt: "Групповые мастер-классы Юлии Просецкой" },
   }),
@@ -42,7 +42,7 @@ function GroupCatalog() {
       <header className="group-catalog-heading">
         <p className="section-kicker">Темы и ближайшие даты</p>
         <h1>Картина, которую<br />напишем вместе.</h1>
-        <p>Выберите тему по душе. В каждой карточке — пример будущей картины, даты и свободные места. Подробности и запись — на странице занятия.</p>
+        <p>Выберите тему по душе. В каждой карточке — пример будущей картины, даты и стоимость. Подробности и запись — на странице занятия.</p>
         <span><Paintbrush aria-hidden="true" />Материалы включены в стоимость</span>
       </header>
       <section aria-label="Все групповые занятия" className="group-catalog-grid">
@@ -56,7 +56,7 @@ function GroupCatalog() {
             <h2>{session.theme}</h2>
             {session.description ? <p className="group-session-excerpt">{session.description}</p> : null}
             <div className="group-catalog-price"><strong>{formatWorkshopPrice(session.price)}</strong><span>за участника</span></div>
-            <p className="group-detail-availability">{session.seatsLeft > 0 ? `Свободно мест: ${session.seatsLeft} из ${session.capacity}` : "Все места заняты"}</p>
+            <p className="group-detail-availability">{groupAvailabilityLabel(session)}</p>
           </div>
           <div className="group-card-actions">
             <Link to="/groups/$sessionId" params={{ sessionId: session.id }} className="outline-action" aria-label={`Подробнее: ${session.theme}`}>Подробнее<ArrowUpRight aria-hidden="true" /></Link>
