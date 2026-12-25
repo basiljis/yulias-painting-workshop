@@ -5,6 +5,7 @@ import { ArrowUpRight, Menu, X } from "lucide-react";
 import logo from "@/assets/prosetskaya-logo.png";
 
 const navigation = [
+  { label: "Главная", hash: "top" },
   { label: "О мастер-классе", hash: "workshop-details" },
   { label: "О художнице", hash: "artist" },
   { label: "Вопросы", hash: "questions" },
@@ -107,7 +108,7 @@ export function SiteHeader() {
             </Link>
           ))}
           <Link to="/contacts" onClick={() => setOpen(false)} className={pathname === "/contacts" ? "nav-link-active" : undefined}>
-            <span>04</span>Контакты
+            <span>0{navigation.length + 1}</span>Контакты
           </Link>
           <Link to={account.to} onClick={() => setOpen(false)} className="primary-action header-signin"
             aria-current={accountActive ? "page" : undefined}>
