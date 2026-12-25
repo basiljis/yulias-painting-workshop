@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { getGroupSessions, type GroupSession } from "@/lib/workshop-dates.functions";
 import { formatGroupDates } from "@/lib/group-dates";
 
-export function UpcomingGroupSessions({ slug, initialSessions }: { slug: string; initialSessions: GroupSession[] | null }) {
+export function UpcomingGroupSessions({ initialSessions }: { slug: string; initialSessions: GroupSession[] | null }) {
   const getSessions = useServerFn(getGroupSessions);
   const sessions = useQuery({ queryKey: ["group-sessions"], queryFn: () => getSessions(), staleTime: 0,
     ...(initialSessions ? { initialData: initialSessions } : {}) });
@@ -15,6 +15,6 @@ export function UpcomingGroupSessions({ slug, initialSessions }: { slug: string;
       <span className="upcoming-group-date">{formatGroupDates(session.date, session.secondDate)}</span><strong>{session.theme}</strong>
       <small>{session.seatsLeft ? `Свободно мест: ${session.seatsLeft} из ${session.capacity}` : "Все места заняты"}</small>
     </Link>)}
-    <Link to="/workshops/$slug" params={{ slug }} hash="request" className="secondary-action">Все группы и даты →</Link>
+    <Link to="/groups" className="secondary-action">Все группы и даты →</Link>
   </div>;
 }

@@ -43,7 +43,7 @@ function GroupPage() {
   return <div id="top" className="bg-background text-foreground">
     <SiteHeader />
     <main className="page-shell group-detail-page">
-      <Link to="/workshops/$slug" params={{ slug: workshop.slug }} hash="request" className="secondary-action">← Все групповые занятия</Link>
+      <Link to="/groups" className="secondary-action">← Все групповые занятия</Link>
       <div className="group-detail-layout">
         <figure className="group-detail-artwork">
           {session.image ? <img src={session.image} alt={`Пример картины: ${session.theme}`} width={800} height={900} fetchPriority="high" /> : <div className="group-artwork-empty"><Paintbrush aria-hidden="true" /><span>Тема занятия — {session.theme}</span></div>}
@@ -67,7 +67,7 @@ function GroupPage() {
             {session.seatsLeft > 0 ? <Link to="/workshops/$slug" params={{ slug: workshop.slug }} search={{ group: session.id }} hash="request"
               className="primary-action" data-track="cta_click" data-track-place="group_page" data-track-service={groupGoal}>
               Записаться в эту группу<ArrowUpRight aria-hidden="true" />
-            </Link> : <Link to="/workshops/$slug" params={{ slug: workshop.slug }} hash="request" className="outline-action">Выбрать другое занятие</Link>}
+            </Link> : <Link to="/groups" className="outline-action">Выбрать другое занятие</Link>}
             <small>Статус заявки и оплату можно отслеживать в личном кабинете.</small>
           </div>
         </div>

@@ -39,6 +39,7 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSes
       {sessions.data?.length === 0 ? <p role="status">Новые группы пока не объявлены. Загляните позже или выберите другой сценарий.</p> : null}
       <div className="group-list-toolbar">
         <p>Посмотрите ближайшие занятия и выберите картину, которую хотите написать.</p>
+        <Link to="/groups" className="secondary-action">Все группы с картинами →</Link>
         <button type="button" className="outline-action" aria-expanded={showCalendar}
           onClick={() => { setShowCalendar((current) => !current); setViewDate(""); }}>
           {showCalendar ? "Показать списком" : "Выбрать по календарю"}

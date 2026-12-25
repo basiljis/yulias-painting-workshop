@@ -2544,6 +2544,26 @@
 .group-card-actions > * { flex: 1 1 8rem; justify-content: center; min-height: 2.75rem; text-align: center; }
 .group-card-actions button:disabled { opacity: 0.55; cursor: not-allowed; }
 .group-detail-page { padding-block: 2.5rem 5rem; }
+.group-catalog-page { padding-block: 2.5rem 5rem; }
+.group-catalog-heading { max-width: 46rem; margin-block: 2.5rem; }
+.group-catalog-heading h1 { margin-block: 0.75rem 1.25rem; font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 4.75rem); font-weight: 400; line-height: 1.05; }
+.group-catalog-heading > p:not(.section-kicker) { max-width: 38rem; color: var(--color-muted-foreground); line-height: 1.75; }
+.group-catalog-heading > span { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; color: var(--color-primary); font-size: 0.8rem; }
+.group-catalog-heading svg, .group-catalog-date svg { width: 1.1rem; height: 1.1rem; flex-shrink: 0; }
+.group-catalog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.group-catalog-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-border); background: var(--color-card); }
+.group-catalog-artwork { display: block; aspect-ratio: 4 / 3; padding: 1rem; background: var(--color-secondary); }
+.group-catalog-artwork img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.group-catalog-artwork .group-artwork-empty { min-height: 0; height: 100%; }
+.group-catalog-body { display: grid; gap: 0.75rem; padding: 1.25rem; }
+.group-catalog-date { display: flex; align-items: start; gap: 0.5rem; color: var(--color-primary); font-size: 0.8rem; line-height: 1.6; }
+.group-catalog-date svg { margin-top: 0.2rem; }
+.group-catalog-body h2 { font-family: var(--font-display); font-size: clamp(1.65rem, 2.5vw, 2.2rem); font-weight: 400; line-height: 1.15; overflow-wrap: break-word; }
+.group-catalog-body > .group-session-excerpt { color: var(--color-muted-foreground); font-size: 0.85rem; line-height: 1.65; }
+.group-catalog-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem; }
+.group-catalog-price strong { font-family: var(--font-display); font-size: 1.8rem; font-weight: 500; }
+.group-catalog-price span { color: var(--color-muted-foreground); font-size: 0.75rem; }
+@media (max-width: 650px) { .group-catalog-grid { grid-template-columns: minmax(0, 1fr); } }
 .group-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; gap: clamp(1.5rem, 4vw, 4rem); margin-top: 2rem; }
 .group-detail-artwork { position: sticky; top: calc(var(--site-header-height) + 1rem); margin: 0; min-width: 0; }
 .group-detail-artwork img { display: block; width: 100%; height: min(65dvh, 38rem); object-fit: contain; background: var(--color-secondary); }
