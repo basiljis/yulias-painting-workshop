@@ -2,7 +2,8 @@ import { createServerFn } from "@tanstack/react-start";
 import { workshopDateProblem, workshopDurationLabel } from "@/lib/workshop-duration";
 
 import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
-import { defaultPricePerPerson, estimateWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
+import { defaultPricePerPerson, estimateWorkshopPrice } from "@/lib/workshop-pricing";
+import { paintingSizeLabel } from "@/lib/painting-size";
 import { typePrice, participantLimitProblem } from "@/lib/workshop-types";
 import { getCallerId } from "@/lib/workshop-caller.server";
 import { bookingAccountSchema, findRepeatBooking, identityRequiredMessage, repeatBookingMessage } from "@/lib/booking-account";

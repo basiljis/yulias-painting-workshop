@@ -25,7 +25,8 @@ import { canCancelRequest, requestStatusLabel, requestStatuses } from "@/lib/req
 import { visibleEmail } from "@/lib/telegram-auth";
 import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 import { workshopDurationLabel } from "@/lib/workshop-duration";
-import { formatWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
+import { formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { paintingSizeLabel } from "@/lib/painting-size";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },

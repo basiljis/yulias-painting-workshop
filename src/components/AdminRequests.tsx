@@ -22,7 +22,8 @@ import { paymentStateLabel, type PaymentPlan } from "@/lib/payment-plan";
 import { notifyRequestStatus } from "@/lib/request-emails.functions";
 import { requestStatusLabel, requestStatuses } from "@/lib/request-status";
 import { workshopDurationLabel } from "@/lib/workshop-duration";
-import { formatWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
+import { formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { paintingSizeLabel } from "@/lib/painting-size";
 
 const route = getRouteApi("/_authenticated/admin");
 const ALL = "all";

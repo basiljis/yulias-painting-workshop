@@ -1,5 +1,5 @@
 import { formatEmailDate, formatRub, renderEmail } from "@/lib/email-templates";
-import { paintingSizeLabel } from "@/lib/workshop-pricing";
+import { paintingSizeLabel } from "@/lib/painting-size";
 import { workshopDurationLabel } from "@/lib/workshop-duration";
 import { siteOrigin } from "@/lib/site-url";
 import type { PaymentPlan } from "@/lib/payment-plan";

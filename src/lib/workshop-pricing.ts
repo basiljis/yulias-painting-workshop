@@ -29,6 +29,3 @@ export function workshopCardCapacity(goal: string) {
   return goal === groupGoal ? "Группа из 5 человек" : "Рассчитано на 1–5 человек";
 }
 
-export function paintingSizeLabel(size: string) {
-  return size === "small" ? "Меньшая картина · половина стоимости" : "Стандартная картина";
-}

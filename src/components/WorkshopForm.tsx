@@ -43,7 +43,8 @@ import {
 } from "@/lib/workshop-schema";
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
 import { defaultMaxParticipants, participantLimitProblem, type WorkshopType } from "@/lib/workshop-types";
-import { estimateWorkshopPrice, formatWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
+import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { paintingSizeLabel } from "@/lib/painting-size";
 import { trackEvent } from "@/lib/analytics";
 import { showGroupFields, workshopInitialStep, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
 
