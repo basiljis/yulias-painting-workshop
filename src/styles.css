@@ -2533,6 +2533,43 @@
 .admin-group-preview { max-width: 34rem; margin-inline: auto; }
 .group-session-select { margin: 0 1rem 1rem; }
 .group-session-select:disabled { opacity: 0.55; cursor: not-allowed; }
+.group-list-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; margin-block: 1rem; }
+.group-list-toolbar p { flex: 1 1 18rem; color: var(--color-muted-foreground); font-size: 0.85rem; line-height: 1.65; }
+.group-list-toolbar .outline-action { min-height: 2.75rem; }
+.group-calendar-layout.group-list-layout { grid-template-columns: minmax(0, 1fr); }
+.group-list-layout .group-session-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.group-list-layout .group-session-image { aspect-ratio: 1.5; max-height: 15rem; }
+.group-session-card { display: flex; flex-direction: column; }
+.group-card-actions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 0.5rem; margin: auto 1rem 1rem; padding-top: 0.75rem; }
+.group-card-actions > * { flex: 1 1 8rem; justify-content: center; min-height: 2.75rem; text-align: center; }
+.group-card-actions button:disabled { opacity: 0.55; cursor: not-allowed; }
+.group-detail-page { padding-block: 2.5rem 5rem; }
+.group-detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; gap: clamp(1.5rem, 4vw, 4rem); margin-top: 2rem; }
+.group-detail-artwork { position: sticky; top: calc(var(--site-header-height) + 1rem); margin: 0; min-width: 0; }
+.group-detail-artwork img { display: block; width: 100%; height: min(65dvh, 38rem); object-fit: contain; background: var(--color-secondary); }
+.group-detail-artwork figcaption { padding-block: 0.8rem; color: var(--color-muted-foreground); font-size: 0.75rem; line-height: 1.5; }
+.group-artwork-empty { display: grid; place-content: center; gap: 1rem; min-height: 18rem; padding: 2rem; background: var(--color-secondary); color: var(--color-muted-foreground); text-align: center; }
+.group-artwork-empty svg { margin-inline: auto; }
+.group-detail-copy { min-width: 0; }
+.group-detail-copy h1 { font-family: var(--font-display); font-size: clamp(2.3rem, 4vw, 4.25rem); font-weight: 400; line-height: 1.08; overflow-wrap: anywhere; margin-block: 0.75rem 1.5rem; }
+.group-detail-date { display: flex; align-items: start; gap: 0.7rem; padding: 1rem; background: var(--color-primary); color: var(--color-primary-foreground); line-height: 1.6; font-size: 0.95rem; }
+.group-detail-date svg, .group-detail-facts svg { flex-shrink: 0; width: 1.15rem; height: 1.15rem; margin-top: 0.2rem; }
+.group-detail-facts { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; padding-block: 1.25rem; border-bottom: 1px solid var(--color-border); color: var(--color-muted-foreground); font-size: 0.8rem; }
+.group-detail-facts span { display: flex; align-items: start; gap: 0.5rem; }
+.group-detail-copy h2 { font-family: var(--font-display); font-size: 2rem; font-weight: 400; margin-block: 1.5rem 0.75rem; }
+.group-detail-copy section p { color: var(--color-muted-foreground); line-height: 1.8; white-space: pre-line; }
+.group-detail-booking { display: grid; gap: 0.75rem; margin-top: 1.75rem; padding: clamp(1rem, 2vw, 1.75rem); background: var(--color-secondary); }
+.group-detail-price { font-family: var(--font-display); font-size: 2.5rem; line-height: 1.2; }
+.group-detail-price span { display: block; margin-top: 0.3rem; font-family: var(--font-sans); color: var(--color-muted-foreground); font-size: 0.8rem; }
+.group-detail-availability { color: var(--color-primary); font-size: 0.85rem; }
+.group-detail-booking > a { justify-content: center; text-align: center; }
+.group-detail-booking small { color: var(--color-muted-foreground); font-size: 0.75rem; line-height: 1.5; }
+@container booking-form (max-width: 36rem) { .group-list-layout .group-session-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 800px) {
+ .group-detail-layout { grid-template-columns: minmax(0, 1fr); }
+ .group-detail-artwork { position: static; }
+ .group-detail-artwork img { height: min(55dvh, 30rem); }
+}
 @container booking-form (max-width: 42rem) {
  .group-calendar-layout { grid-template-columns: minmax(0, 1fr); }
  .group-calendar-panel { width: 100%; max-width: none; }

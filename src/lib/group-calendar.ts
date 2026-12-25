@@ -4,6 +4,11 @@ export function sessionsOnDate<T extends ScheduledGroup>(sessions: T[], date: st
   return sessions.filter((session) => session.date === date || session.secondDate === date);
 }
 
+/** Before choosing a date, every upcoming group is available to inspect. */
+export function visibleGroupSessions<T extends ScheduledGroup>(sessions: T[], date: string): T[] {
+  return date ? sessionsOnDate(sessions, date) : sessions;
+}
+
 /** A full day stays inspectable; a mixed day is available if any session has seats. */
 export function groupDateStatus(sessions: ScheduledGroup[], date: string) {
   const groups = sessionsOnDate(sessions, date);

@@ -21,7 +21,8 @@ export const Route = createFileRoute("/sitemap.xml")({
         const router = await getRouterInstance();
         const entries: SitemapEntry[] = sitemapStaticPaths(router).map((path) => ({ path }));
 
-        if (isSitemapRouteIncluded(router.routesById[workshopRouteId])) {
+        const groupRouteId = "/groups/$sessionId";
+        if (isSitemapRouteIncluded(router.routesById[workshopRouteId]) || isSitemapRouteIncluded(router.routesById[groupRouteId])) {
           const { createClient } = await import("@supabase/supabase-js");
           const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
           const supabase = createClient<Database>(process.env["SUPABASE_URL"]!, key, {
@@ -36,7 +37,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           });
 
           const pageSize = 1000;
-          for (let offset = 0; ; ) {
+          for (let offset = 0; isSitemapRouteIncluded(router.routesById[workshopRouteId]); ) {
             const { data, error } = await supabase.from("workshop_types").select("slug")
               .eq("is_published", true).order("slug")
               .range(offset, offset + pageSize - 1);
@@ -47,6 +48,19 @@ export const Route = createFileRoute("/sitemap.xml")({
                 to: "/workshops/$slug", params: { slug: row.slug }, search: () => ({}), hash: "",
               });
               const path = sitemapPathForLocation(router, location, workshopRouteId);
+              if (path) entries.push({ path });
+            }
+            offset += data.length;
+          }
+          const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
+          for (let offset = 0; isSitemapRouteIncluded(router.routesById[groupRouteId]); ) {
+            const { data, error } = await supabase.from("group_sessions").select("id")
+              .eq("is_published", true).gte("session_date", today).order("id").range(offset, offset + pageSize - 1);
+            if (error) throw error;
+            if (data.length === 0) break;
+            for (const row of data) {
+              const location = router.buildLocation({ to: "/groups/$sessionId", params: { sessionId: row.id }, search: () => ({}), hash: "" });
+              const path = sitemapPathForLocation(router, location, groupRouteId);
               if (path) entries.push({ path });
             }
             offset += data.length;

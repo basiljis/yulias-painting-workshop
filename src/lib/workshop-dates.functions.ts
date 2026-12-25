@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
+import { z } from "zod";
 import { defaultPricePerPerson } from "@/lib/workshop-pricing";
 import { buildWorkshopTypes } from "@/lib/workshop-types";
 import type { Database } from "@/integrations/supabase/types";
@@ -29,11 +30,13 @@ export const getWorkshopDates = createServerFn({ method: "GET" }).handler(async 
   return (data ?? []).map((row) => row.date);
 });
 
-export const getGroupSessions = createServerFn({ method: "GET" }).handler(async () => {
+async function publishedGroupSessions(id?: string) {
   const client = publicClient();
-  const { data, error } = await client.from("group_sessions")
+  let query = client.from("group_sessions")
     .select("id, session_date, second_session_date, theme, description, image_url, image_path, capacity, seats_taken, price_rub")
     .eq("is_published", true).gte("session_date", moscowToday()).order("session_date").order("id").limit(100);
+  if (id) query = query.eq("id", id);
+  const { data, error } = await query;
   if (error) throw new Error("Не удалось получить даты групп");
   const rows = data ?? [];
   const paths = rows.flatMap((row) => (row.image_path ? [row.image_path] : []));
@@ -55,7 +58,13 @@ export const getGroupSessions = createServerFn({ method: "GET" }).handler(async 
     price: row.price_rub,
     seatsLeft: Math.max(0, row.capacity - row.seats_taken),
   }));
-});
+}
+
+export const getGroupSessions = createServerFn({ method: "GET" }).handler(() => publishedGroupSessions());
+
+export const getGroupSession = createServerFn({ method: "GET" })
+  .inputValidator(z.object({ id: z.uuid() }))
+  .handler(async ({ data }) => (await publishedGroupSessions(data.id))[0] ?? null);
 
 const defaultSocialLinks = {
   telegram: "https://t.me/Pro_yuliaaa",

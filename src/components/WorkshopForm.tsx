@@ -119,7 +119,8 @@ const initialState: WorkshopFormState = {
   trap: "",
 };
 
-export function WorkshopForm({ selection, basePrice: generalPrice, types, initialGoal, groupSessions }: {
+export function WorkshopForm({ selection, basePrice: generalPrice, types, initialGoal, groupSessions, initialGroupSession }: {
+  initialGroupSession?: GroupSession | null;
   groupSessions?: GroupSession[] | null;
   selection: { goal: string; version: number } | undefined;
   initialGoal?: string;
@@ -128,14 +129,14 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 }) {
   const [form, setForm] = useState<WorkshopFormState>(() => initialGoal === groupGoal
     ? { ...initialState, goal: initialGoal, participants: groupParticipants, direction: groupThemeValue,
-      genre: groupThemeValue, materials: groupThemeValue, referenceType: "custom" }
+      genre: groupThemeValue, materials: groupThemeValue, referenceType: "custom", groupSessionId: initialGroupSession?.id ?? "" }
     : { ...initialState, goal: initialGoal ?? "" });
   const selectedType = types.find((type) => type.goal === form.goal);
   const basePrice = selectedType?.price ?? generalPrice;
   const maxCount = selectedType?.maxParticipants ?? defaultMaxParticipants;
   const [step, setStep] = useState(() => workshopInitialStep(initialGoal));
   const [completed, setCompleted] = useState<number[]>(initialGoal ? [1] : []);
-  const [selectedGroup, setSelectedGroup] = useState<GroupSession | null>(null);
+  const [selectedGroup, setSelectedGroup] = useState<GroupSession | null>(initialGroupSession ?? null);
   const isGroup = form.goal === groupGoal;
   const isGift = form.goal === "Мастер-класс в подарок";
   const commentLabel = isGift ? "Пожелания к сертификату" : isGroup ? "Пожелания к участию" : "Пожелания к мастер-классу";

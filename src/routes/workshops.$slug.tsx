@@ -13,10 +13,13 @@ import { resolveWorkshopAddress } from "@/lib/workshop-slug";
 import { workshopCardPrice } from "@/lib/workshop-pricing";
 import { formatArtworkCaption, type ArtworkCaption } from "@/lib/workshop-types";
 import fallbackImage from "@/assets/anniversary-bouquet.webp";
+import { z } from "zod";
 
 export const Route = createFileRoute("/workshops/$slug")({
   staticData: { sitemap: true },
-  loader: async ({ params }) => {
+  validateSearch: z.object({ group: z.uuid().optional().catch(undefined) }),
+  loaderDeps: ({ search }) => ({ group: search.group }),
+  loader: async ({ params, deps }) => {
     const types = await getWorkshopTypes();
     const address = resolveWorkshopAddress(types, params.slug);
     // Прежние кириллические адреса переадресуются сервером навсегда, без JavaScript.
@@ -25,7 +28,7 @@ export const Route = createFileRoute("/workshops/$slug")({
     if (!workshop) throw notFound();
     // Расписание группы приходит вместе со страницей, чтобы даты были в исходном HTML.
     const sessions = workshop.goal === groupGoal ? await getGroupSessions().catch(() => null) : null;
-    return { workshop, types, sessions };
+    return { workshop, types, sessions, selectedSession: sessions?.find((session) => session.id === deps.group && session.seatsLeft > 0) ?? null };
   },
   head: ({ loaderData }) => loaderData
     ? pageHead({
@@ -42,7 +45,7 @@ export const Route = createFileRoute("/workshops/$slug")({
 });
 
 function WorkshopPage() {
-  const { workshop, types, sessions } = Route.useLoaderData();
+  const { workshop, types, sessions, selectedSession } = Route.useLoaderData();
   const { pricePerPerson } = useLoaderData({ from: "__root__" });
   const [selection, setSelection] = useState<{ goal: string; version: number }>();
   return <div id="top" className="bg-background text-foreground">
@@ -73,7 +76,7 @@ function WorkshopPage() {
       </div>
       <section id="request" aria-label="Запись на мастер-класс">
         <h2>Записаться на мастер-класс</h2>
-        <WorkshopForm key={workshop.goal} initialGoal={workshop.goal} groupSessions={sessions} selection={selection} basePrice={pricePerPerson} types={types} />
+        <WorkshopForm key={`${workshop.goal}:${selectedSession?.id ?? ""}`} initialGoal={workshop.goal} initialGroupSession={selectedSession} groupSessions={sessions} selection={selection} basePrice={pricePerPerson} types={types} />
       </section>
     </main>
     <SiteFooter />

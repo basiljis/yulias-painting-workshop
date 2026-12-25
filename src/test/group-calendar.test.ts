@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupDateStatus, groupLast, sessionsOnDate } from "@/lib/group-calendar";
+import { groupDateStatus, groupLast, sessionsOnDate, visibleGroupSessions } from "@/lib/group-calendar";
 
 describe("Групповое расписание", () => {
   const sessions = [
@@ -29,5 +29,11 @@ describe("Групповое расписание", () => {
   it("не отмечает дату без занятий", () => {
     expect(groupDateStatus(sessions, "2026-12-24")).toBe("empty");
     expect(sessionsOnDate(sessions, "2026-12-24")).toEqual([]);
+  });
+  it("до выбора даты показывает список всех групп, включая занятые для просмотра подробностей", () => {
+    expect(visibleGroupSessions(sessions, "").map((session) => session.id)).toEqual(["full", "available", "second"]);
+  });
+  it("при выборе даты оставляет только занятия этого дня, включая второй день", () => {
+    expect(visibleGroupSessions(sessions, "2026-12-28").map((session) => session.id)).toEqual(["second"]);
   });
 });

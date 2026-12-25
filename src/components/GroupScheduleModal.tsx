@@ -27,6 +27,8 @@ export function GroupScheduleModal({ enabled, sessions, slug }: { enabled: boole
               <p className="mt-1 text-sm text-muted-foreground">
                 {formatWorkshopPrice(session.price)} за участника · {session.seatsLeft ? `свободно ${session.seatsLeft} из ${session.capacity} мест` : "все места заняты"}
               </p>
+              <Link to="/groups/$sessionId" params={{ sessionId: session.id }} className="secondary-action"
+                aria-label={`Подробнее: ${session.theme}`} onClick={() => setOpen(false)}>Подробнее →</Link>
             </li>
           ))}
         </ul>
