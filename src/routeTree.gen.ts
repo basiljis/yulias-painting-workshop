@@ -25,6 +25,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as AuthenticatedAccountRouteImport } from './routes/_authenticated/account'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as GroupsIndexRouteImport } from './routes/groups.index'
 import { Route as GroupsSessionIdRouteImport } from './routes/groups.$sessionId'
 import { Route as PayRequestIdRouteImport } from './routes/pay.$requestId'
 import { Route as WorkshopsSlugRouteImport } from './routes/workshops.$slug'
@@ -112,6 +113,11 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const GroupsIndexRoute = GroupsIndexRouteImport.update({
+  id: '/groups/',
+  path: '/groups/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GroupsSessionIdRoute = GroupsSessionIdRouteImport.update({
   id: '/groups/$sessionId',
   path: '/groups/$sessionId',
@@ -169,6 +175,7 @@ export interface FileRoutesByFullPath {
   '/groups/$sessionId': typeof GroupsSessionIdRoute
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
+  '/groups/': typeof GroupsIndexRoute
   '/api/public/telegram-webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
   '/og/groups/$sessionId': typeof OgGroupsSessionIdRoute
@@ -193,6 +200,7 @@ export interface FileRoutesByTo {
   '/groups/$sessionId': typeof GroupsSessionIdRoute
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
+  '/groups': typeof GroupsIndexRoute
   '/api/public/telegram-webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
   '/og/groups/$sessionId': typeof OgGroupsSessionIdRoute
@@ -219,6 +227,7 @@ export interface FileRoutesById {
   '/groups/$sessionId': typeof GroupsSessionIdRoute
   '/pay/$requestId': typeof PayRequestIdRoute
   '/workshops/$slug': typeof WorkshopsSlugRoute
+  '/groups/': typeof GroupsIndexRoute
   '/api/public/telegram-webhook': typeof ApiPublicTelegramWebhookRoute
   '/api/public/yookassa-webhook': typeof ApiPublicYookassaWebhookRoute
   '/og/groups/$sessionId': typeof OgGroupsSessionIdRoute
@@ -245,6 +254,7 @@ export interface FileRouteTypes {
     | '/groups/$sessionId'
     | '/pay/$requestId'
     | '/workshops/$slug'
+    | '/groups/'
     | '/api/public/telegram-webhook'
     | '/api/public/yookassa-webhook'
     | '/og/groups/$sessionId'
@@ -269,6 +279,7 @@ export interface FileRouteTypes {
     | '/groups/$sessionId'
     | '/pay/$requestId'
     | '/workshops/$slug'
+    | '/groups'
     | '/api/public/telegram-webhook'
     | '/api/public/yookassa-webhook'
     | '/og/groups/$sessionId'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/groups/$sessionId'
     | '/pay/$requestId'
     | '/workshops/$slug'
+    | '/groups/'
     | '/api/public/telegram-webhook'
     | '/api/public/yookassa-webhook'
     | '/og/groups/$sessionId'
@@ -318,6 +330,7 @@ export interface RootRouteChildren {
   GroupsSessionIdRoute: typeof GroupsSessionIdRoute
   PayRequestIdRoute: typeof PayRequestIdRoute
   WorkshopsSlugRoute: typeof WorkshopsSlugRoute
+  GroupsIndexRoute: typeof GroupsIndexRoute
   ApiPublicTelegramWebhookRoute: typeof ApiPublicTelegramWebhookRoute
   ApiPublicYookassaWebhookRoute: typeof ApiPublicYookassaWebhookRoute
   OgGroupsSessionIdRoute: typeof OgGroupsSessionIdRoute
@@ -438,6 +451,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/groups/': {
+      id: '/groups/'
+      path: '/groups'
+      fullPath: '/groups/'
+      preLoaderRoute: typeof GroupsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/groups/$sessionId': {
       id: '/groups/$sessionId'
       path: '/groups/$sessionId'
@@ -521,6 +541,7 @@ const rootRouteChildren: RootRouteChildren = {
   GroupsSessionIdRoute: GroupsSessionIdRoute,
   PayRequestIdRoute: PayRequestIdRoute,
   WorkshopsSlugRoute: WorkshopsSlugRoute,
+  GroupsIndexRoute: GroupsIndexRoute,
   ApiPublicTelegramWebhookRoute: ApiPublicTelegramWebhookRoute,
   ApiPublicYookassaWebhookRoute: ApiPublicYookassaWebhookRoute,
   OgGroupsSessionIdRoute: OgGroupsSessionIdRoute,
