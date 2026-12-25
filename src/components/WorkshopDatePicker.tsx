@@ -7,7 +7,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { getWorkshopDates } from "@/lib/workshop-dates.functions";
 
-export function WorkshopDatePicker({ value, onChange }: { value: string; onChange: (value: string) => void }) {
+export function WorkshopDatePicker({ value, sessionDays, onChange }: { value: string; sessionDays: number; onChange: (value: string) => void }) {
   const [open, setOpen] = useState(false);
   const getDates = useServerFn(getWorkshopDates);
   const dates = useQuery({ queryKey: ["workshop-dates"], queryFn: () => getDates(), staleTime: 0 });
@@ -15,9 +15,9 @@ export function WorkshopDatePicker({ value, onChange }: { value: string; onChang
   const first = dates.data?.[0];
   const initialMonth = selected ?? (first ? new Date(`${first}T12:00:00`) : undefined);
   return <fieldset className="form-section">
-    <legend>Дата первого сеанса</legend>
-    <p className="upload-hint">Вторую встречу согласуем с Юлией. Доступны только даты, открытые мастерской; занятые дни выбрать нельзя.</p>
-    <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next) void dates.refetch(); }}>
+    <legend>{sessionDays === 1 ? "Дата занятия" : "Дата первой встречи"}</legend>
+    <p className="upload-hint">{dates.data?.length ? "Юлия открыла свободные даты: выберите подходящую или согласуйте время лично." : "Даты согласуем с Юлией лично — календарь не нужен."} {sessionDays === 2 ? "Вторую встречу согласуем отдельно." : ""}</p>
+    {dates.data?.length ? <Popover open={open} onOpenChange={(next) => { setOpen(next); if (next) void dates.refetch(); }}>
       <PopoverTrigger asChild><button type="button" className="outline-action" disabled={dates.isPending || dates.isError || !dates.data?.length}>
         {selected ? format(selected, "d MMMM yyyy", { locale: ru }) : "Выбрать свободную дату"}
       </button></PopoverTrigger>
@@ -27,9 +27,9 @@ export function WorkshopDatePicker({ value, onChange }: { value: string; onChang
           onSelect={(date) => { if (date) { onChange(format(date, "yyyy-MM-dd")); setOpen(false); } }}
           className="pointer-events-auto" />
       </PopoverContent>
-    </Popover>
+    </Popover> : null}
+    {value ? <button type="button" className="secondary-action" onClick={() => onChange("")}>Согласовать даты с Юлией</button> : null}
     {dates.isPending ? <p role="status">Проверяем свободные даты…</p> : null}
     {dates.isError ? <p role="alert">Не удалось загрузить даты. <button type="button" onClick={() => void dates.refetch()}>Повторить</button></p> : null}
-    {dates.data?.length === 0 ? <p role="status">Свободных дат пока нет. Можно отправить пожелания и согласовать дату с Юлией.</p> : null}
   </fieldset>;
 }

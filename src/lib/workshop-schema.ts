@@ -100,9 +100,6 @@ export const workshopSubmissionSchema = z
       context.addIssue({ code: "custom", path: ["goal"], message: "Проверьте поля заявки" });
       return;
     }
-    if (value.bookingDate) {
-      context.addIssue({ code: "custom", path: ["bookingDate"], message: "Даты этого мастер-класса согласуем с Юлией лично" });
-    }
     if (value.goal === "Для интерьера" && value.interiorPhotoCount === 0) {
       context.addIssue({ code: "custom", path: ["interiorPhotoCount"], message: "Приложите фото интерьера для подбора цвета" });
     }

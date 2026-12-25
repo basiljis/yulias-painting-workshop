@@ -113,8 +113,8 @@ describe("Письма мастерской", () => {
 it("сохраняет дни, меньшую картину и её стоимость в уведомлении участнику", () => {
   const message = requestReceivedEmail({ ...request, date: null, sessionDays: 1, paintingSize: "small", priceRub: 17500 }, null, site);
   expect(message.text).toContain("1 день");
-  expect(message.text).toContain("3,5 часа");
-  expect(message.text).toContain("кофе и перекусом");
+  expect(message.text).toContain("около 6 часов");
+  expect(message.text).toContain("кофе и еду");
   expect(message.text).toContain("Меньшая картина");
   expect(message.text).toContain("17 500");
 });

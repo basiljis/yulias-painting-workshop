@@ -67,7 +67,7 @@ function WorkshopPage() {
           <p>{workshop.description}</p>
           <div className="card-pricing"><p>{workshopCardPrice(workshop.price)}</p><span>{workshop.capacityText}</span></div>
           {workshop.goal !== groupGoal ? <div className="workshop-variant-note">
-            <p><strong>1 или 2 дня на выбор</strong> · примерно по 3,5 часа в день, с кофе и перекусом. Даты согласуем лично: индивидуально, с семьёй или командой.</p>
+            <p><strong>1 или 2 дня на выбор</strong> · один день около 6 часов, два дня примерно по 3,5 часа, с перерывами на кофе и еду. Индивидуально, с семьёй или командой: выбирайте свободные даты, если Юлия открыла их в панели; иначе согласуем лично.</p>
             <p><strong>Меньшая картина — от {formatWorkshopPrice(workshop.price / 2)} за участника.</strong> Каждая сторона вдвое меньше, например 100 × 100 см → 50 × 50 см. Те же сюжеты и материалы, половина стоимости.</p>
           </div> : null}
           <h2>О мастер-классе</h2>

@@ -12,6 +12,8 @@ import { bookingAccountSchema } from "@/lib/booking-account";
 import { isTelegramEmail } from "@/lib/telegram-auth";
 import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 import { GroupSessionPicker } from "@/components/GroupSessionPicker";
+import { WorkshopDatePicker } from "@/components/WorkshopDatePicker";
+import { workshopDurationLabel, workshopDurationOptions } from "@/lib/workshop-duration";
 import { formatGroupDates } from "@/lib/group-dates";
 import type { GroupSession } from "@/lib/workshop-dates.functions";
 import { useServerFn } from "@tanstack/react-start";
@@ -702,8 +704,9 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                       aria-pressed={form.sessionDays === days} data-selected={form.sessionDays === days}
                       onClick={() => update("sessionDays", days)}>{days === 1 ? "1 день" : "2 дня"}</button>)}
                   </div>
-                  <p className="upload-hint">Для индивидуального занятия, семьи или команды. Удобные даты согласуем с Юлией лично — выбирать из расписания не нужно. Количество дней не меняет стоимость.</p>
+                  <p className="upload-hint">Для индивидуального занятия, семьи или команды. {workshopDurationOptions} Количество дней не меняет стоимость.</p>
                 </fieldset>
+                <WorkshopDatePicker value={form.bookingDate} sessionDays={form.sessionDays} onChange={(date) => update("bookingDate", date)} />
                 <fieldset className="form-section">
                   <legend>Размер картины <Required /></legend>
                   <div className="choice-grid participant-grid">
@@ -716,7 +719,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                   </div>
                   <p className="upload-hint">Те же сюжеты и техники. Каждая сторона вдвое меньше: например, 100 × 100 см → 50 × 50 см. Стоимость — половина цены стандартной картины.</p>
                 </fieldset>
-                <p className="summary-note">Каждый день — примерно 3,5 часа, включая перерыв на кофе и перекус. Все материалы включены.</p>
+                <p className="summary-note">{form.sessionDays ? `${workshopDurationLabel(form.sessionDays)}.` : workshopDurationOptions} Все материалы включены.</p>
               </>}
             </>
           ) : null}
@@ -931,12 +934,12 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
         </dl>
         <dl>
           <div><dt>Материалы</dt><dd>{form.materials || "Пока не выбраны"}</dd></div>
-          <div><dt>Длительность</dt><dd>{form.sessionDays ? `${form.sessionDays} ${form.sessionDays === 1 ? "день" : "дня"}` : "Выберите 1 или 2 дня"}</dd></div>
+          <div><dt>Длительность</dt><dd>{form.sessionDays ? workshopDurationLabel(form.sessionDays) : "Выберите 1 или 2 дня"}</dd></div>
           <div><dt>Картина</dt><dd>{paintingSizeLabel(form.paintingSize)}</dd></div>
-          <div><dt>Даты</dt><dd>Согласуем с Юлией лично</dd></div>
+          <div><dt>Даты</dt><dd>{form.bookingDate ? formatGroupDates(form.bookingDate) : "Согласуем с Юлией лично"}</dd></div>
           {form.goal === "Для интерьера" ? <div><dt>Интерьер</dt><dd>{interiorFiles.length ? `Фото: ${interiorFiles.length}` : "Нужно приложить фото"}</dd></div> : null}
         </dl>
-        <p className="summary-note">1 или 2 дня на выбор, примерно по 3,5 часа с перерывом на кофе и перекус. Материалы включены. Размер холста согласуем до встречи.</p>
+        <p className="summary-note">Материалы включены. Размер холста согласуем до встречи. Если Юлия открыла свободные даты, можно выбрать первую встречу; иначе согласуем даты лично.</p>
         <p className="summary-note">
           Это не шаблонное занятие: программа строится вокруг вашего замысла и опыта.
         </p>

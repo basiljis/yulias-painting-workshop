@@ -126,8 +126,8 @@ describe("Дни и размер занятий без группового ра
   it.each([0, 3, 1.5])("отклоняет %i дней", (sessionDays) => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, sessionDays }).success).toBe(false);
   });
-  it("не принимает заранее выбранную дату для занятия с личным согласованием", () => {
-    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, sessionDays: 1, bookingDate: "2027-01-20" }).success).toBe(false);
+  it("принимает выбранную дату (её доступность проверяет сервер)", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, sessionDays: 1, bookingDate: "2027-01-20" }).success).toBe(true);
   });
   it("не разрешает уменьшать картину в группе по расписанию", () => {
     expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, paintingSize: "small" }).success).toBe(false);

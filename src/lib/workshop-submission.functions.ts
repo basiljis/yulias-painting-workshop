@@ -1,4 +1,5 @@
 import { createServerFn } from "@tanstack/react-start";
+import { workshopDateProblem, workshopDurationLabel } from "@/lib/workshop-duration";
 
 import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
 import { defaultPricePerPerson, estimateWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
@@ -67,6 +68,14 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     const id = crypto.randomUUID();
     let userId = await getCallerId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    if (!isGroup && submission.bookingDate) {
+      const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
+      const { data: date, error: dateError } = await supabaseAdmin.from("workshop_dates")
+        .select("date").eq("date", submission.bookingDate).eq("is_available", true).gte("date", today).maybeSingle();
+      if (dateError) return { ok: false as const, kind: "booking" as const, message: "Не удалось проверить дату. Попробуйте ещё раз." };
+      const problem = workshopDateProblem(submission.bookingDate, date ? [date.date] : []);
+      if (problem) return { ok: false as const, kind: "booking" as const, message: problem };
+    }
     let pricePerPerson = defaultPricePerPerson;
     if (isGroup) {
       const { data: session } = await supabaseAdmin.from("group_sessions")
@@ -206,7 +215,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
         ["Формат", submission.participants],
         ["Участников", String(submission.participantCount)],
         ["Материалы", submission.materials],
-        ["Длительность", `${submission.sessionDays} ${submission.sessionDays === 1 ? "день" : "дня"}, примерно по 3,5 часа с кофе и перекусом`],
+        ["Длительность", workshopDurationLabel(submission.sessionDays)],
         ["Картина", paintingSizeLabel(submission.paintingSize)],
         ["Первый сеанс", submission.bookingDate ? formatEmailDate(submission.bookingDate) : "Согласовать с Юлией"],
         ["Стоимость", formatRub(estimatedPrice)],
