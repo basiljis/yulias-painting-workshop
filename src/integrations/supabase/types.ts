@@ -433,18 +433,21 @@ export type Database = {
           consent: boolean
           contact: string
           created_at: string
+          details_submitted_at: string | null
           direction: string
           estimated_price_rub: number | null
           genre: string
           goal: string
           group_session_id: string | null
           id: string
+          idea: string | null
           interior_paths: string[]
           materials: string | null
           name: string
           painting_size: string | null
           participant_count: number | null
           participants: string
+          purpose: string | null
           reference_paths: string[]
           reference_type: string
           rules_accepted_at: string | null
@@ -460,18 +463,21 @@ export type Database = {
           consent?: boolean
           contact: string
           created_at?: string
+          details_submitted_at?: string | null
           direction: string
           estimated_price_rub?: number | null
           genre: string
           goal: string
           group_session_id?: string | null
           id?: string
+          idea?: string | null
           interior_paths?: string[]
           materials?: string | null
           name: string
           painting_size?: string | null
           participant_count?: number | null
           participants: string
+          purpose?: string | null
           reference_paths?: string[]
           reference_type: string
           rules_accepted_at?: string | null
@@ -486,18 +492,21 @@ export type Database = {
           consent?: boolean
           contact?: string
           created_at?: string
+          details_submitted_at?: string | null
           direction?: string
           estimated_price_rub?: number | null
           genre?: string
           goal?: string
           group_session_id?: string | null
           id?: string
+          idea?: string | null
           interior_paths?: string[]
           materials?: string | null
           name?: string
           painting_size?: string | null
           participant_count?: number | null
           participants?: string
+          purpose?: string | null
           reference_paths?: string[]
           reference_type?: string
           rules_accepted_at?: string | null
