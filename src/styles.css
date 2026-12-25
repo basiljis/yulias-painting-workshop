@@ -2092,7 +2092,8 @@
 .group-session-card:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
 .group-session-card:disabled { opacity: 0.5; cursor: not-allowed; }
 .group-session-image { display: block; position: relative; aspect-ratio: 1.25; overflow: hidden; background: var(--color-secondary); }
-.group-session-image img { width: 100%; height: 100%; object-fit: cover; }
+.group-session-image img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.summary-group-preview img { object-fit: contain; }
 .group-session-card[data-selected="true"] .artwork-check { opacity: 1; transform: scale(1); }
 .group-session-body { display: grid; gap: 0.75rem; padding: 1rem; }
 .group-session-date, .group-session-seats { color: var(--color-primary); font-size: 0.75rem; line-height: 1.5; }

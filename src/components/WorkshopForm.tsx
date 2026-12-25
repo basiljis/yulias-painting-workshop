@@ -858,7 +858,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
       <aside className="request-summary">
         <p className="section-kicker">{isGift ? "Детали сертификата" : "Детали записи"}</p>
         {isGroup ? <>
-          <div className="summary-preview" data-empty={!selectedGroup?.image}>
+          <div className="summary-preview summary-group-preview" data-empty={!selectedGroup?.image}>
             {selectedGroup?.image ? <img src={selectedGroup.image} alt={`Пример картины: ${selectedGroup.theme}`} /> : <span>Здесь появится пример картины выбранной группы</span>}
           </div>
           <dl>
