@@ -21,7 +21,7 @@ import { matchesRequestFilters, paymentFilterStates, requestKind, requestPayment
 import { paymentStateLabel, type PaymentPlan } from "@/lib/payment-plan";
 import { notifyRequestStatus } from "@/lib/request-emails.functions";
 import { requestStatusLabel, requestStatuses } from "@/lib/request-status";
-import { formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { formatWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
 
 const route = getRouteApi("/_authenticated/admin");
 const ALL = "all";
@@ -239,6 +239,8 @@ export function AdminRequests() {
                     <div><dt className="text-muted-foreground">Участие</dt><dd>{request.participants} · {request.participant_count ?? 1} чел.</dd></div>
                     <div><dt className="text-muted-foreground">Стоимость</dt><dd>{request.estimated_price_rub ? formatWorkshopPrice(request.estimated_price_rub) : "—"}</dd></div>
                     <div><dt className="text-muted-foreground">Направление и жанр</dt><dd>{request.direction} · {request.genre}</dd></div>
+                    {request.session_days ? <div><dt className="text-muted-foreground">Длительность</dt><dd>{request.session_days} {request.session_days === 1 ? "день" : "дня"} · примерно по 3,5 часа</dd></div> : null}
+                    {request.painting_size ? <div><dt className="text-muted-foreground">Картина</dt><dd>{paintingSizeLabel(request.painting_size)}</dd></div> : null}
                     <div><dt className="text-muted-foreground">Материалы</dt><dd>{request.materials ?? "—"}</dd></div>
                     {request.artwork_title ? <div><dt className="text-muted-foreground">Картина Юлии</dt><dd>{request.artwork_title}</dd></div> : null}
                   </dl>

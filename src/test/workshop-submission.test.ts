@@ -113,3 +113,23 @@ describe("Групповая запись", () => {
     expect(workshopSubmissionSchema.safeParse({ ...validSubmission, groupSessionId: groupSubmission.groupSessionId }).success).toBe(false);
   });
 });
+
+
+describe("Дни и размер занятий без группового расписания", () => {
+  it.each([1, 2])("принимает %i дней для индивидуального, семейного и командного участия", (sessionDays) => {
+    for (const participants of ["Индивидуально", "С семьёй", "С командой"]) {
+      const parsed = workshopSubmissionSchema.parse({ ...validSubmission, sessionDays, participants, participantCount: participants === "Индивидуально" ? 1 : 3, paintingSize: "small" });
+      expect(parsed.sessionDays).toBe(sessionDays);
+      expect(parsed.paintingSize).toBe("small");
+    }
+  });
+  it.each([0, 3, 1.5])("отклоняет %i дней", (sessionDays) => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, sessionDays }).success).toBe(false);
+  });
+  it("не принимает заранее выбранную дату для занятия с личным согласованием", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...validSubmission, sessionDays: 1, bookingDate: "2027-01-20" }).success).toBe(false);
+  });
+  it("не разрешает уменьшать картину в группе по расписанию", () => {
+    expect(workshopSubmissionSchema.safeParse({ ...groupSubmission, paintingSize: "small" }).success).toBe(false);
+  });
+});

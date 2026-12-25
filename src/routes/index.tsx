@@ -70,7 +70,7 @@ const questions = [
   {
     question: "Как узнать стоимость и организационные детали?",
     answer:
-      "Мастер-класс — от 35 000 ₽ за участника. Итоговая стоимость зависит от числа участников, выбранных материалов и сложности замысла; её согласуем до встречи.",
+      "Мастер-класс — от 35 000 ₽ за участника. Это цена стандартного размера; меньшая картина стоит вдвое ниже. Итог рассчитывается по цене выбранного мастер-класса и числу участников. Материалы включены, 1 или 2 дня на выбор не меняют стоимость; даты согласуем лично. Для групп по расписанию действует цена выбранного занятия.",
   },
 ];
 
@@ -194,7 +194,7 @@ function Index() {
           <div className="page-shell workshop-details-inner">
             <h2 id="workshop-details-title" className="section-kicker">Подробнее о мастер-классе</h2>
             <div>
-              <blockquote>Вы создаёте готовую картину с моей помощью за <em>два сеанса по 2,5 часа.</em></blockquote>
+              <blockquote>Вы создаёте готовую картину с моей помощью за <em>1 или 2 дня на выбор.</em></blockquote>
               <p className="workshop-details-author">— Юлия Просецкая</p>
             </div>
           </div>
@@ -265,6 +265,7 @@ function Index() {
                 <div className="certificate-copy">
                   <p className="card-description">{item.description}</p>
                   <div className="card-pricing"><p>{workshopCardPrice(item.price)}</p><span>{item.capacityText}</span></div>
+                  <p className="upload-hint">Меньшая картина — от {formatWorkshopPrice(item.price / 2)}. 1 или 2 дня, примерно по 3,5 часа.</p>
                 </div>
                 <div className="certificate-actions">
                   <Link to="/workshops/$slug" params={{ slug: item.slug }} className="scenario-details-trigger" aria-label={`${item.title} — подробнее`}>
@@ -293,6 +294,7 @@ function Index() {
                   <p>{workshopCardPrice(item.price)}</p>
                   <span>{item.capacityText}</span>
                 </div>
+                {item.goal !== groupGoal ? <p className="upload-hint">Меньшая картина — от {formatWorkshopPrice(item.price / 2)}. 1 или 2 дня, примерно по 3,5 часа.</p> : null}
                 {item.goal === groupGoal ? <UpcomingGroupSessions slug={item.slug} initialSessions={sessions} /> : null}
                 <Link to="/workshops/$slug" params={{ slug: item.slug }} className="scenario-details-trigger"
                     aria-label={`${item.title} — подробнее`}>
@@ -314,9 +316,9 @@ function Index() {
           <h2 id="details-preparation-title">Я подготовлю всё заранее.</h2>
                       <div className="preparation-grid">
                         <article><p className="section-kicker">01 / Ваш запрос</p><h3>Эскиз по вашей идее</h3><p>По вашим задумкам, референсам, предпочтениям и выбранному формату я подготовлю готовый эскиз. Можно задумать и большой холст — 100 × 100 или 200 × 200 см.</p></article>
-                        <article><p className="section-kicker">02 / Согласование</p><h3>Утверждаем вместе</h3><p>Мы обсуждаем эскиз и утверждаем его в двустороннем порядке. До начала сессии согласуем образ, палитру и размер будущей картины.</p></article>
+                        <article><p className="section-kicker">02 / Согласование</p><h3>Утверждаем вместе</h3><p>Мы обсуждаем эскиз и утверждаем его в двустороннем порядке. До начала сессии согласуем образ, палитру и размер будущей картины. Можно выбрать меньший холст: каждая сторона вдвое меньше, например 100 × 100 см → 50 × 50 см, и стоимость вдвое ниже.</p></article>
                         <article><p className="section-kicker">03 / Подготовка</p><h3>Всё готово к сессии</h3><p>Заранее подготовлю утверждённый эскиз и грунтованный холст с рисунком по нему, этюдник, палитру, кисти и разбавители.</p></article>
-                        <article><p className="section-kicker">04 / Два сеанса</p><h3>Ваша готовая картина</h3><p>За два сеанса по 2,5 часа мы создаём готовую картину с моей помощью. В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы.</p></article>
+                        <article><p className="section-kicker">04 / В вашем ритме</p><h3>Ваша готовая картина</h3><p>За 1 или 2 дня, примерно по 3,5 часа в день, мы создаём готовую картину с моей помощью. Даты для индивидуального занятия, семьи или команды согласуем лично. Предусмотрен перерыв на кофе и перекус. В стоимость входят холст или бумага, краски выбранного типа, кисти, палитра и расходные материалы.</p></article>
                       </div>
         </section>
 
@@ -412,7 +414,7 @@ function Index() {
                     <strong>{item.question}</strong>
                     <Plus aria-hidden="true" />
                   </summary>
-                  <p>{item.answer.replace(/35[\s\u00a0]000 ₽/, formatWorkshopPrice(pricePerPerson))}</p>
+                  <p>{item.question === "Как узнать стоимость и организационные детали?" ? `Стандартная картина — от ${formatWorkshopPrice(pricePerPerson)} за участника, меньшая — от ${formatWorkshopPrice(pricePerPerson / 2)}. Для конкретного мастер-класса действует его цена, для группы — цена выбранного занятия. Материалы включены; 1 или 2 дня на выбор не меняют стоимость. Даты занятий без группового расписания согласуем лично.` : item.answer}</p>
                 </details>
               ))}
             </div>

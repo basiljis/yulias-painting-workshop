@@ -2802,3 +2802,8 @@
 }
 .admin-type-table th { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--color-muted-foreground); white-space: nowrap; }
 .admin-type-table tr[data-hidden] td:not(:last-child):not([data-keep]) { opacity: 0.55; }
+
+/* Booking variants remain readable on narrow screens. */
+.painting-size-choice { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+.painting-size-choice small { color: var(--color-muted-foreground); }
+.workshop-variant-note { border-block: 1px solid var(--color-border); padding-block: 0.75rem; margin-block: 1.5rem; }

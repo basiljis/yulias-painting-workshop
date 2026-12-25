@@ -1,4 +1,5 @@
 import { formatEmailDate, formatRub, renderEmail } from "@/lib/email-templates";
+import { paintingSizeLabel } from "@/lib/workshop-pricing";
 import { siteOrigin } from "@/lib/site-url";
 import type { PaymentPlan } from "@/lib/payment-plan";
 
@@ -16,6 +17,8 @@ export type RequestFacts = {
   secondDate?: string | null;
   participantCount: number | null;
   priceRub: number | null;
+  sessionDays?: number | null;
+  paintingSize?: string | null;
 };
 
 function requestRows(request: RequestFacts): [string, string][] {
@@ -23,6 +26,8 @@ function requestRows(request: RequestFacts): [string, string][] {
     ["Мастер-класс", request.title],
     ["Дата", request.date ? formatEmailDate(request.date) : "Согласуем с Юлией"],
     ...(request.secondDate ? [["Второй день", formatEmailDate(request.secondDate)] as [string, string]] : []),
+    ...(request.sessionDays ? [["Длительность", `${request.sessionDays} ${request.sessionDays === 1 ? "день" : "дня"}, примерно по 3,5 часа с кофе и перекусом`] as [string, string]] : []),
+    ...(request.paintingSize ? [["Картина", paintingSizeLabel(request.paintingSize)] as [string, string]] : []),
     ["Участников", request.participantCount ? String(request.participantCount) : ""],
     ["Стоимость", request.priceRub ? formatRub(request.priceRub) : ""],
   ];

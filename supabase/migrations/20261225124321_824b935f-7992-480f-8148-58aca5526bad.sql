@@ -1,0 +1,1 @@
+ALTER TABLE public.workshop_requests ADD COLUMN session_days integer CHECK (session_days IN (1, 2)), ADD COLUMN painting_size text CHECK (painting_size IN ('standard', 'small'));

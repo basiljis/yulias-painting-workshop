@@ -8,12 +8,13 @@ const priceInput = z.object({
   goal: z.string().min(1),
   participantCount: z.number().int().min(1).max(20),
   pricePerPerson: z.number().int().min(1),
+  paintingSize: z.enum(["standard", "small"]),
 });
 
-/** Предварительная стоимость: цена за участника × число участников. */
-export function estimateWorkshopPrice(goal: string, participantCount: number, pricePerPerson = defaultPricePerPerson) {
-  const input = priceInput.parse({ goal, participantCount, pricePerPerson });
-  return input.pricePerPerson * input.participantCount;
+/** Меньшая картина стоит вдвое меньше; расписание групп не меняется. */
+export function estimateWorkshopPrice(goal: string, participantCount: number, pricePerPerson = defaultPricePerPerson, paintingSize: "standard" | "small" = "standard") {
+  const input = priceInput.parse({ goal, participantCount, pricePerPerson, paintingSize });
+  return input.pricePerPerson * input.participantCount * (input.goal !== groupGoal && input.paintingSize === "small" ? 0.5 : 1);
 }
 
 export function formatWorkshopPrice(amount: number) {
@@ -26,4 +27,8 @@ export function workshopCardPrice(pricePerPerson = defaultPricePerPerson) {
 
 export function workshopCardCapacity(goal: string) {
   return goal === groupGoal ? "Группа из 5 человек" : "Рассчитано на 1–5 человек";
+}
+
+export function paintingSizeLabel(size: string) {
+  return size === "small" ? "Меньшая картина · половина стоимости" : "Стандартная картина";
 }

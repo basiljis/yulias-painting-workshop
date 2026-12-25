@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
-import { defaultPricePerPerson, estimateWorkshopPrice } from "@/lib/workshop-pricing";
+import { defaultPricePerPerson, estimateWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
 import { typePrice, participantLimitProblem } from "@/lib/workshop-types";
 import { getCallerId } from "@/lib/workshop-caller.server";
 import { bookingAccountSchema, findRepeatBooking, identityRequiredMessage, repeatBookingMessage } from "@/lib/booking-account";
@@ -37,6 +37,8 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       participants: textValue(data, "participants"),
       participantCount: textValue(data, "participantCount"),
       materials: textValue(data, "materials"),
+      sessionDays: textValue(data, "sessionDays") || "2",
+      paintingSize: textValue(data, "paintingSize") || "standard",
       bookingDate: textValue(data, "bookingDate"),
       groupSessionId: textValue(data, "groupSessionId"),
       interiorPhotoCount: interior.length,
@@ -82,7 +84,7 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       if (limitProblem) return { ok: false as const, kind: "other" as const, message: limitProblem };
       pricePerPerson = typePrice(type.price_rub, pricePerPerson);
     }
-    const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount, pricePerPerson);
+    const estimatedPrice = estimateWorkshopPrice(submission.goal, submission.participantCount, pricePerPerson, submission.paintingSize);
     const { settleWithin } = await import("@/lib/timeweb-mail.server");
 
     // Заявка всегда привязана к кабинету: так участник видит статус и получает ссылку на оплату.
@@ -145,6 +147,8 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
       participants: submission.participants,
       participant_count: submission.participantCount,
       materials: submission.materials,
+      session_days: isGroup ? null : submission.sessionDays,
+      painting_size: isGroup ? null : submission.paintingSize,
       booking_date: isGroup ? null : submission.bookingDate || null,
       group_session_id: isGroup ? submission.groupSessionId : null,
       estimated_price_rub: estimatedPrice,
@@ -202,6 +206,8 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
         ["Формат", submission.participants],
         ["Участников", String(submission.participantCount)],
         ["Материалы", submission.materials],
+        ["Длительность", `${submission.sessionDays} ${submission.sessionDays === 1 ? "день" : "дня"}, примерно по 3,5 часа с кофе и перекусом`],
+        ["Картина", paintingSizeLabel(submission.paintingSize)],
         ["Первый сеанс", submission.bookingDate ? formatEmailDate(submission.bookingDate) : "Согласовать с Юлией"],
         ["Стоимость", formatRub(estimatedPrice)],
         ["Фото интерьера", String(interiorPaths.length)],

@@ -18,5 +18,6 @@ export function workshopInitialStep(goal?: string) {
 
 export function workshopStepLabel(goal: string, step: number) {
   if (goal === groupGoal && step === 4) return "Тема и дата";
+  if (step === 4) return "Дни и размер";
   return workshopSteps[step - 1] ?? "";
 }

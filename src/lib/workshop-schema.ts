@@ -38,6 +38,7 @@ export const workshopParticipants = [
   "С партнёром",
   "С семьёй",
   "С друзьями",
+  "С командой",
 ] as const;
 
 export const workshopMaterials = [
@@ -71,6 +72,8 @@ export const workshopSubmissionSchema = z
     participants: z.enum([...workshopParticipants, groupParticipants], "Выберите формат участия"),
     participantCount: z.coerce.number().int().min(1).max(20),
     materials: z.enum([...workshopMaterials, groupThemeValue], "Выберите материалы"),
+    sessionDays: z.coerce.number().int().min(1, "Выберите 1 или 2 дня").max(2).default(2),
+    paintingSize: z.enum(["standard", "small"]).default("standard"),
     bookingDate: z.union([z.iso.date(), z.literal("")]).default(""),
     groupSessionId: z.union([z.uuid(), z.literal("")]).default(""),
     interiorPhotoCount: z.number().int().min(0).max(3).default(0),
@@ -87,7 +90,7 @@ export const workshopSubmissionSchema = z
       }
       if (value.participants !== groupParticipants || value.direction !== groupThemeValue ||
           value.genre !== groupThemeValue || value.materials !== groupThemeValue ||
-          value.bookingDate !== "" || value.referenceType !== "custom") {
+          value.bookingDate !== "" || value.referenceType !== "custom" || value.paintingSize !== "standard" || value.sessionDays !== 2) {
         context.addIssue({ code: "custom", path: ["goal"], message: "Программа и материалы определяются темой группы" });
       }
       return;
@@ -97,12 +100,15 @@ export const workshopSubmissionSchema = z
       context.addIssue({ code: "custom", path: ["goal"], message: "Проверьте поля заявки" });
       return;
     }
+    if (value.bookingDate) {
+      context.addIssue({ code: "custom", path: ["bookingDate"], message: "Даты этого мастер-класса согласуем с Юлией лично" });
+    }
     if (value.goal === "Для интерьера" && value.interiorPhotoCount === 0) {
       context.addIssue({ code: "custom", path: ["interiorPhotoCount"], message: "Приложите фото интерьера для подбора цвета" });
     }
     if ((value.participants === "Индивидуально" && value.participantCount !== 1) ||
         (value.participants === "С партнёром" && value.participantCount !== 2) ||
-        (["С семьёй", "С друзьями"].includes(value.participants) && value.participantCount < 2)) {
+        (["С семьёй", "С друзьями", "С командой"].includes(value.participants) && value.participantCount < 2)) {
       context.addIssue({ code: "custom", path: ["participantCount"], message: "Укажите число участников, соответствующее формату" });
     }
     if (value.referenceType === "existing" && !value.artworkTitle) {

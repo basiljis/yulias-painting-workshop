@@ -14,7 +14,6 @@ import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
 import { GroupSessionPicker } from "@/components/GroupSessionPicker";
 import { formatGroupDates } from "@/lib/group-dates";
 import type { GroupSession } from "@/lib/workshop-dates.functions";
-import { WorkshopDatePicker } from "@/components/WorkshopDatePicker";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArrowLeft,
@@ -42,7 +41,7 @@ import {
 } from "@/lib/workshop-schema";
 import { submitWorkshopRequest } from "@/lib/workshop-submission.functions";
 import { defaultMaxParticipants, participantLimitProblem, type WorkshopType } from "@/lib/workshop-types";
-import { estimateWorkshopPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { estimateWorkshopPrice, formatWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
 import { trackEvent } from "@/lib/analytics";
 import { showGroupFields, workshopInitialStep, workshopStepIds, workshopStepLabel } from "@/lib/workshop-flow";
 
@@ -88,6 +87,8 @@ type WorkshopFormState = {
   participants: string;
   participantCount: number;
   materials: string;
+  sessionDays: number;
+  paintingSize: "standard" | "small";
   bookingDate: string;
   groupSessionId: string;
   referenceType: "existing" | "custom";
@@ -110,6 +111,8 @@ const initialState: WorkshopFormState = {
   participants: "",
   participantCount: 1,
   materials: "",
+  sessionDays: 0,
+  paintingSize: "standard",
   bookingDate: "",
   groupSessionId: "",
   referenceType: "existing",
@@ -129,7 +132,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 }) {
   const [form, setForm] = useState<WorkshopFormState>(() => initialGoal === groupGoal
     ? { ...initialState, goal: initialGoal, participants: groupParticipants, direction: groupThemeValue,
-      genre: groupThemeValue, materials: groupThemeValue, referenceType: "custom", groupSessionId: initialGroupSession?.id ?? "" }
+      genre: groupThemeValue, materials: groupThemeValue, sessionDays: 2, referenceType: "custom", groupSessionId: initialGroupSession?.id ?? "" }
     : { ...initialState, goal: initialGoal ?? "" });
   const selectedType = types.find((type) => type.goal === form.goal);
   const basePrice = selectedType?.price ?? generalPrice;
@@ -154,7 +157,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
     setForm((current) => {
       if (goal === groupGoal) return { ...current, goal, participants: groupParticipants,
         participantCount: 1, direction: groupThemeValue, genre: groupThemeValue,
-        materials: groupThemeValue, bookingDate: "", groupSessionId: "", referenceType: "custom", artworkTitle: "" };
+        materials: groupThemeValue, sessionDays: 2, paintingSize: "standard", bookingDate: "", groupSessionId: "", referenceType: "custom", artworkTitle: "" };
       if (current.goal === groupGoal) return { ...initialState, goal, name: current.name,
         contact: current.contact, comment: current.comment, consent: current.consent, trap: current.trap };
       return { ...current, goal };
@@ -251,6 +254,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
         return "Выберите картину Юлии или перейдите к своим референсам";
       }
     }
+    if (step === 4 && !isGroup && ![1, 2].includes(form.sessionDays)) return "Выберите 1 или 2 дня";
     if (step === 4 && isGroup) {
       if (!selectedGroup || !form.groupSessionId) return "Выберите дату и тему группы";
       if (!Number.isInteger(form.participantCount) || form.participantCount < 1 || form.participantCount > selectedGroup.seatsLeft) {
@@ -495,7 +499,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 
           {step === 2 ? (
             <>
-              <div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p><h3>Ваше участие</h3><p>{form.participants === "Индивидуально" ? `Персональная работа с Юлией. Стоимость — от ${formatWorkshopPrice(basePrice)}.` : "Выберите формат участия."}</p></div>
+              <div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p><h3>Ваше участие</h3><p>{form.participants === "Индивидуально" ? "Персональная работа с Юлией. Выберите стандартную или меньшую картину." : "Выберите формат участия."}</p></div>
               <fieldset className="form-section" data-field="participants">
                 <legend>Кто будет рисовать? <Required /></legend>
                 <div className="choice-grid participant-grid">
@@ -523,7 +527,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                 <input type="number" min={form.participants === "Индивидуально" ? 1 : 2} max={maxCount}
                   value={form.participantCount} disabled={form.participants === "Индивидуально" || form.participants === "С партнёром"}
                   onChange={(event) => update("participantCount", Number(event.target.value))} />
-                <small>Не больше {maxCount} человек. Стоимость за каждого участника — от {formatWorkshopPrice(basePrice)}.</small>
+                <small>Не больше {maxCount} человек. Стоимость зависит от выбранного размера картины.</small>
               </label> : null}
             </>
           ) : null}
@@ -680,7 +684,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 
           {step === 4 ? (
             <><div className="step-heading"><p className="section-kicker">Шаг {String(displayStep).padStart(2, "0")} / {String(stepCount).padStart(2, "0")}</p>
-              <h3>{isGroup ? <>Выберите тему и дату <Required /></> : "Когда встретимся?"}</h3>
+              <h3>{isGroup ? <>Выберите тему и дату <Required /></> : "Длительность и размер картины"}</h3>
               {isGroup ? <p>Небольшая группа рисует на заданную тему. Выберите занятие и число мест — от {formatWorkshopPrice(pricePer)} за участника.</p> : null}
             </div>
               {isGroup ? <GroupSessionPicker initialSessions={groupSessions ?? null} value={form.groupSessionId} seats={form.participantCount}
@@ -691,8 +695,28 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
                   setCompleted((current) => current.filter((number) => number < 4));
                   setError("");
                 }} onSeats={(seats) => update("participantCount", seats)} /> : <>
-                <WorkshopDatePicker value={form.bookingDate} onChange={(date) => update("bookingDate", date)} />
-                <p className="upload-hint">Можно продолжить без даты и согласовать встречу с Юлией.</p>
+                <fieldset className="form-section">
+                  <legend>Сколько дней? <Required /></legend>
+                  <div className="choice-grid participant-grid">
+                    {[1, 2].map((days) => <button key={days} type="button" className="choice-chip"
+                      aria-pressed={form.sessionDays === days} data-selected={form.sessionDays === days}
+                      onClick={() => update("sessionDays", days)}>{days === 1 ? "1 день" : "2 дня"}</button>)}
+                  </div>
+                  <p className="upload-hint">Для индивидуального занятия, семьи или команды. Удобные даты согласуем с Юлией лично — выбирать из расписания не нужно. Количество дней не меняет стоимость.</p>
+                </fieldset>
+                <fieldset className="form-section">
+                  <legend>Размер картины <Required /></legend>
+                  <div className="choice-grid participant-grid">
+                    {(["standard", "small"] as const).map((size) => <button key={size} type="button" className="choice-card painting-size-choice"
+                      aria-pressed={form.paintingSize === size} data-selected={form.paintingSize === size}
+                      onClick={() => update("paintingSize", size)}>
+                      <span>{size === "standard" ? "Стандартная картина" : "Меньшая картина"}</span>
+                      <small>{formatWorkshopPrice(estimateWorkshopPrice(form.goal, 1, basePrice, size))} за участника</small>
+                    </button>)}
+                  </div>
+                  <p className="upload-hint">Те же сюжеты и техники. Каждая сторона вдвое меньше: например, 100 × 100 см → 50 × 50 см. Стоимость — половина цены стандартной картины.</p>
+                </fieldset>
+                <p className="summary-note">Каждый день — примерно 3,5 часа, включая перерыв на кофе и перекус. Все материалы включены.</p>
               </>}
             </>
           ) : null}
@@ -907,15 +931,18 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
         </dl>
         <dl>
           <div><dt>Материалы</dt><dd>{form.materials || "Пока не выбраны"}</dd></div>
+          <div><dt>Длительность</dt><dd>{form.sessionDays ? `${form.sessionDays} ${form.sessionDays === 1 ? "день" : "дня"}` : "Выберите 1 или 2 дня"}</dd></div>
+          <div><dt>Картина</dt><dd>{paintingSizeLabel(form.paintingSize)}</dd></div>
+          <div><dt>Даты</dt><dd>Согласуем с Юлией лично</dd></div>
           {form.goal === "Для интерьера" ? <div><dt>Интерьер</dt><dd>{interiorFiles.length ? `Фото: ${interiorFiles.length}` : "Нужно приложить фото"}</dd></div> : null}
         </dl>
-        <p className="summary-note">За два сеанса по 2,5 часа. Материалы включены. Итоговую стоимость и размер холста согласуем до встречи.</p>
+        <p className="summary-note">1 или 2 дня на выбор, примерно по 3,5 часа с перерывом на кофе и перекус. Материалы включены. Размер холста согласуем до встречи.</p>
         <p className="summary-note">
           Это не шаблонное занятие: программа строится вокруг вашего замысла и опыта.
         </p>
         </>}
         <p className="summary-price" role="status">{form.goal && Number.isInteger(form.participantCount) && form.participantCount >= 1 && form.participantCount <= 20
-          ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount, pricePer))}` : `От ${formatWorkshopPrice(pricePer)}`}</p>
+          ? `От ${formatWorkshopPrice(estimateWorkshopPrice(form.goal, form.participantCount, pricePer, form.paintingSize))}` : `От ${formatWorkshopPrice(pricePer)}`}</p>
       </aside>
     </div>
   );

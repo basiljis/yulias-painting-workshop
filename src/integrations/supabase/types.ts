@@ -442,11 +442,13 @@ export type Database = {
           interior_paths: string[]
           materials: string | null
           name: string
+          painting_size: string | null
           participant_count: number | null
           participants: string
           reference_paths: string[]
           reference_type: string
           rules_accepted_at: string | null
+          session_days: number | null
           status: string
           user_id: string | null
         }
@@ -467,11 +469,13 @@ export type Database = {
           interior_paths?: string[]
           materials?: string | null
           name: string
+          painting_size?: string | null
           participant_count?: number | null
           participants: string
           reference_paths?: string[]
           reference_type: string
           rules_accepted_at?: string | null
+          session_days?: number | null
           status?: string
           user_id?: string | null
         }
@@ -491,11 +495,13 @@ export type Database = {
           interior_paths?: string[]
           materials?: string | null
           name?: string
+          painting_size?: string | null
           participant_count?: number | null
           participants?: string
           reference_paths?: string[]
           reference_type?: string
           rules_accepted_at?: string | null
+          session_days?: number | null
           status?: string
           user_id?: string | null
         }

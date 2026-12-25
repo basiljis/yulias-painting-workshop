@@ -10,7 +10,7 @@ import { NotFoundPage, notFoundHead } from "@/components/NotFoundPage";
 import { groupGoal } from "@/lib/workshop-schema";
 import { getGroupSessions, getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { resolveWorkshopAddress } from "@/lib/workshop-slug";
-import { workshopCardPrice } from "@/lib/workshop-pricing";
+import { workshopCardPrice, formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { formatArtworkCaption, type ArtworkCaption } from "@/lib/workshop-types";
 import fallbackImage from "@/assets/anniversary-bouquet.webp";
 import { z } from "zod";
@@ -66,6 +66,10 @@ function WorkshopPage() {
           <h1>{workshop.h1}</h1>
           <p>{workshop.description}</p>
           <div className="card-pricing"><p>{workshopCardPrice(workshop.price)}</p><span>{workshop.capacityText}</span></div>
+          {workshop.goal !== groupGoal ? <div className="workshop-variant-note">
+            <p><strong>1 или 2 дня на выбор</strong> · примерно по 3,5 часа в день, с кофе и перекусом. Даты согласуем лично: индивидуально, с семьёй или командой.</p>
+            <p><strong>Меньшая картина — от {formatWorkshopPrice(workshop.price / 2)} за участника.</strong> Каждая сторона вдвое меньше, например 100 × 100 см → 50 × 50 см. Те же сюжеты и материалы, половина стоимости.</p>
+          </div> : null}
           <h2>О мастер-классе</h2>
           <p>{workshop.details}</p>
           {workshop.steps.length ? <><h2>Как это проходит</h2><ol>{workshop.steps.map((step) => <li key={step}>{step}</li>)}</ol></> : null}

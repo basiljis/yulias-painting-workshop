@@ -24,7 +24,7 @@ import { matchesText } from "@/lib/list-filters";
 import { canCancelRequest, requestStatusLabel, requestStatuses } from "@/lib/request-status";
 import { visibleEmail } from "@/lib/telegram-auth";
 import { getTelegramEnabled } from "@/lib/telegram-auth.functions";
-import { formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { formatWorkshopPrice, paintingSizeLabel } from "@/lib/workshop-pricing";
 
 export const Route = createFileRoute("/_authenticated/account")({
   staticData: { sitemap: false },
@@ -149,7 +149,7 @@ function MyRequests({ userId }: { userId: string }) {
     queryKey: ["my-requests", userId],
     queryFn: async () => {
       const { data, error } = await supabase.from("workshop_requests")
-        .select("id, created_at, goal, participant_count, booking_date, status, estimated_price_rub, group_sessions(session_date, second_session_date, theme), workshop_payments(amount_rub, status)")
+        .select("id, created_at, goal, participant_count, session_days, painting_size, booking_date, status, estimated_price_rub, group_sessions(session_date, second_session_date, theme), workshop_payments(amount_rub, status)")
         .eq("user_id", userId).order("created_at", { ascending: false }).order("id").limit(100);
       if (error) throw error;
       return data;
@@ -216,6 +216,8 @@ function MyRequests({ userId }: { userId: string }) {
               <div><dt className="text-muted-foreground">Дата</dt><dd>{
                 request.group_sessions ? formatGroupDates(request.group_sessions.session_date, request.group_sessions.second_session_date)
                   : request.booking_date ? formatGroupDate(request.booking_date) : "Согласуем с Юлией"}</dd></div>
+              {request.session_days ? <div><dt className="text-muted-foreground">Длительность</dt><dd>{request.session_days} {request.session_days === 1 ? "день" : "дня"} · примерно по 3,5 часа</dd></div> : null}
+              {request.painting_size ? <div><dt className="text-muted-foreground">Картина</dt><dd>{paintingSizeLabel(request.painting_size)}</dd></div> : null}
               <div><dt className="text-muted-foreground">Участников</dt><dd>{request.participant_count ?? 1}</dd></div>
               <div><dt className="text-muted-foreground">Стоимость</dt><dd>{
                 request.estimated_price_rub ? formatWorkshopPrice(request.estimated_price_rub) : "Согласуем"}</dd></div>

@@ -29,3 +29,7 @@ describe("Отмена записи участником", () => {
     expect(canCancelRequest(status ?? "")).toBe(allowed);
   });
 });
+
+it("вместо календаря персональной записи открывает дни и размер", () => {
+  expect(workshopStepLabel("Для интерьера", 4)).toBe("Дни и размер");
+});
