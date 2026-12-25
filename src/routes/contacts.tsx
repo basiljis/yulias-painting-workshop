@@ -18,13 +18,20 @@ export const Route = createFileRoute("/contacts")({
 function ContactsPage() {
   const { directions, socialLinks } = useLoaderData({ from: "__root__" });
   return (
-    <div id="top" className="bg-background text-foreground">
+    <div id="top" className="contacts-screen bg-background text-foreground">
       <SiteHeader />
       <main className="page-shell contacts-page">
         <header className="contacts-heading">
-          <div><p className="section-kicker">Мастерская Юлии Просецкой</p><h1>Контакты</h1></div>
+          <div><p className="section-kicker">Мастерская Юлии Просецкой</p><h1>Контакты и реквизиты</h1></div>
           <p>Для вашей идеи всегда найдётся место.<br />Приходите в мастерскую или напишите Юлии.</p>
         </header>
+
+        <nav className="contacts-section-nav" aria-label="Разделы контактов">
+          <a href="#contact-details">Контактные данные <ArrowUpRight aria-hidden="true" /></a>
+          <a href="#payment-details">Реквизиты для оплаты <ArrowUpRight aria-hidden="true" /></a>
+        </nav>
+        <section id="contact-details" className="contacts-data" aria-labelledby="contacts-data-title">
+        <h2 id="contacts-data-title" className="contacts-section-title">Контактные данные</h2>
 
         <section className="contacts-location" aria-labelledby="contacts-location-title">
           <div className="contacts-location-copy">
@@ -55,8 +62,9 @@ function ContactsPage() {
           </section>
           <ContactMessageDialog inline />
         </div>
+        </section>
 
-        <section className="contacts-requisites" aria-labelledby="contacts-requisites-title">
+        <section id="payment-details" className="contacts-requisites" aria-labelledby="contacts-requisites-title">
           <div><p className="section-kicker">03 / Для оплаты</p><h2 id="contacts-requisites-title">Реквизиты</h2><p className="contacts-muted">Оплата по счёту, в том числе на юридическое лицо, — по запросу.</p></div>
           <div className="contacts-requisites-grid">
             <div><h3>Получатель</h3><dl>

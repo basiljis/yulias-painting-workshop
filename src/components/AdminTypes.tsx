@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { Pencil, Trash2 } from "lucide-react";
+import { Copy, Pencil, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import {
@@ -22,6 +22,7 @@ import { groupGoal } from "@/lib/workshop-schema";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { capacityTextFor, defaultMaxParticipants, isBuiltInType, participantsCeiling, workshopFilterGroups } from "@/lib/workshop-types";
 import { workshopSlug } from "@/lib/workshop-slug";
+import { duplicateWorkshop } from "@/lib/admin-duplicates";
 
 const imageExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
 
@@ -180,6 +181,7 @@ export function AdminTypes() {
         <form className="mt-6 grid max-w-2xl gap-5 border border-border bg-card p-6" onSubmit={submit}
           aria-label={form.isNew ? "Новый мастер-класс" : `Изменить: ${form.goal}`}>
           <h3 className="font-display text-2xl">{form.isNew ? "Новый мастер-класс" : form.goal}</h3>
+          {form.isNew && !form.published ? <p role="status" className="text-sm text-muted-foreground">Копия скрыта с сайта. Измените название и тексты перед сохранением. Исходный мастер-класс и его заявки не изменятся.</p> : null}
           {form.isNew ? (
             <div className="grid gap-2">
               <Label htmlFor="type-goal">Название</Label>
@@ -355,6 +357,16 @@ export function AdminTypes() {
                 </TableCell>
                 <TableCell>
                   <div className="flex justify-end gap-1">
+                    <Button variant="ghost" size="icon" aria-label={`Дублировать: ${type.goal}`} title="Дублировать" onClick={() => {
+                      setSaved(""); setProblem("");
+                      setForm(duplicateWorkshop({ isNew: false, goal: type.goal, note: type.note, description: type.description, details: type.details,
+                        steps: type.steps, seoTitle: type.seo_title, metaDescription: type.meta_description, h1: type.h1,
+                        capacity: type.capacity_text, maxParticipants: String(type.max_participants), image: type.image, secondImage: type.secondImage,
+                        price: type.price_rub ? String(type.price_rub) : "", tags: type.tags, published: type.is_published, imagePath: type.image_path, file: null,
+                        imageTitle: type.image_title ?? "", imageAuthor: type.image_author ?? "", imageYear: type.image_year ?? "",
+                        secondImagePath: type.second_image_path, secondFile: null, secondImageTitle: type.second_image_title ?? "",
+                        secondImageAuthor: type.second_image_author ?? "", secondImageYear: type.second_image_year ?? "" }, all.map((item) => item.goal)));
+                    }}><Copy aria-hidden="true" /></Button>
                     <Button variant="ghost" size="icon" aria-label={`Изменить: ${type.goal}`} title="Изменить" onClick={() => {
                       setSaved(""); setProblem("");
                       setForm({ isNew: false, goal: type.goal, note: type.note, description: type.description, details: type.details,

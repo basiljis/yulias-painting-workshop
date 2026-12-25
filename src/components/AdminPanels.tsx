@@ -20,6 +20,7 @@ import { matchesText } from "@/lib/list-filters";
 import { participantsCeiling } from "@/lib/workshop-types";
 import { isOptionalHttpsUrl } from "@/lib/social-links";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
+import { duplicateGroup } from "@/lib/admin-duplicates";
 
 const imageExtensions = new Map([["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"]]);
 
@@ -180,6 +181,14 @@ export function AdminGroups() {
             setFileKey((key) => key + 1);
             formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
           }}>Изменить</Button>
+          <Button variant="outline" size="sm" onClick={() => {
+            setProblem("");
+            setForm(duplicateGroup({ id: group.id, date: group.session_date, secondDate: group.second_session_date ?? "", theme: group.theme,
+              description: group.description, price: String(group.price_rub), capacity: String(group.capacity), seatsTaken: group.seats_taken,
+              published: group.is_published, imagePath: group.image_path, image: group.image, file: null }));
+            setFileKey((key) => key + 1);
+            formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+          }}>Дублировать</Button>
           <ConfirmDelete title="Удалить группу?" text="Группа исчезнет с сайта. Группу с заявками удалить нельзя."
             onConfirm={() => remove.mutate(group.id)} />
         </div>
@@ -196,6 +205,7 @@ export function AdminGroups() {
       <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
       <form ref={formRef} className="grid scroll-mt-6 content-start gap-5 border border-border bg-card p-6" onSubmit={submit}>
         <h3 className="font-display text-2xl">{form.id ? "Изменить группу" : "Новая группа"}</h3>
+        {!form.id && !form.published ? <p role="status" className="text-sm text-muted-foreground">Копия скрыта с сайта. Измените даты, тему и описание, затем сохраните. Заявки и занятые места не переносятся.</p> : null}
         <div className="grid items-end gap-4 sm:grid-cols-2">
           <div className="grid gap-2">
             <Label htmlFor="group-date">Первый день</Label>
@@ -239,7 +249,7 @@ export function AdminGroups() {
         <div className="flex flex-wrap gap-3">
           <Button type="submit" disabled={save.isPending}>{save.isPending ? "Сохраняем…" : form.id ? "Сохранить" : "Добавить группу"}</Button>
           <Button type="button" variant="outline" onClick={() => setPreviewOpen(true)}>Предпросмотр</Button>
-          {form.id ? <Button type="button" variant="outline" onClick={() => { setForm(emptyGroup); setFileKey((key) => key + 1); }}>Отмена</Button> : null}
+          {form.id || form.theme ? <Button type="button" variant="outline" onClick={() => { setForm(emptyGroup); setProblem(""); setFileKey((key) => key + 1); }}>Отмена</Button> : null}
         </div>
       </form>
       <div className="min-w-0">

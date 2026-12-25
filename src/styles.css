@@ -2622,6 +2622,13 @@
 
 /* Contacts: separate location, conversation and billing instead of a legal-text column. */
 .contacts-page { padding-block: clamp(2.5rem, 5vw, 5rem) 5rem; }
+.contacts-screen .site-footer { border-top: 1px solid var(--color-border); }
+.contacts-section-nav { display: flex; flex-wrap: wrap; gap: 1rem 2rem; padding-block: 1.25rem; margin-bottom: 2.5rem; border-block: 1px solid var(--color-border); }
+.contacts-section-nav a { display: inline-flex; align-items: center; gap: .75rem; color: var(--color-primary); font-size: .9rem; min-height: 2.75rem; }
+.contacts-section-nav svg { width: 1rem; height: 1rem; }
+.contacts-section-nav a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 4px; }
+.contacts-data, .contacts-requisites { scroll-margin-top: 6rem; }
+.contacts-page .contacts-section-title { font-size: clamp(2rem, 3vw, 3rem); margin-bottom: 1.5rem; }
 .contacts-heading { display: flex; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: 3rem; }
 .contacts-page h1 { font-family: var(--font-display); font-size: clamp(3.5rem, 6vw, 6rem); line-height: 1; }
 .contacts-heading > p { color: var(--color-muted-foreground); font-size: .85rem; line-height: 1.8; }
@@ -2649,7 +2656,7 @@
 .contacts-page .contact-inline { margin: 0; padding: 2rem; border: 1px solid var(--color-border); background: var(--color-card); }
 .contacts-page .contact-inline h2 { font-size: 2.5rem; margin-bottom: .75rem; }
 .contacts-page .contact-form { max-width: none; }
-.contacts-requisites { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: 3rem; border-top: 1px solid var(--color-border); padding-top: 2.5rem; }
+.contacts-requisites { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1.35fr); gap: 3rem; border: 1px solid var(--color-border); background: var(--color-secondary); padding: clamp(1.5rem, 3vw, 3rem); }
 .contacts-requisites > div > .contacts-muted { margin-top: 1rem; }
 .contacts-requisites-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; }
 .contacts-requisites h3 { margin-bottom: 1rem; font-size: .8rem; font-weight: 600; color: var(--color-primary); }
