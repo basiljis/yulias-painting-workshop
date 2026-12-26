@@ -26,7 +26,7 @@ const validSubmission = {
 
 describe("Заявка на мастер-класс", () => {
   it.each(workshopGoals.filter((goal) => goal !== groupGoal))("принимает цель «%s»", (goal) => {
-    const result = workshopSubmissionSchema.safeParse({ ...validSubmission, goal });
+    const result = workshopSubmissionSchema.safeParse({ ...validSubmission, goal, ...(goal === "Творческая встреча для двоих" ? { participants: "С партнёром", participantCount: 2 } : {}) });
     expect(result.success).toBe(true);
   });
 

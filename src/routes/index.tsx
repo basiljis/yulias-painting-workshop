@@ -1,12 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { matchesFilters, matchesSearch, workshopFilterGroups } from "@/lib/workshop-types";
 import { getGroupSessions, getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { formatWorkshopPrice, workshopCardPrice } from "@/lib/workshop-pricing";
 import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
-import { DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Gift, GraduationCap, Image as ImageIcon, type LucideIcon, Plus, Search,
-  Signal, SlidersHorizontal, Sofa, Sprout, Target, User, Users, UsersRound,
+  ArrowDown, ArrowRight, ArrowUpRight, Gift, Plus,
 } from "lucide-react";
 
 import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
@@ -22,7 +19,7 @@ import { WorkshopForm } from "@/components/WorkshopForm";
 import { UpcomingGroupSessions } from "@/components/UpcomingGroupSessions";
 import { GroupScheduleModal } from "@/components/GroupScheduleModal";
 import { groupLast } from "@/lib/group-calendar";
-import { groupGoal } from "@/lib/workshop-schema";
+import { certificateGoal, groupGoal, isCertificateGoal } from "@/lib/workshop-schema";
 import { homeImage, organizationJsonLd, pageHead, personJsonLd, serviceListJsonLd, socialLinksFromMatches, websiteJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
@@ -60,12 +57,12 @@ const questions = [
   {
     question: "Можно прийти вдвоём или с семьёй?",
     answer:
-      "Да, до пяти участников. В заявке выберите подходящий формат — индивидуально, с партнёром, семьёй или друзьями. Общий замысел и детали участия можно обсудить до встречи.",
+      "Для пары, друзей или родителя с ребёнком есть творческая встреча для двоих. Каждый пишет свою картину. Более крупную семейную или командную встречу можно обсудить с Юлией отдельно.",
   },
   {
     question: "Что делать, если пока нет идеи?",
     answer:
-      "Выберите одну из работ Юлии как отправную точку или отметьте, что вам нужен совет. Художник поможет определиться с направлением, жанром и образом будущей картины.",
+      "Можно записаться без готовой идеи. После подтверждения записи в личном кабинете расскажите о пожеланиях или загрузите примеры картин. Юлия поможет выбрать сюжет, палитру и материалы.",
   },
   {
     question: "Как узнать стоимость и организационные детали?",
@@ -74,22 +71,14 @@ const questions = [
   },
 ];
 
-const filterGroupIcons: Record<string, LucideIcon> = { "Формат": Users, "Уровень": Signal, "Задача": Target };
-const filterTagIcons: Record<string, LucideIcon> = {
-  "Индивидуальный": User, "Для семьи": Users, "Групповой": UsersRound, "Для новичков": Sprout, "Продвинутый": GraduationCap,
-  "По своему референсу": ImageIcon, "Для интерьера": Sofa, "В подарок": Gift, "Для себя": User,
-};
-
 function Index() {
   const { pricePerPerson, scheduleModalEnabled } = useLoaderData({ from: "__root__" });
   const { types, sessions } = Route.useLoaderData();
-  const possibilities = groupLast(groupLast(types, groupGoal), "Мастер-класс в подарок").map((type, index) => ({
+  const possibilities = groupLast(groupLast(types, groupGoal), certificateGoal).map((type, index) => ({
     ...type, title: type.goal, number: String(index + 1).padStart(2, "0"), image: type.image ?? scenarioImages[index % scenarioImages.length],
   }));
   const groupSlug = possibilities.find((item) => item.goal === groupGoal)?.slug;
-  const [filters, setFilters] = useState<string[]>([]);
-  const [search, setSearch] = useState("");
-  const shown = possibilities.filter((item) => matchesFilters(item.tags, filters) && matchesSearch(item, search));
+  const shown = possibilities;
   const [selection, setSelection] = useState<{ goal: string; version: number }>();
   const bookingRef = useRef<HTMLAnchorElement>(null);
 
@@ -179,13 +168,13 @@ function Index() {
               <div className="hero-footnote">
                 <span>Без опыта</span>
                 <span>Индивидуально</span>
-                <span>Вдвоём или семьёй</span>
+                <span>Вдвоём или в группе</span>
               </div>
             </div>
           </div>
 
           <a href="#possibilities" className="scroll-cue" aria-label="Перейти к возможностям">
-            <span>Выберите свой сценарий</span>
+            <span>Выберите свой формат</span>
             <ArrowDown aria-hidden="true" />
           </a>
         </section>
@@ -212,50 +201,10 @@ function Index() {
             </p>
           </div>
 
-          <div className="possibility-filters" role="search" aria-label="Подобрать мастер-класс">
-            {workshopFilterGroups.map((group) => {
-              const GroupIcon = filterGroupIcons[group.label] ?? SlidersHorizontal;
-              const chosen = group.tags.filter((tag) => filters.includes(tag)).length;
-              return (
-                <DropdownMenu key={group.label}>
-                  <DropdownMenuTrigger className="possibility-filter" data-active={chosen ? "" : undefined}
-                    aria-label={chosen ? `${group.label}, выбрано: ${chosen}` : group.label}>
-                    <GroupIcon aria-hidden="true" />
-                    <span>{group.label}</span>
-                    {chosen ? <span className="possibility-filter-count" aria-hidden="true">{chosen}</span> : null}
-                    <ChevronDown aria-hidden="true" className="possibility-filter-chevron" />
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="start" className="possibility-filter-menu">
-                    {group.tags.map((tag) => {
-                      const TagIcon = filterTagIcons[tag] ?? SlidersHorizontal;
-                      return (
-                        <DropdownMenuCheckboxItem key={tag} checked={filters.includes(tag)} onSelect={(event) => event.preventDefault()}
-                          onCheckedChange={(checked) => setFilters((current) => checked ? [...current, tag] : current.filter((item) => item !== tag))}>
-                          <TagIcon aria-hidden="true" />{tag}
-                        </DropdownMenuCheckboxItem>
-                      );
-                    })}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              );
-            })}
-            <label className="possibility-search">
-              <Search aria-hidden="true" />
-              <span className="sr-only">Поиск мастер-класса</span>
-              <input type="search" value={search} placeholder="Поиск: подарок, интерьер, группа…" maxLength={80}
-                onChange={(event) => setSearch(event.target.value)} />
-            </label>
-            {filters.length || search.trim() ? (
-              <button type="button" className="possibility-filter-reset" onClick={() => { setFilters([]); setSearch(""); }}>Сбросить</button>
-            ) : null}
-          </div>
-          <p className="sr-only" role="status">Показано мастер-классов: {shown.length}</p>
-          {shown.length === 0 ? (
-            <p className="possibility-empty">По такому запросу мастер-класса пока нет. Измените поиск, снимите один из фильтров или опишите свою идею в заявке — Юлия подберёт формат.</p>
-          ) : null}
+          <p className="formats-intro">Четыре формата — один путь к вашей картине. Для себя, для интерьера, в подарок или в манере любимого мастера: сюжет обсудим после записи.</p>
 
           <div className="possibility-grid">
-            {shown.map((item) => item.goal === "Мастер-класс в подарок" ? (
+            {shown.map((item) => isCertificateGoal(item.goal) ? (
               <article key={item.number} className="possibility-card possibility-certificate" aria-labelledby={`scenario-${item.number}`}>
                 <div className="certificate-title">
                   <Gift aria-hidden="true" />
@@ -279,7 +228,7 @@ function Index() {
                 </div>
               </article>
             ) : (
-              <article key={item.number} className={`possibility-card${item.title === "Записаться в группу" ? " possibility-group-banner" : item.title === "Мастер-класс в подарок" ? " possibility-certificate" : ""}`} aria-labelledby={`scenario-${item.number}`}>
+              <article key={item.number} className={`possibility-card${item.title === "Записаться в группу" ? " possibility-group-banner" : isCertificateGoal(item.title) ? " possibility-certificate" : ""}`} aria-labelledby={`scenario-${item.number}`}>
                 <a href="#request" aria-label={`${item.title} — перейти к заявке`}
                     onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
                   <div className="possibility-image">
@@ -342,9 +291,9 @@ function Index() {
               <h2 id="request-title">Начните с замысла.</h2>
             </div>
             <p>
-              Пять коротких шагов. Можно выбрать работу Юлии, загрузить свои референсы или
-              просто описать идею словами. Для картины в интерьер приложите фото комнаты —
-              оно поможет подобрать цветовую палитру.
+              Выберите формат, дни и размер картины, оставьте контакт. После подтверждения
+              записи в личном кабинете можно будет рассказать о замысле и загрузить
+              референсы или фотографии интерьера.
             </p>
           </div>
           <WorkshopForm selection={selection} basePrice={pricePerPerson} types={types} />
@@ -368,20 +317,18 @@ function Index() {
                 лет. В 2009 году окончила факультет живописи МГАХИ имени В. И. Сурикова.
               </p>
               <p>
-                Член Союза художников России, Московского союза художников и Творческого
-                союза художников. Работы находятся в частных коллекциях России, США, Китая,
-                Сингапура, Германии и Франции.
+                Член Союза художников России и Московского союза художников. Участница
+                выставок в Новой Третьяковке, лауреат выставки «Молодость России».
+                Работает с живописью, интерьерами, масштабными арт-проектами и декорациями для кино.
               </p>
-              <div className="artist-facts">
-                <div>
-                  <strong>2009</strong>
-                  <span>МГАХИ им. В. И. Сурикова<br />Факультет живописи</span>
-                </div>
-                <div>
-                  <strong>571</strong>
-                  <span>работа представлена<br />в галерее художника</span>
-                </div>
-              </div>
+              <ul className="artist-milestones" aria-label="Профессиональная биография">
+                <li><strong>2007</strong><span>Золотая медаль Российской академии художеств за успехи в учёбе.</span></li>
+                <li><strong>2009</strong><span>Факультет живописи МГАХИ им. В. И. Сурикова. В 2015 году — педагогическое образование по дизайну и искусству в МГПУ.</span></li>
+                <li><strong>2010</strong><span>Персональная выставка «С любовью к России» в Государственном музее А. С. Пушкина на Старом Арбате.</span></li>
+                <li><strong>2021</strong><span>Автор и исполнитель арт-проекта в спорткомплексе «Лужники».</span></li>
+                <li><strong>2022</strong><span>Участие в выставке «Москва — Санкт-Петербург» в Новой Третьяковке.</span></li>
+              </ul>
+              <p>Среди спецпроектов — художественные декорации и живописный реквизит для сериала «Годунов», росписи стен и работы для гостиниц.</p>
               <a
                 href="https://prosetskaya.ru/"
                 target="_blank"

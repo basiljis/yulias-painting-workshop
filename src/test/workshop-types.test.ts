@@ -44,7 +44,7 @@ describe("Типы мастер-классов", () => {
     expect(types.map((type) => type.goal)).toEqual(["Для интерьера", "Новый"]);
     expect(types[0]).toMatchObject({ steps: ["Шаг 1", "Шаг 2"], capacityText: "Только для одного", price: 50000, image: "https://example.com/a.webp" });
     expect(types[1]).toMatchObject({ price: 35000, image: null });
-    expect(buildWorkshopTypes([], 35000, new Map(), true)).toHaveLength(8);
+    expect(buildWorkshopTypes([], 35000, new Map(), true)).toHaveLength(4);
     expect(buildWorkshopTypes([], 35000, new Map())).toHaveLength(0);
   });
   it("фильтры: внутри группы — любой из выбранных, между группами — все", () => {

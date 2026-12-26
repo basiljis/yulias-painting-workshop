@@ -12,7 +12,7 @@ export const paymentFilterStates = ["unpaid", "prepaid", "paid"] as const;
 export function requestKind(goal: string): "group" | "gift" | "interior" | "personal" {
   if (goal === groupGoal) return "group";
   const text = goal.toLowerCase();
-  if (text.includes("подар")) return "gift";
+  if (text.includes("подар") || text.includes("сертификат")) return "gift";
   if (text.includes("интерьер")) return "interior";
   return "personal";
 }

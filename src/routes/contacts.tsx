@@ -1,3 +1,4 @@
+import { studioAddress } from "@/lib/seo";
 import { createFileRoute, useLoaderData } from "@tanstack/react-router";
 
 import { ArrowUpRight, Instagram, MapPin, MessageCircle, Phone, Send } from "lucide-react";
@@ -37,7 +38,7 @@ function ContactsPage() {
           <div className="contacts-location-copy">
             <p className="section-kicker">01 / Встреча в мастерской</p>
             <h2 id="contacts-location-title">Будем рядом.</h2>
-            <div className="contacts-address"><MapPin aria-hidden="true" /><p>Москва<br /><strong>Малый Каковинский переулок, 3</strong></p></div>
+            <div className="contacts-address"><MapPin aria-hidden="true" /><p>Москва<br /><strong>{studioAddress.streetAddress}</strong></p></div>
             <p className="contacts-muted">Мастер-классы, индивидуальные проекты и сотрудничество. Посещение мастерской — по предварительной записи.</p>
             <a className="contacts-text-link" href="https://yandex.ru/maps/?text=Москва%2C%20Малый%20Каковинский%20переулок%2C%203" target="_blank" rel="noreferrer">Открыть адрес в Яндекс Картах <ArrowUpRight aria-hidden="true" /></a>
             {directions.trim() ? <div className="contacts-directions" aria-label="Как пройти на мастер-класс"><h3>Как пройти на мастер-класс</h3><p>{directions}</p></div> : null}

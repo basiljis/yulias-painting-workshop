@@ -4,7 +4,7 @@ import { workshopCardPrice } from "@/lib/workshop-pricing";
 export const siteName = "Мастерская Юлии Просецкой";
 const artistName = "Юлия Просецкая";
 /** Адрес и телефон мастерской, показанные на странице «Контакты». */
-const studioAddress = { streetAddress: "Малый Каковинский переулок, 3", addressLocality: "Москва", addressCountry: "RU" };
+export const studioAddress = { streetAddress: "Малый Каковинский переулок, 3", addressLocality: "Москва", addressCountry: "RU" };
 const studioPhone = "+79091565640";
 
 type JsonLd = Record<string, unknown>;

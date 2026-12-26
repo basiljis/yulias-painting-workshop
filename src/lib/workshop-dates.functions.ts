@@ -66,12 +66,6 @@ export const getGroupSession = createServerFn({ method: "GET" })
   .inputValidator(z.object({ id: z.uuid() }))
   .handler(async ({ data }) => (await publishedGroupSessions(data.id))[0] ?? null);
 
-const defaultSocialLinks = {
-  telegram: "https://t.me/Pro_yuliaaa",
-  instagram: "https://www.instagram.com/yulia_prosetskaya/",
-  whatsapp: "https://wa.me/79091565640",
-};
-
 export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(async () => {
   const { data, error } = await publicClient().from("workshop_settings")
     .select("price_per_person_rub, telegram_url, instagram_url, whatsapp_url, directions, schedule_modal_enabled, snow_enabled").maybeSingle();
@@ -82,9 +76,9 @@ export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(asy
     scheduleModalEnabled: data?.schedule_modal_enabled ?? true,
     snowEnabled: data?.snow_enabled ?? false,
     socialLinks: {
-      telegram: data?.telegram_url ?? defaultSocialLinks.telegram,
-      instagram: data?.instagram_url ?? defaultSocialLinks.instagram,
-      whatsapp: data?.whatsapp_url ?? defaultSocialLinks.whatsapp,
+      telegram: data?.telegram_url ?? "",
+      instagram: data?.instagram_url ?? "",
+      whatsapp: data?.whatsapp_url ?? "",
     },
   };
 });

@@ -1,8 +1,16 @@
 import { useEffect, useState } from "react";
-import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { Link, useLoaderData, useRouterState } from "@tanstack/react-router";
+import { ArrowUpRight, Instagram, MapPin, Menu, MessageCircle, Send } from "lucide-react";
 
 import logo from "@/assets/prosetskaya-logo.png";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { studioAddress } from "@/lib/seo";
+
+const socialNetworks = [
+  { key: "telegram", label: "Telegram", icon: Send },
+  { key: "instagram", label: "Instagram", icon: Instagram },
+  { key: "whatsapp", label: "WhatsApp", icon: MessageCircle },
+] as const;
 
 const navigation = [
   { label: "Главная", hash: "top" },
@@ -12,6 +20,7 @@ const navigation = [
 ];
 
 export function SiteHeader() {
+  const { socialLinks } = useLoaderData({ from: "__root__" });
   const [open, setOpen] = useState(false);
   const [scrollTarget, setScrollTarget] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState("");
@@ -64,7 +73,16 @@ export function SiteHeader() {
 
   return (
     <header className="site-header" data-active-section={activeSection}>
-      <div className="page-shell flex min-h-24 items-center justify-between gap-8">
+      <div className="header-contact-strip">
+        <div className="page-shell header-contact-inner">
+          <Link to="/contacts" className="header-address"><MapPin aria-hidden="true" /><span>{studioAddress.addressLocality}, {studioAddress.streetAddress}</span></Link>
+          <nav className="header-socials" aria-label="Социальные сети в шапке">
+            {socialNetworks.map(({ key, label, icon: Icon }) => socialLinks[key]
+              ? <a key={key} href={socialLinks[key]} target="_blank" rel="noreferrer" aria-label={label} title={label}><Icon aria-hidden="true" /></a> : null)}
+          </nav>
+        </div>
+      </div>
+      <div className="page-shell header-main">
         <Link to="/" hash="top" className="brand-lockup" aria-label="Мастерская Юлии Просецкой — на главную">
           <img src={logo} alt="" className="brand-logo" />
           <span className="brand-copy">
@@ -73,7 +91,7 @@ export function SiteHeader() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:flex" aria-label="Основная навигация">
+        <nav className="desktop-nav" aria-label="Основная навигация">
           {navigation.map((item) => (
             <Link key={item.hash} to="/" hash={item.hash}
               className={activeSection === item.hash ? "nav-link nav-link-active" : "nav-link"}
@@ -81,6 +99,7 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <Link to="/groups" className={pathname === "/groups" ? "nav-link nav-link-active" : "nav-link"}>Афиша</Link>
           <Link to="/contacts" className={pathname === "/contacts" ? "nav-link nav-link-active" : "nav-link"}>Контакты</Link>
           <Link to={account.to} className="primary-action header-signin"
             aria-current={accountActive ? "page" : undefined}>{account.label}</Link>
@@ -88,17 +107,21 @@ export function SiteHeader() {
 
         <button
           type="button"
-          className="menu-button lg:hidden"
+          className="menu-button"
           aria-label={open ? "Закрыть меню" : "Открыть меню"}
           aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
         >
-          {open ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
+          <Menu aria-hidden="true" />
         </button>
       </div>
 
-      {open ? (
-        <nav className="mobile-nav page-shell lg:hidden" aria-label="Мобильная навигация">
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="mobile-menu-dialog">
+          <DialogTitle className="sr-only">Меню мастерской</DialogTitle>
+          <DialogDescription className="sr-only">Главная, афиша, мастер-классы и контакты Юлии Просецкой.</DialogDescription>
+          <div className="mobile-menu-brand"><img src={logo} alt="" /><strong>Юлия Просецкая</strong><span>Творческая мастерская</span></div>
+          <nav className="mobile-nav page-shell" aria-label="Мобильная навигация">
           {navigation.map((item, index) => (
             <Link key={item.hash} to="/" hash={item.hash} onClick={() => { setScrollTarget(item.hash); setOpen(false); }}
               className={activeSection === item.hash ? "nav-link-active" : undefined}
@@ -107,8 +130,9 @@ export function SiteHeader() {
               {item.label}
             </Link>
           ))}
+          <Link to="/groups" onClick={() => setOpen(false)}><span>05</span>Афиша мастер-классов</Link>
           <Link to="/contacts" onClick={() => setOpen(false)} className={pathname === "/contacts" ? "nav-link-active" : undefined}>
-            <span>0{navigation.length + 1}</span>Контакты
+            <span>06</span>Контакты
           </Link>
           <Link to={account.to} onClick={() => setOpen(false)} className="primary-action header-signin"
             aria-current={accountActive ? "page" : undefined}>
@@ -118,8 +142,16 @@ export function SiteHeader() {
             Оставить заявку
             <ArrowUpRight aria-hidden="true" />
           </Link>
-        </nav>
-      ) : null}
+          </nav>
+          <div className="mobile-menu-contact page-shell">
+            <p>{studioAddress.addressLocality}, {studioAddress.streetAddress}</p>
+            <nav className="header-socials" aria-label="Социальные сети в меню">
+              {socialNetworks.map(({ key, label, icon: Icon }) => socialLinks[key]
+                ? <a key={key} href={socialLinks[key]} target="_blank" rel="noreferrer" aria-label={label}><Icon aria-hidden="true" /></a> : null)}
+            </nav>
+          </div>
+        </DialogContent>
+      </Dialog>
     </header>
   );
 }
