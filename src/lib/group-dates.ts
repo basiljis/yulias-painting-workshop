@@ -19,6 +19,7 @@ export function groupSizeLabel(capacity: number) {
 }
 
 /** Есть ли запись в группу: посетителю сообщается только это, без числа оставшихся мест. */
-export function groupAvailabilityLabel(group: { capacity: number; seatsLeft: number }) {
+export function groupAvailabilityLabel(group: { capacity: number; seatsLeft: number; bookingOpen?: boolean }) {
+  if (group.bookingOpen === false) return "Занятие уже началось";
   return group.seatsLeft > 0 ? groupSizeLabel(group.capacity) : "Все места заняты";
 }

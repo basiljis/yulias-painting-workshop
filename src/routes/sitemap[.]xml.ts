@@ -55,7 +55,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
           for (let offset = 0; isSitemapRouteIncluded(router.routesById[groupRouteId]); ) {
             const { data, error } = await supabase.from("group_sessions").select("id")
-              .eq("is_published", true).gte("session_date", today).order("id").range(offset, offset + pageSize - 1);
+              .eq("is_published", true).or(`session_date.gte.${today},second_session_date.gte.${today}`).order("id").range(offset, offset + pageSize - 1);
             if (error) throw error;
             if (data.length === 0) break;
             for (const row of data) {

@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { workshopDateProblem, workshopDurationLabel } from "@/lib/workshop-duration";
 
-import { groupGoal, workshopSubmissionSchema } from "@/lib/workshop-schema";
+import { groupGoal, isSimplifiedGoal, laterDetails, workshopSubmissionSchema } from "@/lib/workshop-schema";
 import { defaultPricePerPerson, estimateWorkshopPrice } from "@/lib/workshop-pricing";
 import { paintingSizeLabel } from "@/lib/painting-size";
 import { typePrice, participantLimitProblem } from "@/lib/workshop-types";
@@ -62,10 +62,12 @@ export const submitWorkshopRequest = createServerFn({ method: "POST" })
     };
   })
   .handler(async ({ data }) => {
-    const { submission } = data;
+    const submission = isSimplifiedGoal(data.submission.goal)
+      ? { ...data.submission, ...laterDetails, referenceType: "custom" as const, artworkTitle: "", interiorPhotoCount: 0 }
+      : data.submission;
     const isGroup = submission.goal === groupGoal;
-    const files = isGroup ? [] : data.files;
-    const interiorFiles = isGroup ? [] : data.interiorFiles;
+    const files = isGroup || isSimplifiedGoal(submission.goal) ? [] : data.files;
+    const interiorFiles = isGroup || isSimplifiedGoal(submission.goal) ? [] : data.interiorFiles;
     const id = crypto.randomUUID();
     let userId = await getCallerId();
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

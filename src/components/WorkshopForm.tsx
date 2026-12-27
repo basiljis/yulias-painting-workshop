@@ -132,7 +132,8 @@ function simplifiedDefaults(goal: string): Partial<WorkshopFormState> {
   return { participants: two ? "С партнёром" : "Индивидуально", participantCount: two ? 2 : 1, ...laterDetails, referenceType: "custom", artworkTitle: "" };
 }
 
-export function WorkshopForm({ selection, basePrice: generalPrice, types, initialGoal, groupSessions, initialGroupSession }: {
+export function WorkshopForm({ selection, basePrice: generalPrice, types, initialGoal, groupSessions, initialGroupSession, initialCount = 1 }: {
+  initialCount?: number;
   initialGroupSession?: GroupSession | null;
   groupSessions?: GroupSession[] | null;
   selection: { goal: string; version: number } | undefined;
@@ -142,7 +143,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 }) {
   const [form, setForm] = useState<WorkshopFormState>(() => initialGoal === groupGoal
     ? { ...initialState, goal: initialGoal, participants: groupParticipants, direction: groupThemeValue,
-      genre: groupThemeValue, materials: groupThemeValue, sessionDays: 2, referenceType: "custom", groupSessionId: initialGroupSession?.id ?? "" }
+      genre: groupThemeValue, materials: groupThemeValue, sessionDays: 2, referenceType: "custom", participantCount: Number.isInteger(initialCount) ? Math.max(1, Math.min(initialGroupSession?.capacity ?? 20, initialCount)) : 1, groupSessionId: initialGroupSession?.id ?? "" }
     : { ...initialState, goal: initialGoal ?? "", ...simplifiedDefaults(initialGoal ?? "") });
   const selectedType = types.find((type) => type.goal === form.goal);
   const basePrice = selectedType?.price ?? generalPrice;

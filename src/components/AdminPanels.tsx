@@ -102,6 +102,15 @@ export function AdminGroups() {
     queryClient.invalidateQueries({ queryKey: ["admin-groups"] }),
     queryClient.invalidateQueries({ queryKey: ["group-sessions"] }),
   ]);
+  const publish = useMutation({
+    mutationFn: async ({ id, enabled }: { id: string; enabled: boolean }) => {
+      const { data, error } = await supabase.from("group_sessions").update({ is_published: enabled }).eq("id", id).select("id");
+      if (error || !data?.length) throw new Error("Не удалось изменить видимость группы.");
+    },
+    onMutate: () => setProblem(""),
+    onError: (error) => setProblem(error.message),
+    onSuccess: refresh,
+  });
   const save = useMutation({
     mutationFn: async () => {
       const price = Number(form.price);
@@ -174,6 +183,11 @@ export function AdminGroups() {
           {formatWorkshopPrice(group.price_rub)} за участника · занято {group.seats_taken} из {group.capacity}
           {group.is_published ? "" : " · скрыта"}
         </p>
+        <div className="mt-3 flex items-center gap-3">
+          <Switch id={`group-published-${group.id}`} checked={group.is_published}
+            disabled={publish.isPending} onCheckedChange={(enabled) => publish.mutate({ id: group.id, enabled })} />
+          <Label htmlFor={`group-published-${group.id}`}>{group.is_published ? "На сайте" : "Скрыта с сайта"}</Label>
+        </div>
         <div className="mt-3 flex flex-wrap gap-3">
           <Button variant="outline" size="sm" onClick={() => {
             setForm({ id: group.id, date: group.session_date, secondDate: group.second_session_date ?? "", theme: group.theme, description: group.description,

@@ -57,13 +57,13 @@ export const saveRequestDetails = createServerFn({ method: "POST" })
       if (data.interior.includes(file)) interiorPaths.push(path);
     }
 
-    const { error } = await supabaseAdmin.from("workshop_requests").update({
+    const { data: saved, error } = await supabaseAdmin.from("workshop_requests").update({
       purpose: data.details.purpose, materials: data.details.materials, idea: data.details.idea,
       reference_paths: [...request.reference_paths, ...uploaded.filter((path) => !interiorPaths.includes(path))],
       interior_paths: [...request.interior_paths, ...interiorPaths],
       details_submitted_at: new Date().toISOString(),
-    }).eq("id", request.id).eq("user_id", userId).eq("status", "confirmed");
-    if (error) {
+    }).eq("id", request.id).eq("user_id", userId).eq("status", "confirmed").select("id").maybeSingle();
+    if (error || !saved) {
       if (uploaded.length) await supabaseAdmin.storage.from("workshop-references").remove(uploaded);
       return { ok: false as const, message: "Не удалось сохранить. Попробуйте ещё раз." };
     }

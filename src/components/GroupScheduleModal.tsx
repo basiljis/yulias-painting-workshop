@@ -10,7 +10,7 @@ import type { GroupSession } from "@/lib/workshop-dates.functions";
 export function GroupScheduleModal({ enabled, sessions, slug }: { enabled: boolean; sessions: GroupSession[]; slug: string }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(enabled && sessions.length > 0), [enabled, sessions.length]);
-  if (!enabled || sessions.length === 0) return null;
+  if (!enabled || !sessions.some((session) => session.bookingOpen)) return null;
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="max-h-[calc(100dvh-2rem)] max-w-xl overflow-y-auto border-border bg-card p-6 sm:p-8" data-testid="schedule-modal">
@@ -20,7 +20,7 @@ export function GroupScheduleModal({ enabled, sessions, slug }: { enabled: boole
           <DialogDescription className="leading-relaxed">Выберите тему и день. Небольшая группа, материалы включены.</DialogDescription>
         </DialogHeader>
         <ul className="mt-5 grid gap-4">
-          {sessions.slice(0, 3).map((session) => (
+          {sessions.filter((session) => session.bookingOpen).slice(0, 3).map((session) => (
             <li key={session.id} className="border-t border-border pt-4">
               <p className="flex items-start gap-2 text-sm text-primary"><CalendarDays className="mt-0.5 size-4 shrink-0" aria-hidden="true" />{formatGroupDates(session.date, session.secondDate)}</p>
               <h3 className="mt-1 font-display text-2xl">{session.theme}</h3>

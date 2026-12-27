@@ -32,9 +32,10 @@ export const getWorkshopDates = createServerFn({ method: "GET" }).handler(async 
 
 async function publishedGroupSessions(id?: string) {
   const client = publicClient();
+  const today = moscowToday();
   let query = client.from("group_sessions")
     .select("id, session_date, second_session_date, theme, description, image_url, image_path, capacity, seats_taken, price_rub")
-    .eq("is_published", true).gte("session_date", moscowToday()).order("session_date").order("id").limit(100);
+    .eq("is_published", true).or(`session_date.gte.${today},second_session_date.gte.${today}`).order("session_date").order("id").limit(100);
   if (id) query = query.eq("id", id);
   const { data, error } = await query;
   if (error) throw new Error("Не удалось получить даты групп");
@@ -56,6 +57,7 @@ async function publishedGroupSessions(id?: string) {
     image: (row.image_path ? signed.get(row.image_path) : undefined) ?? row.image_url ?? null,
     capacity: row.capacity,
     price: row.price_rub,
+    bookingOpen: row.session_date >= today,
     seatsLeft: Math.max(0, row.capacity - row.seats_taken),
   }));
 }
@@ -87,7 +89,7 @@ export const getWorkshopSettings = createServerFn({ method: "GET" }).handler(asy
 export const getWorkshopTypes = createServerFn({ method: "GET" }).handler(async () => {
   const client = publicClient();
   const [types, settings] = await Promise.all([
-    client.from("workshop_types").select("goal, slug, note, description, details, steps, seo_title, meta_description, h1, capacity_text, max_participants, price_rub, image_path, image_title, image_author, image_year, second_image_path, second_image_title, second_image_author, second_image_year, tags, sort_order").limit(100),
+    client.from("workshop_types").select("goal, slug, note, description, details, steps, seo_title, meta_description, h1, capacity_text, max_participants, price_rub, image_path, image_title, image_author, image_year, second_image_path, second_image_title, second_image_author, second_image_year, tags, sort_order").eq("is_published", true).order("sort_order").limit(100),
     client.from("workshop_settings").select("price_per_person_rub").maybeSingle(),
   ]);
   if (types.error) console.error("workshop_types read failed", types.error.message);

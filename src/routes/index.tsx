@@ -1,3 +1,5 @@
+import { GroupAgenda } from "@/components/GroupAgenda";
+import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
 import { getGroupSessions, getWorkshopTypes } from "@/lib/workshop-dates.functions";
 import { formatWorkshopPrice, workshopCardPrice } from "@/lib/workshop-pricing";
@@ -24,6 +26,7 @@ import { homeImage, organizationJsonLd, pageHead, personJsonLd, serviceListJsonL
 
 export const Route = createFileRoute("/")({
   staticData: { sitemap: true },
+  validateSearch: z.object({ date: z.string().optional() }),
   // Расписание групп приходит вместе со страницей, чтобы даты были в исходном HTML.
   loader: async () => {
     const [types, sessions] = await Promise.all([getWorkshopTypes(), getGroupSessions().catch(() => null)]);
@@ -32,7 +35,7 @@ export const Route = createFileRoute("/")({
   head: ({ loaderData, matches }) => pageHead({
     title: "Мастерская Юлии Просецкой — ваша картина с художником",
     description:
-      "Создайте картину для себя, интерьера или в подарок на персональном мастер-классе с художником Юлией Просецкой. Выберите жанр, направление и референсы.",
+      "Создайте картину для себя, интерьера или в подарок на персональном мастер-классе с художником Юлией Просецкой. Выберите индивидуальное занятие, встречу для двоих, группу по расписанию или подарочный сертификат.",
     ogDescription: "От первого эскиза до собственной картины — в творческой мастерской с профессиональным художником.",
     path: "/",
     card: "summary_large_image",
@@ -72,6 +75,8 @@ const questions = [
 ];
 
 function Index() {
+  const { date } = Route.useSearch();
+  const navigate = Route.useNavigate();
   const { pricePerPerson, scheduleModalEnabled } = useLoaderData({ from: "__root__" });
   const { types, sessions } = Route.useLoaderData();
   const possibilities = groupLast(groupLast(types, groupGoal), certificateGoal).map((type, index) => ({
@@ -282,6 +287,13 @@ function Index() {
               и помогает увидеть новые возможности в работе.
             </p>
           </div>
+        </section>
+
+        <section id="agenda" className="page-shell home-agenda" aria-labelledby="agenda-title">
+          <div className="section-heading-row"><div><p className="section-kicker">Афиша мастерской</p><h2 id="agenda-title">Ближайшие<br />мастер-классы.</h2></div>
+            <p>Выберите тему, день и число участников. Пример картины показан целиком; все подробности — на странице занятия.</p></div>
+          <GroupAgenda sessions={sessions ?? []} slug={groupSlug} date={date ?? ""}
+            onDate={(value) => void navigate({ to: ".", replace: true, resetScroll: false, search: value ? { date: value } : {} })} />
         </section>
 
         <section id="request" className="request-section page-shell" aria-labelledby="request-title">

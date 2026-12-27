@@ -9,7 +9,7 @@ export const Route = createFileRoute("/og/groups/$sessionId")({
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" }).format(new Date());
     const { data, error } = await supabaseAdmin.from("group_sessions").select("image_path, image_url")
-      .eq("id", params.sessionId).eq("is_published", true).gte("session_date", today).maybeSingle();
+      .eq("id", params.sessionId).eq("is_published", true).or(`session_date.gte.${today},second_session_date.gte.${today}`).maybeSingle();
     if (error) return new Response(null, { status: 503 });
     if (!data) return new Response(null, { status: 404 });
     if (data.image_path) {

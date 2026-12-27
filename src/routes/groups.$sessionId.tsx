@@ -6,7 +6,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import { NotFoundPage, notFoundHead } from "@/components/NotFoundPage";
 import { getGroupSession, getWorkshopTypes } from "@/lib/workshop-dates.functions";
-import { formatGroupDates, groupSizeLabel } from "@/lib/group-dates";
+import { formatGroupDates, groupSizeLabel, groupAvailabilityLabel } from "@/lib/group-dates";
 import { formatWorkshopPrice } from "@/lib/workshop-pricing";
 import { groupGoal } from "@/lib/workshop-schema";
 import { defaultWorkshopImage, pageHead } from "@/lib/seo";
@@ -63,8 +63,8 @@ function GroupPage() {
           </section>
           <div className="group-detail-booking">
             <p className="group-detail-price">{formatWorkshopPrice(session.price)}<span>за одного участника</span></p>
-            <p className="group-detail-availability">{session.seatsLeft ? "Запись открыта" : "Все места заняты"}</p>
-            {session.seatsLeft > 0 ? <Link to="/workshops/$slug" params={{ slug: workshop.slug }} search={{ group: session.id }} hash="request"
+            <p className="group-detail-availability">{groupAvailabilityLabel(session)}</p>
+            {session.bookingOpen && session.seatsLeft > 0 ? <Link to="/workshops/$slug" params={{ slug: workshop.slug }} search={{ group: session.id }} hash="request"
               className="primary-action" data-track="cta_click" data-track-place="group_page" data-track-service={groupGoal}>
               Записаться в эту группу<ArrowUpRight aria-hidden="true" />
             </Link> : <Link to="/groups" className="outline-action">Выбрать другое занятие</Link>}

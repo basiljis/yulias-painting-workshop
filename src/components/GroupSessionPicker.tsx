@@ -91,9 +91,9 @@ export function GroupSessionPicker({ value, seats, onSelect, onSeats, initialSes
             <div className="group-card-actions">
               <Link to="/groups/$sessionId" params={{ sessionId: session.id }} className="outline-action"
                 aria-label={`Подробнее: ${session.theme}`}>Подробнее</Link>
-              <button type="button" className="primary-action" disabled={session.seatsLeft === 0}
+              <button type="button" className="primary-action" disabled={!session.bookingOpen || session.seatsLeft === 0}
                 aria-pressed={value === session.id} onClick={() => onSelect(session)}>
-                {session.seatsLeft === 0 ? "Все места заняты" : value === session.id ? "Занятие выбрано" : "Выбрать занятие"}
+                {!session.bookingOpen ? "Занятие уже началось" : session.seatsLeft === 0 ? "Все места заняты" : value === session.id ? "Занятие выбрано" : "Выбрать занятие"}
               </button>
             </div>
           </article>

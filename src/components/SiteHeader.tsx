@@ -76,10 +76,7 @@ export function SiteHeader() {
       <div className="header-contact-strip">
         <div className="page-shell header-contact-inner">
           <Link to="/contacts" className="header-address"><MapPin aria-hidden="true" /><span>{studioAddress.addressLocality}, {studioAddress.streetAddress}</span></Link>
-          <nav className="header-socials" aria-label="Социальные сети в шапке">
-            {socialNetworks.map(({ key, label, icon: Icon }) => socialLinks[key]
-              ? <a key={key} href={socialLinks[key]} target="_blank" rel="noreferrer" aria-label={label} title={label}><Icon aria-hidden="true" /></a> : null)}
-          </nav>
+
         </div>
       </div>
       <div className="page-shell header-main">
@@ -103,8 +100,12 @@ export function SiteHeader() {
           <Link to="/contacts" className={pathname === "/contacts" ? "nav-link nav-link-active" : "nav-link"}>Контакты</Link>
           <Link to={account.to} className="primary-action header-signin"
             aria-current={accountActive ? "page" : undefined}>{account.label}</Link>
+          <HeaderSocials links={socialLinks} label="Социальные сети в шапке" />
         </nav>
 
+        <div className="compact-header-actions">
+          <Link to="/auth" className="primary-action header-signin">Войти</Link>
+          <HeaderSocials links={socialLinks} label="Социальные сети в шапке" />
         <button
           type="button"
           className="menu-button"
@@ -114,6 +115,7 @@ export function SiteHeader() {
         >
           <Menu aria-hidden="true" />
         </button>
+        </div>
       </div>
 
       <Dialog open={open} onOpenChange={setOpen}>
@@ -138,6 +140,7 @@ export function SiteHeader() {
             aria-current={accountActive ? "page" : undefined}>
             {account.label}
           </Link>
+          <HeaderSocials links={socialLinks} label="Социальные сети в меню" />
           <Link to="/" hash="request" onClick={() => { setScrollTarget("request"); setOpen(false); }} className="primary-action header-signin" data-track="cta_click" data-track-place="header">
             Оставить заявку
             <ArrowUpRight aria-hidden="true" />
@@ -145,13 +148,18 @@ export function SiteHeader() {
           </nav>
           <div className="mobile-menu-contact page-shell">
             <p>{studioAddress.addressLocality}, {studioAddress.streetAddress}</p>
-            <nav className="header-socials" aria-label="Социальные сети в меню">
-              {socialNetworks.map(({ key, label, icon: Icon }) => socialLinks[key]
-                ? <a key={key} href={socialLinks[key]} target="_blank" rel="noreferrer" aria-label={label}><Icon aria-hidden="true" /></a> : null)}
-            </nav>
+
           </div>
         </DialogContent>
       </Dialog>
     </header>
   );
+}
+
+function HeaderSocials({ links, label }: { links: { telegram: string; instagram: string; whatsapp: string }; label: string }) {
+  if (!socialNetworks.some(({ key }) => links[key])) return null;
+  return <nav className="header-socials" aria-label={label}>
+    {socialNetworks.map(({ key, label: name, icon: Icon }) => links[key]
+      ? <a key={key} href={links[key]} target="_blank" rel="noreferrer" aria-label={name} title={name}><Icon aria-hidden="true" /></a> : null)}
+  </nav>;
 }
