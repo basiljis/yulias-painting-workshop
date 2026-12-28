@@ -208,57 +208,33 @@ function Index() {
 
           <p className="formats-intro">Четыре формата — один путь к вашей картине. Для себя, для интерьера, в подарок или в манере любимого мастера: сюжет обсудим после записи.</p>
 
-          <div className="possibility-grid">
-            {shown.map((item) => isCertificateGoal(item.goal) ? (
-              <article key={item.number} className="possibility-card possibility-certificate" aria-labelledby={`scenario-${item.number}`}>
-                <div className="certificate-title">
-                  <Gift aria-hidden="true" />
-                  <p className="card-note">Подарочный сертификат</p>
+          <div className="format-agenda">
+            {shown.map((item) => (
+              <article key={item.number} className="format-agenda-row" aria-labelledby={`scenario-${item.number}`}>
+                <Link to="/workshops/$slug" params={{ slug: item.slug }} className="format-agenda-image" aria-label={`${item.title} — посмотреть мастер-класс`}>
+                  <img src={item.image} alt={item.title} loading="lazy" />
+                  <span>{item.number}</span>
+                </Link>
+                <div className="format-agenda-copy">
+                  <p className="card-note">{isCertificateGoal(item.goal) ? "Подарочный сертификат" : item.note}</p>
                   <h3 id={`scenario-${item.number}`}>{item.title}</h3>
-                </div>
-                <div className="certificate-copy">
                   <p className="card-description">{item.description}</p>
-                  <div className="card-pricing"><p>{workshopCardPrice(item.price)}</p><span>{item.capacityText}</span></div>
-                  <p className="upload-hint">Меньшая картина — от {formatWorkshopPrice(item.price / 2)}. 1 день — около 6 часов; 2 дня — примерно по 3,5 часа.</p>
+                  <p className="format-agenda-meta">{item.capacityText}</p>
+                  {item.goal !== groupGoal ? <p className="upload-hint">Меньшая картина — от {formatWorkshopPrice(item.price / 2)}. 1 день — около 6 часов; 2 дня — примерно по 3,5 часа.</p> : null}
+                  {item.goal === groupGoal ? <UpcomingGroupSessions slug={item.slug} initialSessions={sessions} /> : null}
                 </div>
-                <div className="certificate-actions">
-                  <Link to="/workshops/$slug" params={{ slug: item.slug }} className="scenario-details-trigger" aria-label={`${item.title} — подробнее`}>
+                <div className="format-agenda-actions">
+                  <p className="format-agenda-price">{workshopCardPrice(item.price)}</p>
+                  <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
+                    {...(isCertificateGoal(item.goal) ? { "data-track": "certificate_click", "data-track-place": "cards", "data-track-service": item.title } : {})}
+                    onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
+                    {isCertificateGoal(item.goal) ? "Подарить мастер-класс" : item.goal === groupGoal ? "Записаться в группу" : "Записаться"}
+                    {isCertificateGoal(item.goal) ? <Gift aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
+                  </a>
+                  <Link to="/workshops/$slug" params={{ slug: item.slug }} className="outline-action" aria-label={`${item.title} — подробнее`}>
                     Подробнее <ArrowUpRight aria-hidden="true" />
                   </Link>
-                  <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
-                    data-track="certificate_click" data-track-place="cards" data-track-service={item.title}
-                    onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
-                    Подарить мастер-класс <Gift aria-hidden="true" />
-                  </a>
                 </div>
-              </article>
-            ) : (
-              <article key={item.number} className={`possibility-card${item.title === "Записаться в группу" ? " possibility-group-banner" : isCertificateGoal(item.title) ? " possibility-certificate" : ""}`} aria-labelledby={`scenario-${item.number}`}>
-                <a href="#request" aria-label={`${item.title} — перейти к заявке`}
-                    onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
-                  <div className="possibility-image">
-                    <img src={item.image} alt="" loading="lazy" />
-                    <span>{item.number}</span>
-                  </div>
-                </a>
-                <p className="card-note">{item.note}</p>
-                <h3 id={`scenario-${item.number}`}>{item.title}</h3>
-                <p className="card-description">{item.description}</p>
-                <div className="card-pricing">
-                  <p>{workshopCardPrice(item.price)}</p>
-                  <span>{item.capacityText}</span>
-                </div>
-                {item.goal !== groupGoal ? <p className="upload-hint">Меньшая картина — от {formatWorkshopPrice(item.price / 2)}. 1 день — около 6 часов; 2 дня — примерно по 3,5 часа.</p> : null}
-                {item.goal === groupGoal ? <UpcomingGroupSessions slug={item.slug} initialSessions={sessions} /> : null}
-                <Link to="/workshops/$slug" params={{ slug: item.slug }} className="scenario-details-trigger"
-                    aria-label={`${item.title} — подробнее`}>
-                  Подробнее <ArrowUpRight aria-hidden="true" />
-                </Link>
-                <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
-                    onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
-                  {item.title === "Записаться в группу" ? "Записаться в группу" : "Выбрать этот сценарий"}
-                  <ArrowUpRight aria-hidden="true" />
-                </a>
               </article>
             ))}
           </div>

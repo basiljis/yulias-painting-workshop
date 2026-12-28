@@ -140,7 +140,6 @@ export function SiteHeader() {
             aria-current={accountActive ? "page" : undefined}>
             {account.label}
           </Link>
-          <HeaderSocials links={socialLinks} label="Социальные сети в меню" />
           <Link to="/" hash="request" onClick={() => { setScrollTarget("request"); setOpen(false); }} className="primary-action header-signin" data-track="cta_click" data-track-place="header">
             Оставить заявку
             <ArrowUpRight aria-hidden="true" />
@@ -148,7 +147,7 @@ export function SiteHeader() {
           </nav>
           <div className="mobile-menu-contact page-shell">
             <p>{studioAddress.addressLocality}, {studioAddress.streetAddress}</p>
-
+            <HeaderSocials links={socialLinks} label="Социальные сети в меню" />
           </div>
         </DialogContent>
       </Dialog>
