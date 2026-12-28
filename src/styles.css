@@ -2956,3 +2956,5 @@ html { --site-header-height: 8.2rem; }
  .agenda-layout { grid-template-columns: 15.5rem minmax(0, 1fr); gap: 1.5rem; }
  .agenda-row { grid-template-columns: 8rem minmax(0, 1fr) 13.5rem; gap: 1rem; }
 }
+/* Dialog uses Tailwind's individual translate property; reset it for full-screen navigation. */
+.mobile-menu-dialog { translate: none; max-width: 100vw; width: 100vw; max-height: 100dvh; inset: 0; margin: 0; border-radius: 0; }
