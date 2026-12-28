@@ -11,7 +11,7 @@ export function showGroupFields(participants: string) {
  * замысел и референсы участник сообщает в кабинете после подтверждения — экранов три.
  */
 export function workshopStepIds(goal: string) {
-  return goal === groupGoal || isSimplifiedGoal(goal) ? [1, 4, 5] : [1, 2, 3, 4, 5];
+  return !goal || goal === groupGoal || isSimplifiedGoal(goal) ? [1, 4, 5] : [1, 2, 3, 4, 5];
 }
 
 /** На странице мастер-класса формат уже выбран: сразу следующий экран. */

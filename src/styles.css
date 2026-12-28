@@ -2949,3 +2949,10 @@ html { --site-header-height: 8.2rem; }
  .compact-header-actions .header-socials a { width: 1.55rem; height: 1.55rem; }
  .compact-header-actions .menu-button { width: 2rem; height: 2rem; padding: 0; }
 }
+.header-contact-strip { background: var(--color-primary); border-color: var(--color-primary); }
+.header-contact-strip .header-address { color: var(--color-primary-foreground); }
+.mobile-menu-dialog { animation: none; }
+@media (min-width: 1101px) {
+ .agenda-layout { grid-template-columns: 15.5rem minmax(0, 1fr); gap: 1.5rem; }
+ .agenda-row { grid-template-columns: 8rem minmax(0, 1fr) 13.5rem; gap: 1rem; }
+}

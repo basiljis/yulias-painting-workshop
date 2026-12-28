@@ -1,3 +1,4 @@
+import { groupTicketCount } from "@/lib/group-calendar";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -143,7 +144,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
 }) {
   const [form, setForm] = useState<WorkshopFormState>(() => initialGoal === groupGoal
     ? { ...initialState, goal: initialGoal, participants: groupParticipants, direction: groupThemeValue,
-      genre: groupThemeValue, materials: groupThemeValue, sessionDays: 2, referenceType: "custom", participantCount: Number.isInteger(initialCount) ? Math.max(1, Math.min(initialGroupSession?.capacity ?? 20, initialCount)) : 1, groupSessionId: initialGroupSession?.id ?? "" }
+      genre: groupThemeValue, materials: groupThemeValue, sessionDays: 2, referenceType: "custom", participantCount: groupTicketCount(initialCount, initialGroupSession?.capacity ?? 20), groupSessionId: initialGroupSession?.id ?? "" }
     : { ...initialState, goal: initialGoal ?? "", ...simplifiedDefaults(initialGoal ?? "") });
   const selectedType = types.find((type) => type.goal === form.goal);
   const basePrice = selectedType?.price ?? generalPrice;

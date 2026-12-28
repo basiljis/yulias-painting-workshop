@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupDateStatus, groupLast, sessionsOnDate, visibleGroupSessions } from "@/lib/group-calendar";
+import { groupBookingOpen, groupTicketCount, groupDateStatus, groupLast, sessionsOnDate, visibleGroupSessions } from "@/lib/group-calendar";
 
 describe("Групповое расписание", () => {
   const sessions = [
@@ -36,4 +36,15 @@ describe("Групповое расписание", () => {
   it("при выборе даты оставляет только занятия этого дня, включая второй день", () => {
     expect(visibleGroupSessions(sessions, "2026-12-28").map((session) => session.id)).toEqual(["second"]);
   });
+});
+it("количество билетов из афиши переносится в заявку, без превышения размера группы", () => {
+  expect(groupTicketCount(2, 3)).toBe(2);
+  expect(groupTicketCount(8, 3)).toBe(3);
+  expect(groupTicketCount(0, 3)).toBe(1);
+  expect(groupTicketCount(1.5, 3)).toBe(1);
+});
+it("запись доступна до первого дня включительно, но не на второй день", () => {
+  expect(groupBookingOpen("2027-01-09", "2027-01-08")).toBe(true);
+  expect(groupBookingOpen("2027-01-09", "2027-01-09")).toBe(true);
+  expect(groupBookingOpen("2027-01-09", "2027-01-10")).toBe(false);
 });

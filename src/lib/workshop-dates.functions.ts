@@ -1,3 +1,4 @@
+import { groupBookingOpen } from "@/lib/group-calendar";
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -57,7 +58,7 @@ async function publishedGroupSessions(id?: string) {
     image: (row.image_path ? signed.get(row.image_path) : undefined) ?? row.image_url ?? null,
     capacity: row.capacity,
     price: row.price_rub,
-    bookingOpen: row.session_date >= today,
+    bookingOpen: groupBookingOpen(row.session_date, today),
     seatsLeft: Math.max(0, row.capacity - row.seats_taken),
   }));
 }
