@@ -51,7 +51,7 @@ function ContactsPage() {
         <div className="contacts-conversation">
           <section className="contacts-connect" aria-labelledby="contacts-connect-title">
             <p className="section-kicker">02 / На связи</p>
-            <h2 id="contacts-connect-title">Начнём<br />с разговора.</h2>
+            <h2 id="contacts-connect-title">Начнём с разговора.</h2>
             <p className="contacts-muted">Вопрос о мастер-классе, идея для картины или предложение о сотрудничестве — расскажите, что вас вдохновляет.</p>
             <nav className="contact-icons" aria-label="Связаться с Юлией">
               <a href="tel:+79091565640" aria-label="Позвонить Юлии" title="Позвонить Юлии"><Phone aria-hidden="true" /></a>

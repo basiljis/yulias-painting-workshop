@@ -594,7 +594,7 @@
   .artist-copy h2,
   .questions-intro h2,
   .closing-inner h2 {
-    max-width: 13ch;
+    max-width: none;
     margin: 0;
     font-family: var(--font-display);
     font-size: clamp(3.1rem, 5vw, 5.2rem);
@@ -1521,7 +1521,7 @@
   }
 
   .closing-inner h2 {
-    max-width: 12ch;
+    max-width: none;
     font-size: clamp(3.5rem, 6.5vw, 7rem);
   }
 
@@ -2003,7 +2003,7 @@
 /* Compact transition and workshop preparation. */
 .request-heading h2 { max-width: none; white-space: nowrap; font-size: clamp(1.5rem, 4.5vw, 4.5rem); }
 .possibilities-section { padding-top: 2rem; }
-.possibilities-section .section-heading-row h2 { max-width: none; white-space: nowrap; }
+.possibilities-section .section-heading-row h2 { max-width: none; white-space: normal; }
 @media (max-width: 600px) {
   .possibilities-section .section-heading-row h2 { font-size: clamp(1.9rem, 9.2vw, 3.4rem); }
 }
@@ -2545,7 +2545,7 @@
 .group-card-actions button:disabled { opacity: 0.55; cursor: not-allowed; }
 .group-detail-page { padding-block: 2.5rem 5rem; }
 .group-catalog-page { padding-block: 2.5rem 5rem; }
-.group-catalog-heading { max-width: 46rem; margin-block: 2.5rem; }
+.group-catalog-heading { max-width: none; margin-block: 2.5rem; }
 .group-catalog-heading h1 { margin-block: 0.75rem 1.25rem; font-family: var(--font-display); font-size: clamp(2.6rem, 5vw, 4.75rem); font-weight: 400; line-height: 1.05; }
 .group-catalog-heading > p:not(.section-kicker) { max-width: 38rem; color: var(--color-muted-foreground); line-height: 1.75; }
 .group-catalog-heading > span { display: flex; align-items: center; gap: 0.5rem; margin-top: 1.25rem; color: var(--color-primary); font-size: 0.8rem; }
@@ -2887,7 +2887,7 @@ html { --site-header-height: 8.2rem; }
 .agenda-description { margin-top: 0.75rem; font-size: 0.8rem; line-height: 1.75; color: var(--color-muted-foreground); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
 .agenda-facts { margin-top: 0.65rem; font-size: 0.7rem; color: var(--color-primary); line-height: 1.7; }
 .agenda-booking { min-width: 0; align-self: center; }
-.agenda-price { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; margin-bottom: 0.75rem; }
+.agenda-price { display: flex; flex-wrap: wrap; column-gap: 0.4rem; row-gap: 0.1rem; line-height: 1.15; align-items: baseline; margin-bottom: 0.75rem; }
 .agenda-price strong { font-family: var(--font-display); font-size: 1.6rem; font-weight: 400; }
 .agenda-price span { color: var(--color-muted-foreground); font-size: 0.65rem; }
 .agenda-purchase { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: 0.5rem; }
@@ -2972,7 +2972,7 @@ html { --site-header-height: 8.2rem; }
 .format-agenda-meta { margin-top: 0.8rem; font-size: 0.75rem; color: var(--brand-red); }
 .format-agenda-copy .upload-hint { margin-top: 0.6rem; }
 .format-agenda-actions { display: flex; flex-direction: column; gap: 0.65rem; padding-top: 1.6rem; }
-.format-agenda-price { margin-bottom: 0.25rem; font-family: var(--font-display); font-size: 1.65rem; }
+.format-agenda-price { margin-bottom: 0.25rem; font-family: var(--font-display); font-size: 1.65rem; line-height: 1.15; }
 .format-agenda-actions > a { width: 100%; justify-content: space-between; min-height: 2.8rem; font-size: 0.65rem; padding: 0.8rem 1rem; margin-top: 0; }
 .format-ticket-total { font-size: 0.75rem; color: var(--brand-red); }
 .format-certificate { position: relative; background: var(--color-secondary); border: 1px solid var(--color-border); padding: 2rem; margin-block: 1.5rem 0.5rem; }

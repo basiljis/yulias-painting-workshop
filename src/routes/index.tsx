@@ -200,7 +200,7 @@ function Index() {
           <div className="section-heading-row">
             <div>
               <p className="section-kicker">02 / Возможности</p>
-              <h2>У каждой картины —<br />своя причина.</h2>
+              <h2>У каждой картины — своя причина.</h2>
             </div>
             <p>
               Не обязательно становиться художником, чтобы пройти этот путь. Достаточно
@@ -236,7 +236,7 @@ function Index() {
                   <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
                     {...(isCertificateGoal(item.goal) ? { "data-track": "certificate_click", "data-track-place": "cards", "data-track-service": item.title } : {})}
                     onClick={() => setSelection((current) => ({ goal: item.title, count, version: (current?.version ?? 0) + 1 }))}>
-                    Купить билет
+                    {isCertificateGoal(item.goal) ? "Купить сертификат" : "Купить билет"}
                     {isCertificateGoal(item.goal) ? <Gift aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
                   </a>
                   <Link to="/workshops/$slug" params={{ slug: item.slug }} className="outline-action" aria-label={`${item.title} — подробнее`}>
@@ -274,7 +274,7 @@ function Index() {
         </section>
 
         <section id="agenda" className="page-shell home-agenda" aria-labelledby="agenda-title">
-          <div className="section-heading-row"><div><p className="section-kicker">Афиша мастерской</p><h2 id="agenda-title">Ближайшие<br />мастер-классы.</h2></div>
+          <div className="section-heading-row"><div><p className="section-kicker">Афиша мастерской</p><h2 id="agenda-title">Ближайшие мастер-классы.</h2></div>
             <p>Выберите тему, день и число участников. Пример картины показан целиком; все подробности — на странице занятия.</p></div>
           <GroupAgenda sessions={sessions ?? []} slug={groupSlug} date={date ?? ""}
             onDate={(value) => void navigate({ to: ".", replace: true, resetScroll: false, search: value ? { date: value } : {} })} />

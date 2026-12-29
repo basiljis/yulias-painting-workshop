@@ -44,7 +44,7 @@ function GroupCatalog() {
       <Link to="/" hash="possibilities" className="secondary-action">← Все мастер-классы</Link>
       <header className="group-catalog-heading">
         <p className="section-kicker">Афиша мастерской</p>
-        <h1>Ближайшие<br />мастер-классы.</h1>
+        <h1>Ближайшие мастер-классы.</h1>
         <p>Выберите тему по душе. В каждой карточке — пример будущей картины, даты и стоимость. Подробности и запись — на странице занятия.</p>
         <span><Paintbrush aria-hidden="true" />Материалы включены в стоимость</span>
       </header>
