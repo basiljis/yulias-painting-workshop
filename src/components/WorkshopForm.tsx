@@ -1,3 +1,4 @@
+import { workshopTicketCount } from "@/lib/workshop-tickets";
 import { groupTicketCount } from "@/lib/group-calendar";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
@@ -137,7 +138,7 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   initialCount?: number;
   initialGroupSession?: GroupSession | null;
   groupSessions?: GroupSession[] | null;
-  selection: { goal: string; version: number } | undefined;
+  selection: { goal: string; version: number; count?: number } | undefined;
   initialGoal?: string;
   basePrice: number;
   types: Pick<WorkshopType, "goal" | "description" | "price" | "maxParticipants">[];
@@ -218,6 +219,12 @@ export function WorkshopForm({ selection, basePrice: generalPrice, types, initia
   useEffect(() => {
     if (!selection) return;
     selectGoal(selection.goal);
+    if (selection.count !== undefined) {
+      const max = types.find((type) => type.goal === selection.goal)?.maxParticipants ?? defaultMaxParticipants;
+      const count = workshopTicketCount(selection.goal, max, selection.count);
+      setForm((current) => ({ ...current, participantCount: count,
+        participants: selection.goal === groupGoal ? groupParticipants : count === 1 ? "Индивидуально" : count === 2 ? "С партнёром" : "С семьёй" }));
+    }
     setSubmitted(false);
     setCompleted([1]);
     setStep(workshopInitialStep(selection.goal));

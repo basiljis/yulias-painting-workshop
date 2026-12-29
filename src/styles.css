@@ -2974,6 +2974,14 @@ html { --site-header-height: 8.2rem; }
 .format-agenda-actions { display: flex; flex-direction: column; gap: 0.65rem; padding-top: 1.6rem; }
 .format-agenda-price { margin-bottom: 0.25rem; font-family: var(--font-display); font-size: 1.65rem; }
 .format-agenda-actions > a { width: 100%; justify-content: space-between; min-height: 2.8rem; font-size: 0.65rem; padding: 0.8rem 1rem; margin-top: 0; }
+.format-ticket-total { font-size: 0.75rem; color: var(--brand-red); }
+.format-certificate { position: relative; background: var(--color-secondary); border: 1px solid var(--color-border); padding: 2rem; margin-block: 1.5rem 0.5rem; }
+.format-certificate::before, .format-certificate::after { content: ""; position: absolute; inset-block: 8px; width: 12px; background: radial-gradient(circle at center, var(--color-background) 4px, transparent 4.5px) center top / 12px 16px repeat-y; pointer-events: none; }
+.format-certificate::before { left: -6px; }
+.format-certificate::after { right: -6px; }
+.format-certificate .format-agenda-actions { border-left: 1px dashed var(--color-primary); padding-left: 1.5rem; padding-top: 0; }
+.format-certificate-mark { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1rem; color: var(--brand-red); text-align: center; font-family: var(--font-display); font-size: 1.65rem; }
+.format-certificate-mark svg { width: 2.5rem; height: 2.5rem; stroke-width: 1; }
 @media (max-width: 1000px) {
  .format-agenda-row { grid-template-columns: 140px minmax(0, 1fr) 190px; gap: 1.25rem; }
 }
@@ -2982,5 +2990,10 @@ html { --site-header-height: 8.2rem; }
  .format-agenda-copy h3 { font-size: 1.5rem; }
  .format-agenda-actions { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding-top: 0; }
  .format-agenda-price { grid-column: 1 / -1; }
+ .format-ticket-total { grid-column: 1 / -1; }
+ .format-agenda-actions > .ticket-counter { grid-column: 1 / -1; max-width: 9rem; }
+ .format-certificate { padding: 1.25rem; }
+ .format-certificate .format-agenda-actions { border-left: 0; border-top: 1px dashed var(--color-primary); padding: 1rem 0 0; }
+ .format-certificate-mark { font-size: 1.3rem; }
  .format-agenda-actions > a { font-size: 0.6rem; gap: 0.5rem; padding-inline: 0.75rem; }
 }

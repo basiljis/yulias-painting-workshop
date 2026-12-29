@@ -2,10 +2,10 @@ import { GroupAgenda } from "@/components/GroupAgenda";
 import { z } from "zod";
 import { useEffect, useRef, useState } from "react";
 import { getGroupSessions, getWorkshopTypes } from "@/lib/workshop-dates.functions";
-import { formatWorkshopPrice, workshopCardPrice } from "@/lib/workshop-pricing";
+import { estimateWorkshopPrice, formatWorkshopPrice, workshopCardPrice } from "@/lib/workshop-pricing";
 import { createFileRoute, Link, useLoaderData } from "@tanstack/react-router";
 import {
-  ArrowDown, ArrowRight, ArrowUpRight, Gift, Plus,
+  ArrowDown, ArrowRight, ArrowUpRight, Gift, Minus, Plus,
 } from "lucide-react";
 
 import anniversaryBouquet from "@/assets/anniversary-bouquet.webp";
@@ -20,8 +20,9 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { WorkshopForm } from "@/components/WorkshopForm";
 import { UpcomingGroupSessions } from "@/components/UpcomingGroupSessions";
 import { GroupScheduleModal } from "@/components/GroupScheduleModal";
+import { workshopTicketCount, workshopTicketLimits } from "@/lib/workshop-tickets";
 import { groupLast } from "@/lib/group-calendar";
-import { certificateGoal, groupGoal, isCertificateGoal } from "@/lib/workshop-schema";
+import { groupGoal, isCertificateGoal } from "@/lib/workshop-schema";
 import { homeImage, organizationJsonLd, pageHead, personJsonLd, serviceListJsonLd, socialLinksFromMatches, websiteJsonLd } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
@@ -79,12 +80,13 @@ function Index() {
   const navigate = Route.useNavigate();
   const { pricePerPerson, scheduleModalEnabled } = useLoaderData({ from: "__root__" });
   const { types, sessions } = Route.useLoaderData();
-  const possibilities = groupLast(groupLast(types, groupGoal), certificateGoal).map((type, index) => ({
+  const possibilities = [...types.filter((type) => isCertificateGoal(type.goal)), ...groupLast(types.filter((type) => !isCertificateGoal(type.goal)), groupGoal)].map((type, index) => ({
     ...type, title: type.goal, number: String(index + 1).padStart(2, "0"), image: type.image ?? scenarioImages[index % scenarioImages.length],
   }));
   const groupSlug = possibilities.find((item) => item.goal === groupGoal)?.slug;
   const shown = possibilities;
-  const [selection, setSelection] = useState<{ goal: string; version: number }>();
+  const [selection, setSelection] = useState<{ goal: string; version: number; count?: number }>();
+  const [ticketCounts, setTicketCounts] = useState<Record<string, number>>({});
   const bookingRef = useRef<HTMLAnchorElement>(null);
 
   useEffect(() => {
@@ -206,14 +208,14 @@ function Index() {
             </p>
           </div>
 
-          <p className="formats-intro">Четыре формата — один путь к вашей картине. Для себя, для интерьера, в подарок или в манере любимого мастера: сюжет обсудим после записи.</p>
-
           <div className="format-agenda">
-            {shown.map((item) => (
-              <article key={item.number} className="format-agenda-row" aria-labelledby={`scenario-${item.number}`}>
+            {shown.map((item) => {
+              const limits = workshopTicketLimits(item.goal, item.maxParticipants);
+              const count = workshopTicketCount(item.goal, item.maxParticipants, ticketCounts[item.slug] ?? limits.min);
+              return (
+              <article key={item.number} className={`format-agenda-row${isCertificateGoal(item.goal) ? " format-certificate" : ""}`} aria-labelledby={`scenario-${item.number}`}>
                 <Link to="/workshops/$slug" params={{ slug: item.slug }} className="format-agenda-image" aria-label={`${item.title} — посмотреть мастер-класс`}>
-                  <img src={item.image} alt={item.title} loading="lazy" />
-                  <span>{item.number}</span>
+                  {isCertificateGoal(item.goal) ? <div className="format-certificate-mark"><Gift aria-hidden="true" /><span>Подарите<br />вдохновение</span></div> : <><img src={item.image} alt={item.title} loading="lazy" /><span>{item.number}</span></>}
                 </Link>
                 <div className="format-agenda-copy">
                   <p className="card-note">{isCertificateGoal(item.goal) ? "Подарочный сертификат" : item.note}</p>
@@ -225,10 +227,16 @@ function Index() {
                 </div>
                 <div className="format-agenda-actions">
                   <p className="format-agenda-price">{workshopCardPrice(item.price)}</p>
+                  {limits.max > limits.min ? <div className="ticket-counter" role="group" aria-label={`Количество билетов: ${item.title}`}>
+                    <button type="button" aria-label="Уменьшить количество" disabled={count <= limits.min} onClick={() => setTicketCounts((current) => ({ ...current, [item.slug]: count - 1 }))}><Minus aria-hidden="true" /></button>
+                    <output aria-label="Количество билетов">{count}</output>
+                    <button type="button" aria-label="Увеличить количество" disabled={count >= limits.max} onClick={() => setTicketCounts((current) => ({ ...current, [item.slug]: count + 1 }))}><Plus aria-hidden="true" /></button>
+                  </div> : null}
+                  <p className="format-ticket-total" role="status">Итого от {formatWorkshopPrice(estimateWorkshopPrice(item.goal, count, item.price))} · {count} {count === 1 ? "билет" : "билета"}</p>
                   <a href="#request" className="primary-action card-choose" aria-label={`${item.title} — выбрать этот сценарий`}
                     {...(isCertificateGoal(item.goal) ? { "data-track": "certificate_click", "data-track-place": "cards", "data-track-service": item.title } : {})}
-                    onClick={() => setSelection((current) => ({ goal: item.title, version: (current?.version ?? 0) + 1 }))}>
-                    {isCertificateGoal(item.goal) ? "Подарить мастер-класс" : item.goal === groupGoal ? "Записаться в группу" : "Записаться"}
+                    onClick={() => setSelection((current) => ({ goal: item.title, count, version: (current?.version ?? 0) + 1 }))}>
+                    Купить билет
                     {isCertificateGoal(item.goal) ? <Gift aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
                   </a>
                   <Link to="/workshops/$slug" params={{ slug: item.slug }} className="outline-action" aria-label={`${item.title} — подробнее`}>
@@ -236,7 +244,7 @@ function Index() {
                   </Link>
                 </div>
               </article>
-            ))}
+            );})}
           </div>
 
         </section>
