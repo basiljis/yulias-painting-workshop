@@ -2039,6 +2039,7 @@
 .workshop-details-inner { display: grid; grid-template-columns: 0.45fr 1.95fr; align-items: start; gap: 3rem; padding-block: clamp(4rem, 7vw, 7rem); }
 .workshop-details-inner blockquote { max-width: 58rem; margin: 0; font-family: var(--font-display); font-size: clamp(2.8rem, 4.2vw, 4.6rem); letter-spacing: -0.035em; line-height: 0.98; }
 .workshop-details-inner blockquote em { color: var(--color-primary); }
+.workshop-details-lede { max-width: 46rem; margin-top: 1.6rem; color: var(--color-muted-foreground); font-size: clamp(1.05rem, 1.5vw, 1.35rem); line-height: 1.55; }
 .workshop-details-author { margin-top: 1.5rem; color: var(--color-muted-foreground); font-size: 0.8rem; line-height: 1.8; }
 @media (max-width: 800px) { .workshop-details-inner { grid-template-columns: 1fr; gap: 1.5rem; } }
 .workshop-preparation-section { padding-block: 3rem 5rem; border-top: 1px solid var(--color-border); }

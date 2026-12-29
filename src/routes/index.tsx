@@ -190,7 +190,11 @@ function Index() {
           <div className="page-shell workshop-details-inner">
             <h2 id="workshop-details-title" className="section-kicker">Подробнее о мастер-классе</h2>
             <div>
-              <blockquote>Вы создаёте готовую картину с моей помощью за <em>1 или 2 дня на выбор.</em></blockquote>
+              <blockquote>У каждой картины — своя причина.</blockquote>
+              <p className="workshop-details-lede">
+                Не обязательно становиться художником, чтобы пройти этот путь. Достаточно
+                желания попробовать, создать или подарить.
+              </p>
               <p className="workshop-details-author">— Юлия Просецкая</p>
             </div>
           </div>
