@@ -201,17 +201,6 @@ function Index() {
         </section>
 
         <section id="possibilities" className="possibilities-section page-shell">
-          <div className="section-heading-row">
-            <div>
-              <p className="section-kicker">02 / Возможности</p>
-              <h2>У каждой картины — своя причина.</h2>
-            </div>
-            <p>
-              Не обязательно становиться художником, чтобы пройти этот путь. Достаточно
-              желания попробовать, создать или подарить.
-            </p>
-          </div>
-
           <div className="format-agenda">
             {shown.map((item) => {
               const limits = workshopTicketLimits(item.goal, item.maxParticipants);
