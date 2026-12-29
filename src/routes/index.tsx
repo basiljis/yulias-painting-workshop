@@ -193,7 +193,7 @@ function Index() {
               <blockquote>У каждой картины — своя причина.</blockquote>
               <p className="workshop-details-lede">
                 Не обязательно становиться художником, чтобы пройти этот путь. Достаточно
-                желания попробовать, создать или подарить.
+                желания попробовать.
               </p>
               <p className="workshop-details-author">— Юлия Просецкая</p>
             </div>
